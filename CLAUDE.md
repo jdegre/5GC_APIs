@@ -22,7 +22,7 @@ for i in ./*.yaml; do npx swagger-cli validate "$i" || exit 1; done   # full CI 
 
 `swagger-cli validate` resolves external `$ref`s, so a single file only validates if every file it references is present and valid too. After editing a common-data file, validate its consumers as well (or run the full loop). All 472 files passed validation at import.
 
-This WSL environment has no Linux `node`; only the Windows `node.exe`/`npm` are on the PATH. Running 472 separate `npx` processes through WSL interop is very slow. A single Node script that calls `@apidevtools/swagger-parser`'s `validate()` (the library behind `swagger-cli validate`) on each file covers the full set in about 7 minutes. Pass it Windows paths (`wslpath -w`).
+This WSL environment has no Linux `node`; only the Windows `node.exe`/`npm` are on the PATH. Running 472 separate `npx` processes through WSL interop is very slow. Use `scripts/validate-all.js` instead: it calls `@apidevtools/swagger-parser`'s `validate()` (the library behind `swagger-cli validate`) on every file in one process, reports all failures, and covers the full set in about 7 minutes. After `npm install swagger-cli`, run `node.exe "$(wslpath -w scripts/validate-all.js)" "$(wslpath -w .)"`. `.gitignore` keeps the npm files out of git.
 
 ## Architecture: how the specs fit together
 

@@ -67,6 +67,8 @@ To validate all files (mirrors CI):
 for f in *.yaml; do npx swagger-cli validate "$f" || exit 1; done
 ```
 
+To validate all files in one process and list every failure (faster, same validator), run `node scripts/validate-all.js` after `npm install swagger-cli`.
+
 ## Tools
 
 - [API Parser/Validator and Linter](https://jdegre.github.io/parser.html)

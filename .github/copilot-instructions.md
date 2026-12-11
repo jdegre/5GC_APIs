@@ -26,6 +26,8 @@ Validate the same full set as CI:
 for i in ./*.yaml; do npx swagger-cli validate "$i" || exit 1; done
 ```
 
+To validate all files in one process and list every failure (faster, same validator), run `node scripts/validate-all.js` after `npm install swagger-cli`.
+
 There is no unit-test suite or application build. For spec changes, validation of the changed file is the targeted check, followed by the full loop for repository-wide changes.
 
 ## High-level layout
