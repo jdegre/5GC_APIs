@@ -1,6 +1,6 @@
 # OpenAPI Descriptions of 3GPP 5G APIs (Release 19)
 
-[![CircleCI](https://img.shields.io/circleci/build/gh/bertuola/5GC_APIs/Rel-19)](https://app.circleci.com/pipelines/github/bertuola/5GC_APIs?branch=Rel-19)
+[![Validate OpenAPI specs](https://github.com/bertuola/5GC_APIs/actions/workflows/validate.yml/badge.svg?branch=Rel-19)](https://github.com/bertuola/5GC_APIs/actions/workflows/validate.yml?query=branch%3ARel-19)
 
 The files in this repository have been created by 3GPP, and the master source can be found in the [3GPP site](http://www.3gpp.org/DynaReport/29-series.htm), as part of the official 3GPP Technical Specifications. The files are taken unmodified from the 3GPP Forge repository ([5G_APIs](https://forge.3gpp.org/rep/all/5G_APIs), tag `TSG113-Rel19`).
 ```

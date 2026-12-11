@@ -12,7 +12,9 @@ A reference collection of 3GPP OpenAPI specifications (Release 19, September 202
 - Never fabricate schema names or paths. Confirm existence by searching (`TypeName:` with trailing colon). If you cannot confirm a name, say so and point to related files.
 - Before defining any schema, check `TS29571_CommonData.yaml`, `TS29122_CommonData.yaml`, and the relevant domain common-data file.
 
-## Validation (mirrors `.circleci/config.yml`)
+## Validation (mirrors CI)
+
+CI on the fork is the GitHub Actions workflow `.github/workflows/validate.yml`: it runs on every push and pull request, does `npm install swagger-cli`, then runs `scripts/validate-all.js`. `.circleci/config.yml` is the upstream CircleCI setup (same check, stops at the first failure), kept unchanged and not connected for the fork.
 
 ```bash
 npm install swagger-cli                      # what CI does

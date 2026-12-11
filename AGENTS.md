@@ -55,7 +55,7 @@ Key spec series:
 
 ## Validation
 
-CI runs via CircleCI (`circleci/node:lts` image) looping over all `.yaml` files. To validate locally:
+CI runs as the GitHub Actions workflow `.github/workflows/validate.yml` on every push and pull request (`npm install swagger-cli`, then `node scripts/validate-all.js`). The upstream CircleCI config (`.circleci/config.yml`) runs the same check with `swagger-cli`. To validate locally:
 
 ```bash
 npx swagger-cli validate <filename>.yaml

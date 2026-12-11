@@ -6,7 +6,7 @@ This is a frozen Release 19 reference repository for 3GPP OpenAPI 3.0 specificat
 
 ## Build and validation
 
-CI uses `circleci/node:lts` and runs `swagger-cli` against every root-level YAML file.
+CI is the GitHub Actions workflow `.github/workflows/validate.yml`: on every push and pull request it installs `swagger-cli` and runs `scripts/validate-all.js` against every root-level YAML file. The upstream `.circleci/config.yml` runs the same check with `swagger-cli`.
 
 Install the validator as CI does:
 
@@ -38,7 +38,7 @@ There is no unit-test suite or application build. For spec changes, validation o
 - Domain-specific common-data files are also reused across related specifications, such as `TS26510_CommonData.yaml` (media delivery), `TS26512_CommonData.yaml`, `TS26532_CommonData.yaml`, `TS26264_CommonData.yaml`, and `TS29222`/`TS29522` families.
 - `paths: {}` marks a schema-only data-model file (44 files). Non-empty `paths` defines an OpenAPI service API.
 - Root-level `TS*.abnf` files define custom HTTP header syntax; they are not OpenAPI specifications.
-- `.circleci/config.yml` is the authoritative CI validation command.
+- `.github/workflows/validate.yml` is the authoritative CI validation for the fork; `.circleci/config.yml` is the upstream equivalent.
 - `README.md` organizes APIs by NF/application function, lists every YAML file once, and links each to the Swagger Editor loader with `&repo=bertuola/5GC_APIs&branch=Rel-19`.
 - `.github/copilot/yaml-specs.instructions.md` contains path-specific guidance for editing `*.yaml`.
 
