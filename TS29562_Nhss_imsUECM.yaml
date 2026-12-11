@@ -1,15 +1,15 @@
 openapi: 3.0.0
 
 info:
-  version: '1.2.0-alpha.2'
+  version: '1.3.1'
   title: 'Nhss_imsUECM'
   description: |
     Nhss UE Context Management Service for IMS.  
-    © 2023, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
-  description: 3GPP TS 29.562 Home Subscriber Server (HSS) Services, version 18.2.0
+  description: 3GPP TS 29.562 Home Subscriber Server (HSS) Services, version 19.6.0
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.562/'
 
 servers:
@@ -89,47 +89,6 @@ paths:
           $ref: 'TS29571_CommonData.yaml#/components/responses/503'
         default:
           $ref: 'TS29571_CommonData.yaml#/components/responses/default'
-      callbacks:
-        deregistrationeNotification:
-          '{request.body#/deregCallbackUri}':
-            post:
-              requestBody:
-                required: true
-                content:
-                  application/json:
-                    schema:
-                      $ref: '#/components/schemas/DeregistrationData'
-              responses:
-                '204':
-                  description: Successful Notification response
-                '307':
-                  $ref: 'TS29571_CommonData.yaml#/components/responses/307'
-                '308':
-                  $ref: 'TS29571_CommonData.yaml#/components/responses/308'
-                '400':
-                  $ref: 'TS29571_CommonData.yaml#/components/responses/400'
-                '401':
-                  $ref: 'TS29571_CommonData.yaml#/components/responses/401'
-                '403':
-                  $ref: 'TS29571_CommonData.yaml#/components/responses/403'
-                '404':
-                  $ref: 'TS29571_CommonData.yaml#/components/responses/404'
-                '411':
-                  $ref: 'TS29571_CommonData.yaml#/components/responses/411'
-                '413':
-                  $ref: 'TS29571_CommonData.yaml#/components/responses/413'
-                '415':
-                  $ref: 'TS29571_CommonData.yaml#/components/responses/415'
-                '429':
-                  $ref: 'TS29571_CommonData.yaml#/components/responses/429'
-                '500':
-                  $ref: 'TS29571_CommonData.yaml#/components/responses/500'
-                '502':
-                  $ref: 'TS29571_CommonData.yaml#/components/responses/502'
-                '503':
-                  $ref: 'TS29571_CommonData.yaml#/components/responses/503'
-                default:
-                  $ref: 'TS29571_CommonData.yaml#/components/responses/default'
 
   /{imsUeId}/scscf-registration:
     put:
@@ -147,10 +106,11 @@ paths:
       parameters:
         - name: imsUeId
           in: path
-          description: IMS Identity
+          description: IMS Public Identity or IMS Private Identity
           required: true
           schema:
-            $ref: '#/components/schemas/ImsUeId'
+            type: string
+            pattern: '(impu-sip\:([a-zA-Z0-9_\-.!~*()&=+$,;?\/]+)\@([A-Za-z0-9]+([-A-Za-z0-9]+)\.)+[a-z]{2,}|impu-tel\:\+[0-9]{5,15}|impi-.+|.+)$'
       requestBody:
         content:
           application/json:
@@ -212,6 +172,47 @@ paths:
           $ref: 'TS29571_CommonData.yaml#/components/responses/503'
         default:
           $ref: 'TS29571_CommonData.yaml#/components/responses/default'
+      callbacks:
+        deregistrationNotification:
+          '{$request.body#/deregCallbackUri}':
+            post:
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/DeregistrationData'
+              responses:
+                '204':
+                  description: Successful Notification response
+                '307':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/307'
+                '308':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/308'
+                '400':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/400'
+                '401':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/401'
+                '403':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/403'
+                '404':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/404'
+                '411':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/411'
+                '413':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/413'
+                '415':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/415'
+                '429':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/429'
+                '500':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/500'
+                '502':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/502'
+                '503':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/503'
+                default:
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/default'
 
   /{imsUeId}/scscf-registration/scscf-restoration-info:
     put:
@@ -229,10 +230,11 @@ paths:
       parameters:
         - name: imsUeId
           in: path
-          description: IMS Identity.
+          description: IMS Public Identity.
           required: true
           schema:
-            $ref: '#/components/schemas/ImsUeId'
+            type: string
+            pattern: '^(impu-sip\:([a-zA-Z0-9_\-.!~*()&=+$,;?\/]+)\@([A-Za-z0-9]+([-A-Za-z0-9]+)\.)+[a-z]{2,}|impu-tel\:\+[0-9]{5,15}|.+)$'
       requestBody:
         content:
           application/json:
@@ -304,12 +306,13 @@ paths:
           - nhss-ims-uecm
           - nhss-ims-uecm:restoration:read
       parameters:
-        - name: impu
+        - name: imsUeId
           in: path
           description: Public identity of the user.
           required: true
           schema:
-            $ref: '#/components/schemas/Impu'
+            type: string
+            pattern: '^(impu-sip\:([a-zA-Z0-9_\-.!~*()&=+$,;?\/]+)\@([A-Za-z0-9]+([-A-Za-z0-9]+)\.)+[a-z]{2,}|impu-tel\:\+[0-9]{5,15}|.+)$'
       responses:
         '200':
           description: Expected response to a valid request
@@ -355,12 +358,13 @@ paths:
           - nhss-ims-uecm
           - nhss-ims-uecm:restoration:modify
       parameters:
-        - name: impu
+        - name: imsUeId
           in: path
           description: Public identity of the user.
           required: true
           schema:
-            $ref: '#/components/schemas/Impu'
+            type: string
+            pattern: '^(impu-sip\:([a-zA-Z0-9_\-.!~*()&=+$,;?\/]+)\@([A-Za-z0-9]+([-A-Za-z0-9]+)\.)+[a-z]{2,}|impu-tel\:\+[0-9]{5,15}|.+)$'
       responses:
         '204':
           description: No content
@@ -387,6 +391,340 @@ paths:
         default:
           $ref: 'TS29571_CommonData.yaml#/components/responses/default'
 
+  /{imsUeId}/imsas-registrations:
+    get:
+      summary: Retrieve the IMS AS information of the UE
+      operationId: AsInfoGet
+      tags:
+        - ImsAs Registrations (Store)
+      security:
+        - {}
+        - oAuth2ClientCredentials:
+          - nhss-ims-uecm
+        - oAuth2ClientCredentials:
+          - nhss-ims-uecm
+          - nhss-ims-uecm:imsasregistration:read
+      parameters:
+        - name: imsUeId
+          in: path
+          description: IMS Public Identity of the user.
+          required: true
+          schema:
+            type: string
+            pattern: '^(impu-sip\:([a-zA-Z0-9_\-.!~*()&=+$,;?\/]+)\@([A-Za-z0-9]+([-A-Za-z0-9]+)\.)+[a-z]{2,}|impu-tel\:\+[0-9]{5,15}|.+)$'
+        - name: asType
+          in: query
+          description: IMS AS type
+          schema:
+            $ref: '#/components/schemas/AsType'
+      responses:
+        '200':
+          description: Expected response to a valid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImsAsRegistrationInfo'
+        '307':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/307'
+        '308':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/308'
+        '400':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/400'
+        '401':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/401'
+        '403':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/403'
+        '404':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/404'
+        '406':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/406'
+        '429':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/429'
+        '500':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/500'
+        '502':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/502'
+        '503':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/503'
+        default:
+          $ref: 'TS29571_CommonData.yaml#/components/responses/default'
+
+  /{imsUeId}/imsas-registrations/{instanceId}:
+    put:
+      summary: IMS AS registration information
+      operationId: CreateImsasRegistration
+      tags:
+        - Individual Imsas Registration Information (Document)
+      security:
+        - {}
+        - oAuth2ClientCredentials:
+          - nhss-ims-uecm
+        - oAuth2ClientCredentials:
+          - nhss-ims-uecm
+          - nhss-ims-uecm:imsasregistration:create
+      parameters:
+        - name: imsUeId
+          in: path
+          description: IMS Public Identity
+          required: true
+          schema:
+            type: string
+            pattern: '^(impu-sip\:([a-zA-Z0-9_\-.!~*()&=+$,;?\/]+)\@([A-Za-z0-9]+([-A-Za-z0-9]+)\.)+[a-z]{2,}|impu-tel\:\+[0-9]{5,15}|.+)$'
+        - name: instanceId
+          in: path
+          description: indicates the instance Id of the IMS AS.
+          required: true
+          schema:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImsasRegistration'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImsasRegistration'
+          headers:
+            Location:
+              description: >
+                Contains the URI of the newly created resource, according to the structure:
+                {apiRoot}/nhss-ims-uecm/v1/{imsUeId}/imsas-registration
+              required: true
+              schema:
+                type: string
+        '200':
+          description: Expected response to a valid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImsasRegistration'
+        '204':
+          description: No content
+        '307':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/307'
+        '308':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/308'
+        '400':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/400'
+        '401':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/401'
+        '403':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/403'
+        '404':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/404'
+        '411':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/411'
+        '413':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/413'
+        '415':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/415'
+        '429':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/429'
+        '500':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/500'
+        '502':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/502'
+        '503':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/503'
+        default:
+          $ref: 'TS29571_CommonData.yaml#/components/responses/default'
+      callbacks:
+        ImsasDeregistrationNotification:
+          '{$request.body#/deregCallbackUri}':
+            post:
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/AsDeregistrationData'
+              responses:
+                '204':
+                  description: Successful Notification response
+                '307':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/307'
+                '308':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/308'
+                '400':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/400'
+                '401':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/401'
+                '403':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/403'
+                '404':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/404'
+                '411':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/411'
+                '413':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/413'
+                '415':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/415'
+                '429':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/429'
+                '500':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/500'
+                '502':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/502'
+                '503':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/503'
+                default:
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/default'
+        ImsasReassignmentNotification:
+          '{$request.body#/asReassignmentCallbackUri}':
+            post:
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/AsReassignmentData'
+              responses:
+                '204':
+                  description: Successful Notification response
+                '307':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/307'
+                '308':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/308'
+                '400':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/400'
+                '401':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/401'
+                '403':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/403'
+                '404':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/404'
+                '411':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/411'
+                '413':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/413'
+                '415':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/415'
+                '429':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/429'
+                '500':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/500'
+                '502':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/502'
+                '503':
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/503'
+                default:
+                  $ref: 'TS29571_CommonData.yaml#/components/responses/default'
+
+    delete:
+      summary: delete the IMS AS registration information
+      operationId: DeleteImsasRegistration
+      tags:
+        - Individual Imsas Registration Information (Document)
+      security:
+        - {}
+        - oAuth2ClientCredentials:
+          - nhss-ims-uecm
+        - oAuth2ClientCredentials:
+          - nhss-ims-uecm
+          - nhss-ims-uecm:imsasregistration:modify
+      parameters:
+        - name: imsUeId
+          in: path
+          description: IMS Public Identity
+          required: true
+          schema:
+            type: string
+            pattern: '^(impu-sip\:([a-zA-Z0-9_\-.!~*()&=+$,;?\/]+)\@([A-Za-z0-9]+([-A-Za-z0-9]+)\.)+[a-z]{2,}|impu-tel\:\+[0-9]{5,15}|.+)$'
+        - name: instanceId
+          in: path
+          description: indicates the instance Id of the IMS AS.
+          required: true
+          schema:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+      responses:
+        '204':
+          description: No content
+        '307':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/307'
+        '308':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/308'
+        '400':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/400'
+        '401':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/401'
+        '403':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/403'
+        '404':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/404'
+        '429':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/429'
+        '500':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/500'
+        '502':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/502'
+        '503':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/503'
+        default:
+          $ref: 'TS29571_CommonData.yaml#/components/responses/default'
+
+    get:
+      summary: Retrieve the IMS AS registration information of the UE
+      operationId: AsInfoGet
+      tags:
+       - Imsas Registration (Document)
+      security:
+        - {}
+        - oAuth2ClientCredentials:
+          - nhss-ims-uecm
+        - oAuth2ClientCredentials:
+          - nhss-ims-uecm
+          - nhss-ims-uecm:imsasregistration:read
+      parameters:
+        - name: imsUeId
+          in: path
+          description: Public identity of the user.
+          required: true
+          schema:
+            type: string
+            pattern: '^(impu-sip\:([a-zA-Z0-9_\-.!~*()&=+$,;?\/]+)\@([A-Za-z0-9]+([-A-Za-z0-9]+)\.)+[a-z]{2,}|impu-tel\:\+[0-9]{5,15}|.+)$'
+        - name: instanceId
+          in: path
+          description: indicates the instance Id of the IMS AS.
+          required: true
+          schema:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+      responses:
+        '200':
+          description: Expected response to a valid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImsasRegistration'
+        '307':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/307'
+        '308':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/308'
+        '400':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/400'
+        '401':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/401'
+        '403':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/403'
+        '404':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/404'
+        '406':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/406'
+        '429':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/429'
+        '500':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/500'
+        '502':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/502'
+        '503':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/503'
+        default:
+          $ref: 'TS29571_CommonData.yaml#/components/responses/default'
+
 components:
 
   securitySchemes:
@@ -402,6 +740,11 @@ components:
             nhss-ims-uecm:restoration:read: Access to read the S-CSCF Restoration resource
             nhss-ims-uecm:restoration:modify: >-
               Access to create/update/delete the S-CSCF Restoration resource
+            nhss-ims-uecm:imsasregistration:create: >-
+              Access to create the Individual Imsas Registration Information resource
+            nhss-ims-uecm:imsasregistration:modify: >-
+              Access to delete the Individual Imsas Registration Information resource
+            nhss-ims-uecm:imsasregistration:read: Access to read IMS AS Registration resources
 
   schemas:
 
@@ -656,6 +999,59 @@ components:
         reasonText:
           type: string
 
+    ImsasRegistration:
+      description: Imsas Registration
+      type: object
+      required:
+        - imsasInstanceId
+      properties:
+        imsasInstanceId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+        asType:
+          $ref: '#/components/schemas/AsType'
+        deregCallbackUri:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
+        asReassignementInd:
+          type: boolean
+          enum:
+            - true
+        asReassignmentCallbackUri:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
+
+    ImsAsRegistrationInfo:
+      description: IMS AS Registration information list
+      type: object
+      required:
+        - imsAsRegistrationList
+      properties:
+        imsAsRegistrationList:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImsasRegistration'
+          minItems: 1
+
+    AsDeregistrationData:
+      description: Data related to the de-registration information of a IMS AS in HSS
+      type: object
+      required:
+        - asDeregReason
+      properties:
+        asDeregReason:
+          $ref: '#/components/schemas/AsDeregistrationReason'
+        impu:
+          $ref: '#/components/schemas/Impu'
+
+    AsReassignmentData:
+      description: Data related to the IMS AS reassignment information
+      type: object
+      required:
+        - imsasInstanceId
+      properties:
+        imsasInstanceId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+        impu:
+          $ref: '#/components/schemas/Impu'
+
 #
 # SIMPLE TYPES
 #
@@ -730,3 +1126,25 @@ components:
           - REMOVE_S-CSCF
           - SERVER_CHANGE
         - type: string
+
+    AsType:
+      description: Represents the type of the IMS AS
+      anyOf:
+        - type: string
+          enum:
+          - MMTEL_AS
+        - type: string
+
+    AsDeregistrationReason:
+      description: >
+        It represents the reason of Deregistration Notification.
+      anyOf:
+        - type: string
+          enum:
+            - ADMINISTRATIVE_TERMINATION
+            - NEW_SERVER_ASSIGNED
+        - type: string
+          description: >
+            This string provides forward-compatibility with future
+            extensions to the enumeration but is not used to encode
+            content defined in the present version of this API.

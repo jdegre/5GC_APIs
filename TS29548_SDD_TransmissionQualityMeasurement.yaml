@@ -2,15 +2,15 @@ openapi: 3.0.0
 
 info:
   title: SEALDD Server Data Transmission Quality Measurement Service
-  version: 1.0.0-alpha.8
+  version: 1.1.0
   description: |
     SEALDD Server Data Transmission Quality Measurement Service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
   description: >
-    3GPP TS 29.548 V18.0.0; Service Enabler Architecture Layer for Verticals (SEAL);
+    3GPP TS 29.548 V19.5.0; Service Enabler Architecture Layer for Verticals (SEAL);
     SEAL Data Delivery (SEALDD) Server Services; Stage 3.
   url: https://www.3gpp.org/ftp/Specs/archive/29_series/29.548/
 
@@ -205,8 +205,12 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/403'
         '404':
           $ref: 'TS29122_CommonData.yaml#/components/responses/404'
-        '406':
-          $ref: 'TS29122_CommonData.yaml#/components/responses/406'
+        '411':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/411'
+        '413':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/413'
+        '415':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/415'
         '429':
           $ref: 'TS29122_CommonData.yaml#/components/responses/429'
         '500':
@@ -253,8 +257,12 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/403'
         '404':
           $ref: 'TS29122_CommonData.yaml#/components/responses/404'
-        '406':
-          $ref: 'TS29122_CommonData.yaml#/components/responses/406'
+        '411':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/411'
+        '413':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/413'
+        '415':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/415'
         '429':
           $ref: 'TS29122_CommonData.yaml#/components/responses/429'
         '500':
@@ -286,8 +294,6 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/403'
         '404':
           $ref: 'TS29122_CommonData.yaml#/components/responses/404'
-        '406':
-          $ref: 'TS29122_CommonData.yaml#/components/responses/406'
         '429':
           $ref: 'TS29122_CommonData.yaml#/components/responses/429'
         '500':
@@ -325,6 +331,14 @@ paths:
             items:
               type: string
             minItems: 1
+        - name: val-user-ids-list
+          in: query
+          required: false
+          schema:
+            type: array
+            items:
+              type: string
+            minItems: 1
         - name: all-val-ues
           in: query
           required: false
@@ -346,8 +360,8 @@ paths:
       responses:
         '200':
           description: >
-            OK. The requested Historical Transmission Quality Measurement Report(s) shall be
-            returned. 
+            OK. The requested Historical Transmission Quality Measurement Report(s) , if any, shall
+            be returned.
           content:
             application/json:
               schema:
@@ -415,6 +429,16 @@ components:
         allValUesInd:
           type: boolean
           default: false
+        flows:
+          type: array
+          items:
+            $ref: 'TS29548_SDD_Transmission.yaml#/components/schemas/ConnInfo'
+          minItems: 1
+        crossflows:
+          type: array
+          items:
+            $ref: '#/components/schemas/Crossflow'
+          minItems: 1
         measConds:
           type: array
           items:
@@ -541,8 +565,20 @@ components:
           items:
             type: string
           minItems: 1
+        flows:
+          type: array
+          items:
+            $ref: 'TS29548_SDD_Transmission.yaml#/components/schemas/ConnInfo'
+          minItems: 1
+        crossflows:
+          type: array
+          items:
+            $ref: '#/components/schemas/Crossflow'
+          minItems: 1
         measData:
           $ref: '#/components/schemas/TransQualMeasData'
+        timestamp:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DateTime'
       required:
         - measId
       not:
@@ -559,11 +595,47 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
         maxLatency:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        minLatencyDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        avgLatencyDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        maxLatencyDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        minLatencyUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        avgLatencyUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        maxLatencyUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        minLatencyCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        avgLatencyCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        maxLatencyCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
         minBitRate:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
         avgBitRate:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
         maxBitRate:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        minBitRateDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        avgBitRateDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        maxBitRateDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        minBitRateUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        avgBitRateUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        maxBitRateUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        minBitRateCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        avgBitRateCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        maxBitRateCrossflow:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
         minPackLossRate:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
@@ -571,25 +643,97 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
         maxPackLossRate:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        minPackLossRateDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        avgPackLossRateDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        maxPackLossRateDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        minPackLossRateUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        avgPackLossRateUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        maxPackLossRateUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        minPackLossRateCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        avgPackLossRateCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        maxPackLossRateCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
         minJitter:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
         avgJitter:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
         maxJitter:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        minJitterDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        avgJitterDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        maxJitterDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        minJitterUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        avgJitterUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        maxJitterUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        minJitterCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        avgJitterCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        maxJitterCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
       oneOf:
         - required: [minLatency]
         - required: [avgLatency]
         - required: [maxLatency]
+        - required: [minLatencyDl]
+        - required: [avgLatencyDl]
+        - required: [maxLatencyDl]
+        - required: [minLatencyUl]
+        - required: [avgLatencyUl]
+        - required: [maxLatencyUl]
+        - required: [minLatencyCrossflow]
+        - required: [avgLatencyCrossflow]
+        - required: [maxLatencyCrossflow]
         - required: [minBitRate]
         - required: [avgBitRate]
         - required: [maxBitRate]
+        - required: [minLatencyDl]
+        - required: [avgLatencyDl]
+        - required: [maxLatencyDl]
+        - required: [minLatencyUl]
+        - required: [avgLatencyUl]
+        - required: [maxLatencyUl]
+        - required: [minLatencyCrossflow]
+        - required: [avgLatencyCrossflow]
+        - required: [maxLatencyCrossflow]
         - required: [minPackLossRate]
         - required: [avgPackLossRate]
         - required: [maxPackLossRate]
+        - required: [minPackLossRateDl]
+        - required: [avgPackLossRateDl]
+        - required: [maxPackLossRateDl]
+        - required: [minPackLossRateUl]
+        - required: [avgPackLossRateUl]
+        - required: [maxPackLossRateUl]
+        - required: [minPackLossRateCrossflow]
+        - required: [avgPackLossRateCrossflow]
+        - required: [maxPackLossRateCrossflow]
         - required: [minJitter]
         - required: [avgJitter]
         - required: [maxJitter]
+        - required: [minJitterDl]
+        - required: [avgJitterDl]
+        - required: [maxJitterDl]
+        - required: [minJitterUl]
+        - required: [avgJitterUl]
+        - required: [maxJitterUl]
+        - required: [minJitterCrossflow]
+        - required: [avgJitterCrossflow]
+        - required: [maxJitterCrossflow]
 
     TransQualMeasData:
       description: >
@@ -608,6 +752,42 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
         kValLatency:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        minLatencyUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        maxLatencyUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        avgLatencyUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        stdDevLatencyUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        kPercLatencyUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        kValLatencyUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        minLatencyDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        maxLatencyDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        avgLatencyDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        stdDevLatencyDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        kPercLatencyDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        kValLatencyDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        minLatencyCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        maxLatencyCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        avgLatencyCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        stdDevLatencyCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        kPercLatencyCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        kValLatencyCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
         minBitRate:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
         maxBitRate:
@@ -619,6 +799,42 @@ components:
         kPercBitRate:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
         kValBitRate:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        minBitRateUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        maxBitRateUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        avgBitRateUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        stdDevBitRateUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        kPercBitRateUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        kValBitRateUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        minBitRateDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        maxBitRateDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        avgBitRateDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        stdDevBitRateDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        kPercBitRateDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        kValBitRateDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        minBitRateCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        maxBitRateCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        avgBitRateCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        stdDevBitRateCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        kPercBitRateCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        kValBitRateCrossflow:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
         minPackLossRate:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
@@ -632,6 +848,42 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
         kValPackLossRate:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        minPackLossRateUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        maxPackLossRateUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        avgPackLossRateUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        stdDevPackLossRateUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        kPercPackLossRateUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        kValPackLossRateUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        minPackLossRateDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        maxPackLossRateDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        avgPackLossRateDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        stdDevPackLossRateDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        kPercPackLossRateDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        kValPackLossRateDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        minPackLossRateCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        maxPackLossRateCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        avgPackLossRateCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        stdDevPackLossRateCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        kPercPackLossRateCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        kValPackLossRateCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
         minJitter:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
         maxJitter:
@@ -644,6 +896,42 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
         kValJitter:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        minJitterUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        maxJitterUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        avgJitterUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        stdDevJitterUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        kPercJitterUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        kValJitterUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        minJitterDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        maxJitterDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        avgJitterDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        stdDevJitterDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        kPercJitterDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        kValJitterDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        minJitterCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        maxJitterCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        avgJitterCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        stdDevJitterCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        kPercJitterCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        kValJitterCrossflow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
         measPeriod:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
         timestamp:
@@ -652,15 +940,51 @@ components:
         - required: [minLatency]
         - required: [maxLatency]
         - required: [avgLatency]
+        - required: [minLatencyDl]
+        - required: [avgLatencyDl]
+        - required: [maxLatencyDl]
+        - required: [minLatencyUl]
+        - required: [avgLatencyUl]
+        - required: [maxLatencyUl]
+        - required: [minLatencyCrossflow]
+        - required: [avgLatencyCrossflow]
+        - required: [maxLatencyCrossflow]
         - required: [minBitRate]
         - required: [maxBitRate]
         - required: [avgBitRate]
+        - required: [minBitRateDl]
+        - required: [avgBitRateDl]
+        - required: [maxBitRateDl]
+        - required: [minBitRateUl]
+        - required: [avgBitRateUl]
+        - required: [maxBitRateUl]
+        - required: [minBitRateCrossflow]
+        - required: [avgBitRateCrossflow]
+        - required: [maxBitRateCrossflow]
         - required: [minPackLossRate]
         - required: [maxPackLossRate]
         - required: [avgPackLossRate]
+        - required: [minPackLossRateDl]
+        - required: [avgPackLossRateDl]
+        - required: [maxPackLossRateDl]
+        - required: [minPackLossRateUl]
+        - required: [avgPackLossRateUl]
+        - required: [maxPackLossRateUl]
+        - required: [minPackLossRateCrossflow]
+        - required: [avgPackLossRateCrossflow]
+        - required: [maxPackLossRateCrossflow]
         - required: [minJitter]
         - required: [maxJitter]
         - required: [avgJitter]
+        - required: [minJitterDl]
+        - required: [avgJitterDl]
+        - required: [maxJitterDl]
+        - required: [minJitterUl]
+        - required: [avgJitterUl]
+        - required: [maxJitterUl]
+        - required: [minJitterCrossflow]
+        - required: [avgJitterCrossflow]
+        - required: [maxJitterCrossflow]
 
     HistTransQualMeasReports:
       description: >
@@ -672,6 +996,10 @@ components:
           items:
             $ref: '#/components/schemas/TransQualMeasReport'
           minItems: 0
+          description: >
+            Contains the Historical Transmission Quality Measurement Report(s).
+            If there are no Historical Transmission Quality Measurement Report(s) fulfilling the
+            request, this attribute shall contain an empty array.
         suppFeat:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
       required:
@@ -690,6 +1018,33 @@ components:
         - criteria
         - direction
 
+    Crossflow:
+      description: >
+        Represents a crossflow.
+      type: object
+      properties:
+        crossflow:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrossflowInfo'
+          minItems: 2
+          maxItems: 2
+      required:
+        - crossflow
+
+    CrossflowInfo:
+      description: >
+        Represents the crossflow information.
+      type: object
+      properties:
+        flowDesc:
+          $ref: 'TS29548_SDD_Transmission.yaml#/components/schemas/ConnInfo'
+        direction:
+          $ref: '#/components/schemas/FlowDirection'
+      required:
+        - flowDesc
+        - direction
+
 
 # SIMPLE DATA TYPES
 #
@@ -703,9 +1058,21 @@ components:
         - type: string
           enum:
           - LATENCY
+          - UL_LATENCY
+          - DL_LATENCY
+          - CROSSFLOW_LATENCY
           - BITRATE
+          - UL_BITRATE
+          - DL_BITRATE
+          - CROSSFLOW_BITRATE
           - PACKET_LOSS_RATE
+          - UL_PACKET_LOSS_RATE
+          - DL_PACKET_LOSS_RATE
+          - CROSSFLOW_PACKET_LOSS_RATE
           - JITTER
+          - UL_JITTER
+          - DL_JITTER
+          - CROSSFLOW_JITTER
         - type: string
           description: >
             This string provides forward-compatibility with future extensions to the enumeration
@@ -713,11 +1080,30 @@ components:
       description: |
         Represents the transmission quality measurement type.  
         Possible values are:
-        - LATENCY: Indicates that the requested/reported measurement is the latency.
-        - BITRATE: Indicates that the requested/reported measurement is the bit rate.
-        - PACKET_LOSS_RATE: Indicates that the requested/reported measurement is the packet loss
+        - LATENCY: Indicates that the requested/reported measurement is the E2E latency.
+        - UL_LATENCY: Indicates that the requested/reported measurement is the UL latency.
+        - DL_LATENCY: Indicates that the requested/reported measurement is the DL latency.
+        - CROSSFLOW_LATENCY: Indicates that the requested/reported measurement is
+          the crossflow latency.
+        - BITRATE: Indicates that the requested/reported measurement is the E2E bit rate.
+        - UL_BITRATE: Indicates that the requested/reported measurement is the UL bit rate.
+        - DL_BITRATE: Indicates that the requested/reported measurement is the DL bit rate.
+        - CROSSFLOW_BITRATE: Indicates that the requested/reported measurement is the crossflow
+          bit rate.
+        - PACKET_LOSS_RATE: Indicates that the requested/reported measurement is the E2E packet loss
+        - UL_PACKET_LOSS_RATE: Indicates that the requested/reported measurement is the UL
+          packet loss rate.
+        - DL_PACKET_LOSS_RATE: Indicates that the requested/reported measurement is the DL
+          packet loss rate.
+        - CROSSFLOW_PACKET_LOSS_RATE: Indicates that the requested/reported measurement is
+          the crossflow packet loss
+          rate.
           rate.
         - JITTER: Indicates that the requested/reported measurement is the jitter.
+        - UL_JITTER: Indicates that the requested/reported measurement is the UL jitter.
+        - DL_JITTER: Indicates that the requested/reported measurement is the DL jitter.
+        - CROSSFLOW_JITTER: Indicates that the requested/reported measurement is
+          the crossflow jitter.
 
     RepGranularity:
       anyOf:
@@ -736,6 +1122,22 @@ components:
         - INDIVIDUAL_VAL_UE: Indicates that the granularity is individual VAL UE/user.
         - VAL_GROUP: Indicates that the granularity is VAL Group.
         - ALL_VAL_UES: Indicates that the granularity is all VAL UE/user(s).
+
+    FlowDirection:
+      anyOf:
+        - type: string
+          enum:
+          - UL
+          - DL
+        - type: string
+          description: >
+            This string provides forward-compatibility with future extensions to the enumeration
+            and is not used to encode content defined in the present version of this API.
+      description: |
+        Represents the flow direction.  
+        Possible values are:
+        - UL: Indicates that the flow direction is uplink.
+        - DL: Indicates that the flow direction is downlink.
 
 
 # Data types describing alternative data types or combinations of data types:

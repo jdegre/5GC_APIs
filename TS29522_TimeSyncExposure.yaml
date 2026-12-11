@@ -1,16 +1,16 @@
 openapi: 3.0.0
 
 info:
-  title: 3gpp-time-sync-exposure
-  version: 1.1.0-alpha.6
+  title: 3gpp-time-sync
+  version: 1.2.0
   description: |
     API for time synchronization exposure.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
   description: >
-    3GPP TS 29.522 V18.5.0; 5G System; Network Exposure Function Northbound APIs.
+    3GPP TS 29.522 V19.5.0; 5G System; Network Exposure Function Northbound APIs.
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.522/'
 
 security:
@@ -414,6 +414,10 @@ paths:
               required: true
               schema:
                 type: string
+        '307':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/307'
+        '308':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/308'
         '400':
           $ref: 'TS29122_CommonData.yaml#/components/responses/400'
         '401':
@@ -688,7 +692,7 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
         subsNotifId:
           type: string
-          description: Notification Correlation ID assigned by the NF service consumer.
+          description: Notification Correlation ID assigned by the AF.
         subsNotifUri:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/Uri'
         subscribedEvents:
@@ -728,7 +732,7 @@ components:
       oneOf:
         - required: [gpsis]
         - required: [anyUeInd]
-        - required: [externalGroupId]
+        - required: [exterGroupId]
 
     TimeSyncCapability:
       description: Contains time synchronization capability.
@@ -779,7 +783,7 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
         configNotifId:
           type: string
-          description: Notification Correlation ID assigned by the NF service consumer.
+          description: Notification Correlation ID assigned by the AF.
         configNotifUri:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/Uri'
         tempValidity:
@@ -803,7 +807,7 @@ components:
       properties:
         subsNotifId:
           type: string
-          description: Notification Correlation ID assigned by the NF service consumer.
+          description: Notification Correlation ID assigned by the AF.
         eventNotifs:
           type: array
           items:
@@ -837,7 +841,7 @@ components:
       properties:
         configNotifId:
           type: string
-          description: Notification Correlation ID assigned by the NF service consumer.
+          description: Notification Correlation ID assigned by the AF.
         stateOfConfig:
           $ref: '#/components/schemas/StateOfConfiguration'
       required:
@@ -853,7 +857,7 @@ components:
         ptpCaps:
           type: array
           items:
-            $ref: '#/components/schemas/EventFilter'
+            $ref: '#/components/schemas/ReportedCapability'
           minItems: 1
           description: >
             Contains the reported PTP capabilities for the UE.
@@ -920,8 +924,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Gpsi'
         n6Ind:
           type: boolean
-          description: >
-            Indicates the N6 termination which the parameters below apply.
+          enum:
+            - true
         ptpEnable:
           type: boolean
           description: >
@@ -986,12 +990,19 @@ components:
             When the PTP port state is Leader, Follower or Passive, it is included and set to true
             to indicate the state of configuration for DS-TT port is active; when PTP port state is
             in any other case, it is included and set to false to indicate the state of 
-            configuration for DS port is inactive. Default value is false.
+            configuration for DS port is inactive.
         clkQltIndOfDstt:
           $ref: '#/components/schemas/AcceptanceCriteriaResultIndication'
       required:
         - gpsi
         - state
+
+    AvailReport:
+      description: Contains the availability status for a UE/DS-TT.
+      type: object
+      properties:
+        avStatus:
+          $ref: '#/components/schemas/AvailStatus'
 
     Protocol:
       anyOf:
@@ -1100,11 +1111,34 @@ components:
           - NON_ACCEPTABLE
       - type: string
         description: >
-          Contains the acceptable/not acceptable indication of the clock quality acceptance criteria
-          result information.
+          This string provides forward-compatibility with future extensions to the enumeration
+          and is not used to encode content defined in the present version of this API.
       description: |
         Identifies the supported acceptable / not acceptable indication.  
         Possible values are:
         - ACCEPTABLE: PTP port in (g)PTP service meets the clock quality acceptance criteria.
         - NON_ACCEPTABLE: PTP port in (g)PTP service does not meet the clock quality acceptance
           criteria.
+
+    AvailStatus:
+      anyOf:
+      - type: string
+        enum:
+          - PDU_SESSION_TERMINATION
+      - type: string
+        description: >
+          This string provides forward-compatibility with future extensions to the enumeration
+          and is not used to encode content defined in the present version of this API.
+      description: |
+        Identifies the availability status.  
+        Possible values are:
+        - PDU_SESSION_TERMINATION: The UE is not available for (g)PTP services because the PDU
+          session is terminated.
+
+    ReportedCapability:
+      allOf:
+        - $ref: '#/components/schemas/EventFilter'
+        - $ref: '#/components/schemas/AvailReport'
+      description: >
+        Extends the EventFilter data type to indicate the availability status of the
+        UE/DS-TT.

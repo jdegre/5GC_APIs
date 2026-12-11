@@ -2,15 +2,15 @@ openapi: 3.0.0
 
 info:
   title: Eees_EECRegistration
-  version: "1.1.0-alpha.5"
+  version: "1.2.0"
   description: |
     API for EEC registration.  
-    © 2023, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
   description: >
-    3GPP TS 24.558 V18.4.0 Enabling Edge Applications; Protocol specification.
+    3GPP TS 24.558 V19.5.0 Enabling Edge Applications; Protocol specification.
   url: 'https://www.3gpp.org/ftp/Specs/archive/24_series/24.558/'
 
 security:
@@ -77,7 +77,7 @@ paths:
       operationId: UpdateIndEECReg
       tags:
         - Individual EEC registration (Document)
-      description: Update an existing EEC registration a the EES.
+      description: Update an existing EEC registration at the EES.
       parameters:
         - name: registrationId
           in: path
@@ -170,7 +170,7 @@ paths:
       operationId: ModifyIndEECReg
       tags:
         - Individual EEC registration (Document)
-      description: Partially update an existing EEC registration a the EES.
+      description: Partially update an existing EEC registration at the EES.
       parameters:
         - name: registrationId
           in: path
@@ -254,7 +254,8 @@ components:
           type: array
           items:
             $ref: 'TS29558_Eecs_EESRegistration.yaml#/components/schemas/ACRScenario'
-          description: Profiles of ACs for which the EEC provides edge enabling services.
+          description: >
+            The ACR scenarios supported by the EEC for service continuity.
         eecCntxId:
           type: string
           description: Identifier of the EEC context obtained from a previous registration.
@@ -281,6 +282,7 @@ components:
           type: array
           items:
             $ref: 'TS24558_Eees_EASDiscovery.yaml#/components/schemas/DiscoveredEas'
+          description: List of discovered EAS(s) information.
           minItems: 1
         unfulfillAcProfs:
           type: array
@@ -293,12 +295,14 @@ components:
         unfulfilledAcProfs:
           $ref: '#/components/schemas/UnfulfilledAcProfile'
       not:
-        required: [ unfulfilledAcProfs, unfulfillAcProfs ]
+        required: [unfulfilledAcProfs, unfulfillAcProfs]
       required:
         - eecId
 
     ACProfile:
-      description: AC information indicating required services and service characteristics.
+      description: >
+        Describes information about AC used to determine required services and service
+        characteristics.
       type: object
       properties:
         acId:
@@ -336,6 +340,13 @@ components:
           minItems: 1
           description: >
             List of EAS bundles to which the EAS (identified via the "easId" attribute) belongs.
+        associatedDevices:
+          type: array
+          items:
+            type: string
+          minItems: 1
+          description: >
+            List of device types (e.g. haptic device, joy stick) to be associated with the service.
       required:
         - acId
 
@@ -399,7 +410,10 @@ components:
           $ref: '#/components/schemas/DeviceType'
 
     UnfulfilledAcProfile:
-      description: Describes AC Profile ID and reason sent by EES in EEC Register response.
+      description: >
+        Describes AC Profile ID and reason why requirements indicated in the AC
+        profile cannot be fulfilled. The acId attribute shall be present, although it is
+        not specified as a mandatory due to backward compatibility reasons.
       type: object
       properties:
         acId:
@@ -420,10 +434,10 @@ components:
             enumeration and is not used to encode content defined in the present version
             of this API.
       description: |
-        Represents reason for unfulfilled AC profile requirements.
+        Represents the reasons for unfulfilled AC profile requirements.
         Possible values are:
-        - EAS_NOT_AVAILABLE: EAS is not available.
-        - REQ_UNFULFILLED: Requirements cannot be fulfilled.
+        - EAS_NOT_AVAILABLE: Indicates the EAS is not available.
+        - REQ_UNFULFILLED: Indicates the requirements cannot be fulfilled.
 
     DeviceType:
       anyOf:
@@ -436,8 +450,8 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration and is not used to encode
           content defined in the present version of this API.
-      description: >
-        Represents the UE type.
+      description: |
+        Represents the devices characteristics of UE.
         Possible values are:
-        - CONSTRAINED_UE: Indicates UE is constrained with resources like power, processor etc.
-        - NORMAL_UE: Indicates UE is not constrained with resources.
+        - CONSTRAINED_UE: Indicates the UE is constrained with resources.
+        - NORMAL_UE: Indicates the UE is not constrained with resources.

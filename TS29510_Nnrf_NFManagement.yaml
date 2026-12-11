@@ -1,15 +1,15 @@
 openapi: 3.0.0
 
 info:
-  version: '1.3.0-alpha.7'
+  version: '1.4.2'
   title: 'NRF NFManagement Service'
   description: |
     NRF NFManagement Service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
-  description: 3GPP TS 29.510 V18.6.0; 5G System; Network Function Repository Services; Stage 3
+  description: 3GPP TS 29.510 V19.7.0; 5G System; Network Function Repository Services; Stage 3
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.510/'
 
 servers:
@@ -608,6 +608,69 @@ paths:
         default:
           $ref: 'TS29571_CommonData.yaml#/components/responses/default'
 
+  /shared-data:
+    get:
+      summary: Retrieves a collection of Shared Data
+      operationId: GetSharedDataCollection
+      tags:
+        - Shared Data (Store)
+      security:
+        - {}
+        - oAuth2ClientCredentials:
+          - nnrf-nfm
+        - oAuth2ClientCredentials:
+          - nnrf-nfm
+          - nnrf-nfm:shared-data:read
+      parameters:
+        - name: shared-data-ids
+          in: query
+          description: List of shared data IDs
+          required: true
+          style: form
+          explode: false
+          schema:
+            $ref: '#/components/schemas/SharedDataIdList'
+        - name: supported-features
+          in: query
+          description: Supported Features 
+          schema:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
+      responses:
+        '200':
+          description: Expected response to a valid request
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SharedData'
+        '400':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/400'
+        '401':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/401'
+        '403':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/403'
+        '404':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/404'
+        '406':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/406'
+        '411':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/411'
+        '413':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/413'
+        '415':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/415'
+        '429':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/429'
+        '500':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/500'
+        '501':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/501'
+        '503':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/503'
+        default:
+          $ref: 'TS29571_CommonData.yaml#/components/responses/default'
+
   /shared-data/{sharedDataId}:
     get:
       summary: Read the shared data identified by a given NF sharedDataId
@@ -860,7 +923,7 @@ paths:
             type: string
         - name: If-Match
           in: header
-          description: Validator for conditional requests, as described in IETF RFC 9110, 8.8.3
+          description: Validator for conditional requests, as described in IETF RFC 9110, 13.1.1
           schema:
             type: string
       requestBody:
@@ -1377,7 +1440,7 @@ components:
               Access to subscribe to the complete profile of NF instances
             nnrf-nfm:nf-instance:write: >
               Access to write (create, update, delete) an individual NF Instance ID resource
-            nnrf-nfm:shared-dat:read: >
+            nnrf-nfm:shared-data:read: >
               Access to read shared data
             nnrf-nfm:shared-data:write: >
               Access to write (create, update, delete) shared data
@@ -1672,6 +1735,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DefaultNotificationSubscription'
+          minItems: 1
         lmfInfo:
           $ref: '#/components/schemas/LmfInfo'
         gmlcInfo:
@@ -1846,6 +1910,34 @@ components:
         sharedProfileDataId:
           type: string
           format: uuid
+        shutdownTime:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
+        supportedRcfs:
+          type: array
+          items:
+            $ref: '#/components/schemas/RcfId'
+          minItems: 1
+        canaryPrecedenceOverPreferred:
+          type: boolean
+          default: false
+        imsasInfo:
+          $ref: '#/components/schemas/ImsasInfo'
+        aiotfInfoList:
+          description: >
+            A map (list of key-value pairs) where a (unique) valid JSON string
+            serves as key of AiotfInfo
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/AiotfInfo'
+          minProperties: 1
+        nssfInfo:
+          $ref: '#/components/schemas/NssfInfo'
+        admInfo:
+          $ref: '#/components/schemas/AdmInfo'
+
+    RcfId:
+      description: Identifier of a Resource Content Filter
+      type: string
 
     SharedData:
       description: Shared Data
@@ -1860,6 +1952,18 @@ components:
           $ref: '#/components/schemas/NFProfile'
         sharedServiceData:
           $ref: '#/components/schemas/NFService'
+        authorizedWriteScope:
+          $ref: '#/components/schemas/SharedScope'
+
+    SharedScope:
+      description: Authorized Scope for a Shared Data
+      type: object
+      properties:
+        nfSetIdList:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NfSetId'
+          minItems: 1
 
     NFProfileRegistrationError:
       description: NF Profile Registration Error.
@@ -2038,6 +2142,11 @@ components:
         sharedServiceDataId:
           type: string
           format: uuid
+        shutdownTime:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
+        canaryPrecedenceOverPreferred:
+          type: boolean
+          default: false
 
     NFType:
       description: NF types known to NRF
@@ -2108,6 +2217,9 @@ components:
             - MF
             - SLPKMF
             - RH
+            - EIF
+            - AIOTF
+            - ADM
         - type: string
 
     NefId:
@@ -2281,8 +2393,11 @@ components:
       type: object
       required:
         - nfType
-      not:
-        required: [ nfGroupId ]
+      allOf:
+        - not:
+            required: [ nfGroupId ]
+        - not:
+            required: [ conditionType, nfGroupIdList ]
       properties:
         nfType:
           $ref: '#/components/schemas/NFType'
@@ -2336,6 +2451,7 @@ components:
           type: array
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Guami'
+          minItems: 1
 
     NetworkSliceCond:
       description: Subscription to a set of NFs, based on the slices (S-NSSAI and NSI) they support
@@ -2347,10 +2463,12 @@ components:
           type: array
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
+          minItems: 1
         nsiList:
           type: array
           items:
             type: string
+          minItems: 1
 
     NfGroupCond:
       description: Subscription to a set of NFs based on their Group Id
@@ -2368,6 +2486,8 @@ components:
             - PCF
             - CHF
             - HSS
+            - BSF
+            - UDSF
         nfGroupId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/NfGroupId'
 
@@ -2391,6 +2511,8 @@ components:
             - PCF
             - CHF
             - HSS
+            - BSF
+            - UDSF
         nfGroupIdList:
           type: array
           items:
@@ -2447,6 +2569,9 @@ components:
           items:
             $ref: '#/components/schemas/SharedDataIdRange'
           minItems: 1
+        anyUeInd:
+          type: boolean
+          default: false
 
     SharedDataIdRange:
       description: A range of SharedDataIds based on regular-expression matching
@@ -2523,7 +2648,10 @@ components:
             - A_BDT
             - A_SPD
             - A_EASD
+            - A_EACI
             - A_AMI
+            - A_DEM
+            - A_ALIM
             - P_UE
             - P_SCD
             - P_BDT
@@ -2532,6 +2660,7 @@ components:
             - P_PDTQ
             - P_MBSCD
             - P_GROUP
+            - AIOT
         - type: string
 
     UdmInfo:
@@ -2571,6 +2700,9 @@ components:
           items:
             $ref: '#/components/schemas/SuciInfo'
           minItems: 1
+        anyUeUdmSingleInstance:
+          type: boolean
+          default: false
 
     AusfInfo:
       description: Information of an AUSF NF Instance
@@ -2639,6 +2771,21 @@ components:
           default: false
         highLatencyCom:
           type: boolean
+        amfEvents:
+          type: array
+          items:
+            $ref: 'TS29518_Namf_EventExposure.yaml#/components/schemas/AmfEventType'
+          minItems: 1
+        praIdList:
+          type: array
+          items:
+            type: string
+          minItems: 1
+        mobileIabInd:
+          nullable: true
+          type: boolean
+          enum:
+            - true
 
     SmfInfo:
       description: Information of an SMF NF Instance
@@ -2657,6 +2804,16 @@ components:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Tai'
           minItems: 1
         taiRangeList:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaiRange'
+          minItems: 1
+        lomTaiList:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Tai'
+          minItems: 1
+        lomTaiRangeList:
           type: array
           items:
             $ref: '#/components/schemas/TaiRange'
@@ -2735,6 +2892,16 @@ components:
           items:
             $ref: '#/components/schemas/PlmnRange'
           minItems: 1
+        ipv4IndexList:
+          type: array
+          items:
+            $ref: 'TS29503_Nudm_SDM.yaml#/components/schemas/IpIndex'
+          minItems: 1
+        ipv6IndexList:
+          type: array
+          items:
+            $ref: 'TS29503_Nudm_SDM.yaml#/components/schemas/IpIndex'
+          minItems: 1
 
     UpfInfo:
       description: Information of an UPF NF Instance
@@ -2757,6 +2924,14 @@ components:
           items:
             $ref: '#/components/schemas/InterfaceUpfInfoItem'
           minItems: 1
+        n6TunnelInfoList:
+          description: >
+            A map of InterfaceUpfInfoItems containing the N6 tunnelling information for establishing 
+            a N6 tunnel between the V-UPF and the V-EASDF, where a valid JSON string serves as key.
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/InterfaceUpfInfoItem'
+          minProperties: 1
         iwkEpsInd:
           type: boolean
           default: false
@@ -2827,6 +3002,33 @@ components:
           type: array
           items:
             $ref: 'TS29564_Nupf_EventExposure.yaml#/components/schemas/EventType'
+          minItems: 1
+        opConfigCaps:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/OpConfiguredCapability'
+          minItems: 1
+        packetInspectionFunctionalities:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/UpfPacketInspectionFunctionality'
+          minItems: 1
+        n6DelayMeastProtocs:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/DelayMeasurementProtocol'
+          minItems: 1
+        geranUtranInd:
+          type: boolean
+        2g3gLocationAreaList:
+          type: array
+          items:
+            $ref: '#/components/schemas/2G3GLocationArea'
+          minItems: 1
+        2g3gLocationAreaRangeList:
+          type: array
+          items:
+            $ref: '#/components/schemas/2G3GLocationAreaRange'
           minItems: 1
 
     SnssaiUpfInfoItem:
@@ -2922,6 +3124,18 @@ components:
           items:
             $ref: '#/components/schemas/InterfaceUpfInfoItem'
           minItems: 1
+        privateIpv4AddressRangesPerIpDomain:
+          description: >
+            Map of private IPv4 Address Ranges Per Ip Domain, where the key of the map is the IP.
+            Domain. When present, the value of each entry of the map shall contain a IPv4 private
+            address ranges configured for that IP domain.
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/Ipv4AddressRange'
+            minItems: 1
+          minProperties: 1
       not:
         required: [ networkInstance, dnaiNwInstanceList ]
 
@@ -2951,6 +3165,11 @@ components:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Fqdn'
         networkInstance:
           type: string
+        portRangeList:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortRange'
+          minItems: 1
 
     UPInterfaceType:
       description: Types of User-Plane interfaces of the UPF
@@ -2980,6 +3199,8 @@ components:
             - SXAU
             - SXBU
             - N4U
+            - GNU
+            - GPU
         - type: string
 
     WAgfInfo:
@@ -3071,14 +3292,6 @@ components:
           description: URSP delivery in EPS is supported by the PCF
           type: boolean
           default: false
-        vplmnRuleSupport:
-          description: VPLMN specific rules is supported by the PCF
-          type: boolean
-          default: false
-        urspEnforceSupport:
-          description: URSP rule enforcement is supported by the PCF
-          type: boolean
-          default: false
 
     BsfInfo:
       description: Information of a BSF NF Instance
@@ -3119,6 +3332,16 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/IdentityRange'
+          minItems: 1
+        serviceScenarioInds:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceScenarioInd'
+          minItems: 1
+        macAddrPatterns:
+          type: array
+          items:
+            type: string
           minItems: 1
 
     ChfInfo:
@@ -3357,6 +3580,7 @@ components:
             - TSCTS_NOTIFICATION
             - LCS_KEY_DELIVERY_NOTIFICATION
             - UUAA_MM_AUTH_NOTIFICATION
+            - DC_SESSION_EVENT_NOTIFICATION
         - type: string
 
     TransportProtocol:
@@ -3541,6 +3765,7 @@ components:
             - namf-loc
             - namf-mbs-comm
             - namf-mbs-bc
+            - namf-aiot
             - nsmf-pdusession
             - nsmf-event-exposure
             - nsmf-nidd
@@ -3549,12 +3774,17 @@ components:
             - nausf-upuprotection
             - nnef-pfdmanagement
             - nnef-smcontext
+            - nnef-smservice
             - nnef-eventexposure
             - nnef-eas-deployment
             - nnef-dnai-mapping
             - nnef-traffic-influence-data
             - nnef-ecs-addr-cfg-info
             - nnef-ueid
+            - nnef-vfl-inference
+            - nnef-inference
+            - nnef-vfl-training
+            - nnef-training
             - 3gpp-cp-parameter-provisioning
             - 3gpp-device-triggering
             - 3gpp-bdt
@@ -3583,6 +3813,39 @@ components:
             - 3gpp-asti
             - 3gpp-pdtq-policy-negotiation
             - 3gpp-musa
+            - 3gpp-5glan-pp
+            - 3gpp-lpi-pp
+            - 3gpp-acs-pp
+            - 3gpp-ecs-address-provision
+            - 3gpp-data-reporting
+            - 3gpp-data-reporting-provisioning
+            - 3gpp-ueid
+            - 3gpp-mb-us
+            - 3gpp-mb-ud-ingest
+            - 3gpp-event-exposure
+            - 3gpp-mbs-group-msg
+            - 3gpp-dnai-mapping
+            - 3gpp-grp-pp
+            - 3gpp-slice-pp
+            - 3gpp-ue-address
+            - 3gpp-ecs-address
+            - 3gpp-rslppi-pp
+            - 3gpp-group-message-delivery-mb2
+            - 3gpp-group-message-delivery-xmb
+            - 3gpp-network-status-reporting
+            - 3gpp-pfd-management
+            - 3gpp-network-parameter-configuration
+            - 3gpp-addr-pp
+            - 3gpp-uav-fa
+            - 3gpp-caginfo-pp
+            - 3gpp-retrieve-uav-flight
+            - 3gpp-ims-sm
+            - 3gpp-ims-ee
+            - 3gpp-ims-pp
+            - 3gpp-vfl-training
+            - 3gpp-vfl-inference
+            - 3gpp-vfl-nf-discovery
+            - 3gpp-aiot
             - npcf-am-policy-control
             - npcf-smpolicycontrol
             - npcf-policyauthorization
@@ -3599,6 +3862,8 @@ components:
             - nudr-dr
             - nudr-group-id-map
             - nlmf-loc
+            - nlmf-broadcast
+            - nlmf-dataexposure
             - n5g-eir-eic
             - nbsf-management
             - nchf-spendinglimitcontrol
@@ -3612,6 +3877,8 @@ components:
             - nnwdaf-mlmodelmonitor
             - nnwdaf-roamingdata
             - nnwdaf-roaminganalytics
+            - nnwdaf-vfltraining
+            - nnwdaf-vflinference
             - ngmlc-loc
             - nucmf-provisioning
             - nucmf-uecapabilitymanagement
@@ -3619,6 +3886,7 @@ components:
             - nhss-uecm
             - nhss-ueau
             - nhss-ee
+            - nhss-pp
             - nhss-ims-sdm
             - nhss-ims-uecm
             - nhss-ims-ueau
@@ -3635,6 +3903,7 @@ components:
             - n5gddnmf-discovery
             - nmfaf-3dadatamanagement
             - nmfaf-3cadatamanagement
+            - nmfaf-contextmanagement
             - neasdf-dnscontext
             - neasdf-baselinednspattern
             - ndccf-datamanagement
@@ -3663,6 +3932,20 @@ components:
             - nupf-gueip
             - naf-prose
             - naf-eventexposure
+            - naf-vfltraining
+            - naf-vflinference
+            - naf-training
+            - naf-inference
+            - nmf-mrm
+            - nimsas-sec
+            - nimsas-mc
+            - nimsas-ism
+            - nimsas-ee
+            - nscp-ee
+            - neif-eventexposure
+            - naiotf-aiot
+            - nadm-dm
+            - nadm-sec
         - type: string
 
     N2InterfaceAmfInfo:
@@ -4118,6 +4401,54 @@ components:
           additionalProperties:
             $ref: '#/components/schemas/NssaafInfo'
           minProperties: 1
+        servedDcsfInfo:
+          type: object
+          description: A map (list of key-value pairs) where NF Instance Id serves as key
+          additionalProperties:
+            $ref: '#/components/schemas/DcsfInfo'
+          minProperties: 1
+        servedMfInfo:
+          type: object
+          description: A map (list of key-value pairs) where NF Instance Id serves as key
+          additionalProperties:
+            $ref: '#/components/schemas/MfInfo'
+          minProperties: 1
+        servedMrfInfo:
+          type: object
+          description: A map (list of key-value pairs) where NF Instance Id serves as key
+          additionalProperties:
+            $ref: '#/components/schemas/MrfInfo'
+          minProperties: 1
+        servedMrfpInfo:
+          type: object
+          description: A map (list of key-value pairs) where NF Instance Id serves as key
+          additionalProperties:
+            $ref: '#/components/schemas/MrfpInfo'
+          minProperties: 1
+        servedImsasInfo:
+          type: object
+          description: A map (list of key-value pairs) where NF Instance Id serves as key
+          additionalProperties:
+            $ref: '#/components/schemas/ImsasInfo'
+          minProperties: 1
+        servedAiotfInfo:
+          type: object
+          description: A map (list of key-value pairs) where NF Instance Id serves as key
+          additionalProperties:
+            $ref: '#/components/schemas/AiotfInfo'
+          minProperties: 1
+        servedNssfInfo:
+          type: object
+          description: A map (list of key-value pairs) where NF Instance Id serves as key
+          additionalProperties:
+            $ref: '#/components/schemas/NssfInfo'
+          minProperties: 1
+        servedAdmInfo:
+          type: object
+          description: A map (list of key-value pairs) where NF Instance Id serves as key
+          additionalProperties:
+            $ref: '#/components/schemas/AdmInfo'
+          minProperties: 1
 
     PlmnSnssai:
       description: List of network slices (S-NSSAIs) for a given PLMN ID
@@ -4230,6 +4561,13 @@ components:
           items:
             $ref: '#/components/schemas/TaiRange'
           minItems: 1
+        taiWeightList:
+          description: >
+            List of TAI(s) and/or TAI range(s), each with its associated weight.
+          type: array
+          items:
+            $ref: '#/components/schemas/TaiWeightInfo'
+          minItems: 1
         nwdafCapability:
           $ref: '#/components/schemas/NwdafCapability'
         analyticsDelay:
@@ -4249,6 +4587,37 @@ components:
           items:
             $ref: '#/components/schemas/MlAnalyticsInfo'
           minItems: 1
+        posCases:
+          type: array
+          items:
+            $ref: 'TS29520_Nnwdaf_MLModelProvision.yaml#/components/schemas/PositioningCase'
+          minItems: 1
+
+    TaiWeightInfo:
+      description: >
+        Weight assigned to TAI List(s) and/or TAI range List(s).
+        A higher value indicates a higher priority.
+      type: object
+      properties:
+        taiList:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Tai'
+          minItems: 1
+        taiRangeList:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaiRange'
+          minItems: 1
+        weight:
+          type: integer
+          minimum: 1
+          maximum: 1024
+      required:
+        - weight
+      anyOf:
+        - required: [ taiList ]
+        - required: [ taiRangeList ]
 
     LmfInfo:
       description: Information of an LMF NF Instance
@@ -4303,6 +4672,11 @@ components:
           description: user plane positioning capability is supported by the LMF
           type: boolean
           default: false
+        aimlPosInd:
+          description: AIML positioning capability is supported by the LMF
+          type: boolean
+          enum:
+            - true
 
     GmlcInfo:
       description: Information of a GMLC NF Instance
@@ -4399,6 +4773,23 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Ipv6PrefixRange'
+          minItems: 1
+        supiRanges:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupiRange'
+          minItems: 1
+        gpsiRanges:
+          type: array
+          items:
+            $ref: '#/components/schemas/IdentityRange'
+          minItems: 1
+        groupId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NfGroupId'
+        servingPlmns:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnId'
           minItems: 1
 
     NfInfo:
@@ -4828,6 +5219,19 @@ components:
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/IpAddr'
           minItems: 1
+        n6TunnelInfoList:
+          description: >
+            A map of InterfaceUpfInfoItems containing the N6 tunnelling information for establishing 
+            a N6 tunnel between the V-UPF and the V-EASDF, where a valid JSON string serves as key.
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/InterfaceUpfInfoItem'
+          minProperties: 1
+        dnsSecurityProtocols:
+          type: array
+          items:
+            $ref: '#/components/schemas/DnsSecurityProtocol'
+          minItems: 1
 
     SnssaiEasdfInfoItem:
       description: Set of parameters supported by EASDF for a given S-NSSAI
@@ -5015,7 +5419,7 @@ components:
         flCapabilityType:
           $ref: '#/components/schemas/FlCapabilityType'
         flTimeInterval:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
         nfTypeList:
           type: array
           items:
@@ -5026,6 +5430,59 @@ components:
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/NfSetId'
           minItems: 1
+        vflCapabilityType:
+          $ref: '#/components/schemas/VflCapabilityType'
+        vflClientAggrCap:
+          type: boolean
+          default: false
+        vflTimeInterval:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
+        vflInterInfo:
+          $ref: '#/components/schemas/MlModelInterInfo'
+        featureIds:
+          type: array
+          items:
+            type: string
+          minItems: 1
+
+    VflInfo:
+      description: >
+        Vertical Federated Learning information
+      type: object
+      properties:
+        mlAnalyticsIds:
+          type: array
+          items:
+            $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/NwdafEvent'
+          minItems: 1
+        vflCapabilityType:
+          $ref: '#/components/schemas/VflCapabilityType'
+        vflClientAggrCap:
+          type: boolean
+          default: false
+        vflTimeInterval:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
+        vflInterInfo:
+          $ref: '#/components/schemas/MlModelInterInfo'
+        featureIds:
+          type: array
+          items:
+            type: string
+          minItems: 1
+      required:
+        - mlAnalyticsIds
+        - vflCapabilityType
+
+    VflCapabilityType:
+      description: >
+        Type of Vertical Federated Learning Capability
+      anyOf:
+        - type: string
+          enum:
+            - VFL_SERVER
+            - VFL_CLIENT
+            - VFL_SERVER_AND_CLIENT
+        - type: string
 
     MbSmfInfo:
       description: Information of an MB-SMF NF Instance
@@ -5226,6 +5683,11 @@ components:
         mappingInd:
           type: boolean
           default: false
+        vflInfo:
+          type: array
+          items:
+            $ref: '#/components/schemas/VflInfo'
+          minItems: 1
 
     TrustAfInfo:
       description: Information of a trusted AF Instance
@@ -5263,6 +5725,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/TaiRange'
+          minItems: 1
+        vflInfo:
+          type: array
+          items:
+            $ref: '#/components/schemas/VflInfo'
           minItems: 1
 
     SnssaiInfoItem:
@@ -5391,6 +5858,21 @@ components:
         proseL3EndUe:
           type: boolean
           default: false
+        proseL3IntermRelay:
+          type: boolean
+          default: false
+        proseL3MultihopRemote:
+          type: boolean
+          default: false
+        proseL3NetMultihopRelay:
+          type: boolean
+          default: false
+        proseL3UeMultihopRelay:
+          type: boolean
+          default: false
+        proseL3EndUeMultihop:
+          type: boolean
+          default: false
 
     SubscriptionContext:
       description: >
@@ -5515,10 +5997,11 @@ components:
       description: Information of a DCSF NF Instance
       type: object
       properties:
-        imsDomianNameList:
+        imsDomainNameList:
           type: array
           items:
             $ref: '#/components/schemas/ImsDomainName'
+          minItems: 1
         imsiRanges:
           type: array
           items:
@@ -5645,6 +6128,8 @@ components:
           default: false
 
     RuleSet:
+      description: >
+        List of rules specifying whether access/scopes are allowed/denied for NF-Consumers.
       type: object
       required:
         - priority
@@ -5692,6 +6177,8 @@ components:
           $ref: '#/components/schemas/RuleSetAction'
 
     RuleSetAction:
+      description: >
+        Specifies whether access/scope is allowed or denied for a specific NF-Consumer.
       anyOf:
         - type: string
           enum:
@@ -5750,6 +6237,11 @@ components:
         the evaluation of the ConditionItem is <true> if all attributes/conditions are evaluated
         as <true> (i.e., it follows the AND logical relationship).
       type: object
+      allOf:
+        - not:
+            required: [ and ]
+        - not:
+            required: [ or ]
       properties:
         consumerNfTypes:
           type: array
@@ -5811,3 +6303,150 @@ components:
       required:
         - callbackUriPrefix
         - notificationTypes
+
+    PortRange:
+      description: Range of port numbers
+      type: object
+      properties:
+        start:
+          type: integer
+          minimum: 0
+          maximum: 65535
+        end:
+          type: integer
+          minimum: 0
+          maximum: 65535
+      required:
+        - start
+        - end
+
+    DnsSecurityProtocol:
+      description: DNS security protocol 
+      anyOf:
+        - type: string
+          enum:
+            - TLS
+            - DTLS
+        - type: string
+
+    2G3GLocationArea:
+      description: 2G/3G Location Area.
+      type: object
+      properties:
+        lai:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/LocationAreaId'
+        rai:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/RoutingAreaId'
+
+    2G3GLocationAreaRange:
+      description: 2G/3G Location Area Range.
+      type: object
+      properties:
+        laiRange:
+          $ref: '#/components/schemas/LocationAreaIdRange'
+        raiRange:
+          $ref: '#/components/schemas/RoutingAreaIdRange'
+
+    LocationAreaIdRange:
+      description: Location Area ID Range.
+      type: object
+      required:
+        - plmnId
+        - startLac
+        - endLac
+      properties:
+        plmnId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnId'
+        startLac:
+          type: string
+          pattern: '^[A-Fa-f0-9]{4}$'
+        endLac:
+          type: string
+          pattern: '^[A-Fa-f0-9]{4}$'
+
+    RoutingAreaIdRange:
+      description: Routing Area ID Range.
+      type: object
+      required:
+        - plmnId
+        - startLac
+        - endLac
+        - startRac
+        - endRac
+      properties:
+        plmnId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnId'
+        startLac:
+          type: string
+          pattern: '^[A-Fa-f0-9]{4}$'
+        endLac:
+          type: string
+          pattern: '^[A-Fa-f0-9]{4}$'
+        startRac:
+          type: string
+          pattern: '^[A-Fa-f0-9]{2}$'
+        endRac:
+          type: string
+          pattern: '^[A-Fa-f0-9]{2}$'
+
+    ImsasInfo:
+      description: Information of an IMS AS NF Instance
+      type: object
+      required:
+        - imsEventList
+      properties:
+        imsEventList:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/ImsEvent'
+          minItems: 1
+
+    ServiceScenarioInd:
+      description: >
+        The service scenario indication.
+      anyOf:
+        - type: string
+          enum:
+            - VOICE_SERVICE
+            - DATA_SERVICE
+            - VOICE_AND_DATA_SERVICE
+            - IOT
+            - NPN
+        - type: string
+
+    AiotfInfo:
+      description: Information of an AIOTF NF Instance
+      type: object
+      properties:
+        aiotAreaIDList:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/AiotAreaId'
+          minItems: 1
+
+    NssfInfo:
+      description: Information of an NSSF Instance
+      type: object
+      properties:
+        eventList:
+          type: array
+          items:
+            $ref: 'TS29531_Nnssf_NSSAIAvailability.yaml#/components/schemas/NssfEventType'
+          minItems: 1
+
+    AdmInfo:
+      description: >
+        ADM information
+      properties:
+        deviceIdList:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/AiotDevPermId'
+          minItems: 1
+        devIdRegEx:
+          type: string
+        afIdList:
+          type: array
+          items:
+            type: string
+          minItems: 1

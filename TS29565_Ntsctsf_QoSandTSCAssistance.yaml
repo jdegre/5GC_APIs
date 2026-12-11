@@ -2,15 +2,15 @@ openapi: 3.0.0
 
 info:
   title: Ntsctsf_QoSandTSCAssistance Service API
-  version: 1.1.0-alpha.4
+  version: 1.2.2
   description: |
     TSCTSF QoS and TSC Assistance Service.  
-    © 2023, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
   description: >
-    3GPP TS 29.565 V18.3.0; 5G System; Time Sensitive Communication and Time Synchronization function 
+    3GPP TS 29.565 V19.7.0; 5G System; Time Sensitive Communication and Time Synchronization function 
     Services; Stage 3.
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.565/'
 
@@ -55,7 +55,7 @@ paths:
                 {apiRoot}/ntsctsf-qos-tscai/<apiVersion>/tsc-app-sessions/{appSessionId} or the
                 URI of the created events subscription sub-resource, according to the structure
                 {apiRoot}/ntsctsf-qos-tscai/<apiVersion>/tsc-app-sessions/{appSessionId}/
-                events-subscription}
+                events-subscription
               required: true
               schema:
                 type: string
@@ -430,7 +430,7 @@ paths:
                 Contains the URI of the created Events Subscription resource,
                 according to the structure
                 {apiRoot}/ntsctsf-qos-tscai/<apiVersion>/tsc-app-sessions/{appSessionId}/
-                events-subscription}
+                events-subscription
               required: true
               schema:
                 type: string
@@ -586,8 +586,6 @@ components:
             required: [ethFlowInfo, enEthFlowInfo]
         - not:
             required: [altQosReqs, altQosReferences]
-        - not:
-            required: [qosReference, altQosReqs]
       properties:
         ueIpAddr:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/IpAddr'
@@ -722,13 +720,6 @@ components:
           $ref: '#/components/schemas/EventsSubscReqDataRm'
         tempInValidity:
           $ref: '#/components/schemas/TemporalInValidity'
-      allOf:
-        - not:
-            required: [ethFlowInfo, enEthFlowInfo]
-        - not:
-            required: [altQosReqs, altQosReferences]
-        - not:
-            required: [qosReference, altQosReqs]
 
     EventsSubscReqData:
       description: Identifies the events the application subscribes to.
@@ -747,6 +738,11 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
         qosMon:
           $ref: 'TS29122_AsSessionWithQoS.yaml#/components/schemas/QosMonitoringInformation'
+        capTypes:
+          type: array
+          items:
+            $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/NotifCapType'
+          minItems: 1
         usgThres:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/UsageThreshold'
         notifCorreId:
@@ -769,6 +765,11 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
         qosMon:
           $ref: 'TS29122_AsSessionWithQoS.yaml#/components/schemas/QosMonitoringInformationRm'
+        capTypes:
+          type: array
+          items:
+            $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/NotifCapType'
+          minItems: 1
         usgThres:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/UsageThresholdRm'
         notifCorreId:
@@ -823,18 +824,25 @@ components:
             When present and set to true it indicates that the Alternative QoS profiles are not 
             supported by NG-RAN. Applicable for
             event QOS_NOT_GUARANTEED or SUCCESSFUL_RESOURCES_ALLOCATION.
+        batOffsetInfo:
+          $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/BatOffsetInfo'
+        qosMonCapRepos:
+          type: object
+          additionalProperties:
+            $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/CapabilityReport'
+          minProperties: 1
 
-    AdditionInfoTsctsfQosTscac:
+    AdditionalInfoTsctsfQosTscac:
       description: Describes additional error information specific for this API.
       type: object
       properties:
         acceptableServInfo:
           $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/AcceptableServiceInfo'
-        batOffsetInfo:
-          $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/BatOffsetInfo'
 
     TemporalInValidity:
-      description: Indicates the time interval(s) during which the AF request is not to be applied.
+      description: >
+        Represents the temporal invalidity conditions, i.e., the time interval(s) during
+        which the AF request is not to be applied.
       type: object
       properties:
         startTime:
@@ -860,6 +868,7 @@ components:
           - SUCCESSFUL_RESOURCES_ALLOCATION
           - USAGE_REPORT
           - BAT_OFFSET_INFO
+          - QOS_MON_CAP_REPO
       - type: string
         description: >
           This string provides forward-compatibility with future extensions to the enumeration
@@ -871,4 +880,4 @@ components:
       description: Extends ProblemDetails to also include the acceptable service info.
       allOf:
       - $ref: 'TS29571_CommonData.yaml#/components/schemas/ProblemDetails'
-      - $ref: '#/components/schemas/AdditionInfoTsctsfQosTscac'
+      - $ref: '#/components/schemas/AdditionalInfoTsctsfQosTscac'

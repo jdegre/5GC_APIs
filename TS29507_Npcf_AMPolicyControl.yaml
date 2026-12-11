@@ -1,15 +1,15 @@
 openapi: 3.0.0
 
 info:
-  version: 1.3.0-alpha.5
+  version: 1.4.2
   title: Npcf_AMPolicyControl
   description: |
     Access and Mobility Policy Control Service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
-  description: 3GPP TS 29.507 V18.5.0; 5G System; Access and Mobility Policy Control Service.
+  description: 3GPP TS 29.507 V19.7.0; 5G System; Access and Mobility Policy Control Service.
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.507/'
 
 servers:
@@ -312,6 +312,7 @@ components:
           tokenUrl: '{nrfApiRoot}/oauth2/token'
           scopes:
             npcf-am-policy-control: Access to the Npcf_AMPolicyControl API
+
   schemas:
     PolicyAssociation:
       description: Represents an individual AM Policy Association resource.
@@ -361,6 +362,8 @@ components:
           type: array
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSessionInfo'
+          description: >
+            Indicates the matched PDU session(s) for which the PCF for the UE information apply.
           nullable: true
         asTimeDisParam:
           $ref: '#/components/schemas/AsTimeDistributionParam'
@@ -376,6 +379,10 @@ components:
             which the network slice usage control information is related.
         chfInfo:
           $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/ChargingInformation'
+        chfGroupId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NfGroupId'
+        sliceReplReq:
+          $ref: 'TS29534_Npcf_AMPolicyAuthorization.yaml#/components/schemas/SliceReplReq'
         suppFeat:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
       required:
@@ -520,6 +527,8 @@ components:
           items:
             $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/NwdafData'
           minItems: 1
+        enrgSavInd:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/EnergySavingIndicator'
         suppFeat:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
       required:
@@ -636,6 +645,15 @@ components:
           items:
             $ref: 'TS29531_Nnssf_NSSelection.yaml#/components/schemas/MappingOfSnssai'
           minItems: 1
+        snssaiReplInfos:
+          description: >
+            Change or removal of Mapping of (replaced) S-NSSAI(s) with Alternative S-NSSAI(s) 
+            for one or more S-NSSAI(s) of the UE's Allowed NSSAI and/or Partially Allowed NSSAI. 
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/SnssaiReplaceInfo'
+          minItems: 1
+          nullable: true
         accessTypes:
           type: array
           items:
@@ -670,6 +688,10 @@ components:
             $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/NwdafData'
           minItems: 1
           nullable: true
+        afSliceReplOut:
+          $ref: 'TS29534_Npcf_AMPolicyAuthorization.yaml#/components/schemas/SliceReplOutcomeInfo'
+        enrgSavInd:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/EnergySavingIndicator'
         suppFeat:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
 
@@ -725,6 +747,8 @@ components:
           type: array
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSessionInfo'
+          description: >
+            Indicates the matched PDU session(s) for which the PCF for the UE information apply.
           nullable: true
         asTimeDisParam:
           $ref: '#/components/schemas/AsTimeDistributionParam'
@@ -749,6 +773,8 @@ components:
             The key of the map shall be set to the on-demand S-NSSAI (within the "snssai" attribute
             of the corresponding map entry encoded using the SliceUsgCtrlInfo data structure) to
             which the network slice usage control information is related.
+        sliceReplReq:
+          $ref: 'TS29534_Npcf_AMPolicyAuthorization.yaml#/components/schemas/SliceReplReq'
         suppFeat:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
       required:
@@ -790,6 +816,7 @@ components:
         dnn:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnn'
       nullable: true
+
     CandidateForReplacement:
       description: Represents a list of candidate DNNs for replacement for an S-NSSAI.
       type: object
@@ -827,10 +854,14 @@ components:
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/AccessType'
           minItems: 1
+          description: >
+            The Access Types where the served UE is camping.
         ratTypes:
           type: array
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/RatType'
+          description: >
+            The 3GPP RAT Type and non-3GPP RAT Type where the served UE is camping.
         allowedSnssais:
           description: array of allowed S-NSSAIs for the 3GPP access. 
           type: array
@@ -877,12 +908,15 @@ components:
       properties:
         asTimeDistInd:
           type: boolean
+          description: >
+            Indicates the access stratum time distribution via Uu reference point is
+            Activated or not.
         uuErrorBudget:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/UintegerRm'
         clkQltDetLvl:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/ClockQualityDetailLevel'
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/ClockQualityDetailLevelRm'
         clkQltAcptCri:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/ClockQualityAcceptanceCriterion'
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/ClockQualityAcceptanceCriterionRm'
       nullable: true
 
     UeSliceMbr:
@@ -958,6 +992,9 @@ components:
           - SNSSAIS_PARTIALLY_REJECTED_CH
           - REJECTED_SNSSAIS_CH
           - PENDING_NSSAI_CH
+          - RAT_TYPE_CH
+          - SLICE_REPLACE_OUTCOME
+          - ENERGY_SAV_IND_CH
       - type: string
         description: >
           This string provides forward-compatibility with future
@@ -992,8 +1029,7 @@ components:
         - TARGET_NSSAI: Generation of Target NSSAI. The NF service consumer notifies that the
           Target NSSAI was generated.
         - SLICE_REPLACE_MGMT: Indicates that slice replacement is needed for one or more S-NSSAI(s) 
-          of the UE's Allowed NSSAI and/or Partially Allowed NSSAI and the AMF cannot determine the
-          Alternative S-NSSAI(s) for these S-NSSAI(s).
+          of the UE's Allowed NSSAI and/or Partially Allowed NSSAI.
         - FEAT_RENEG: The NF service consumer notifies that the target AMF is requesting feature
           re-negotiation.
         - PARTIALLY_ALLOWED_NSSAI_CH: Partially Allowed NSSAI change. The NF service consumer
@@ -1005,6 +1041,12 @@ components:
           notifies that the set of the Rejected S-NSSAI(s) in the RA for the UE has changed.
         - PENDING_NSSAI_CH: Pending NSSAI change. The NF service consumer notifies that the set of
           Pending S-NSSAI(s) of the UE has changed.
+        - RAT_TYPE_CH: RAT Type change. The AMF notifies that the RAT type within same Access type 
+          has changed for the UE.
+        - SLICE_REPLACE_OUTCOME: Outcome of the AF requested Network Slice Replacement initiation
+          or the AF requested Network Slice Replacement termination.
+        - ENERGY_SAV_IND_CH: Energy Saving Indicator change. The NF consumer notifies that
+          the subscribed Energy Saving Indicator value has changed for the UE.
 
     PolicyAssociationReleaseCause:
       anyOf:

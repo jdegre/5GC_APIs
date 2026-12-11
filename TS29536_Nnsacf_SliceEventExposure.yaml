@@ -2,14 +2,14 @@ openapi: 3.0.0
 
 info:
   title: Nnsacf_SliceEventExposure
-  version: 1.1.0-alpha.5
+  version: 1.2.0
   description: |
     Nnsacf_SliceEventExposure Service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
-  description: 3GPP TS 29.536 V18.5.0; 5G System; Network Slice Admission Control Services; Stage 3.
+  description: 3GPP TS 29.536 V19.3.0; 5G System; Network Slice Admission Control Services; Stage 3.
   url: https://www.3gpp.org/ftp/Specs/archive/29_series/29.536/
 
 servers:
@@ -72,6 +72,8 @@ paths:
           $ref: 'TS29571_CommonData.yaml#/components/responses/429'
         '500':
           $ref: 'TS29571_CommonData.yaml#/components/responses/500'
+        '501':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/501'
         '502':
           $ref: 'TS29571_CommonData.yaml#/components/responses/502'
         '503':
@@ -295,7 +297,7 @@ components:
     #
 
     SACEventSubscription:
-      description: Request data to create the event subscription
+      description: Request data to create the slice event subscription
       type: object
       required:
         - event
@@ -328,7 +330,7 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
 
     CreatedSACEventSubscription:
-      description: Response data on created event subscription
+      description: Response data on created slice event subscription
       type: object
       required:
         - subscription
@@ -344,18 +346,23 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
 
     SACEventReport:
-      description: Event notification
+      description: Slice event notification
       type: object
       required:
         - report
       properties:
         report:
           $ref: '#/components/schemas/SACEventReportItem'
+        additionReports:
+          type: array
+          items:
+            $ref: '#/components/schemas/SACEventReportItem'
+          minItems: 1
         notifyCorrelationId:
           type: string
 
     SACEvent:
-      description: Describes an event to be subscribed
+      description: Describes an slice event to be subscribed
       type: object
       required:
         - eventType
@@ -382,9 +389,21 @@ components:
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/VarRepPeriod'
           minItems: 1
+        plmnIdNid:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnIdNid'
+        accessTypeFilter:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/AccessType'
+          minItems: 1
+        serviceAreaFilter:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NsacSai'
+          minItems: 1
 
     SACEventReportItem:
-      description: Represents a report triggered by a subscribed event type
+      description: Represents a report triggered by a subscribed slice event type
       type: object
       required:
         - eventType
@@ -402,9 +421,15 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
         sliceStautsInfo:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SACEventStatus'
+        plmnIdNid:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnIdNid'
+        accessType:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/AccessType'
+        serviceArea:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NsacSai'
 
     SACEventState:
-      description: Represents the state of a subscribed event
+      description: Represents the state of a subscribed slice event
       type: object
       required:
         - active
@@ -426,19 +451,27 @@ components:
     #
 
     SACEventType:
-      description: Describes the supported event types
+      description: Describes the supported slice event types
       anyOf:
       - type: string
         enum:
           - NUM_OF_REGD_UES
           - NUM_OF_ESTD_PDU_SESSIONS
       - type: string
+        description: >
+          This string provides forward-compatibility with future
+          extensions to the enumeration but is not used to encode
+            content defined in the present version of this API.
 
     SACEventTrigger:
-      description: Describes how NSACF should generate the report for the event
+      description: Describes how NSACF should generate the report for the slice event
       anyOf:
       - type: string
         enum:
           - THRESHOLD
           - PERIODIC
       - type: string
+        description: >
+          This string provides forward-compatibility with future
+          extensions to the enumeration but is not used to encode
+          content defined in the present version of this API.

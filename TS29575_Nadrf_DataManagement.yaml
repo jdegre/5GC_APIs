@@ -1,13 +1,13 @@
 openapi: 3.0.0
 info:
-  version: 1.1.0-alpha.5
+  version: 1.2.2
   title: Nadrf_DataManagement
   description: |
     ADRF Data Management Service.  
-    © 2023, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 externalDocs:
-  description: 3GPP TS 29.575 V18.4.0; 5G System; Analytics Data Repository Services; Stage 3.
+  description: 3GPP TS 29.575 V19.7.0; 5G System; Analytics Data Repository Services; Stage 3.
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.575/'
 #
 servers:
@@ -130,10 +130,10 @@ paths:
       security:
         - {}
         - oAuth2ClientCredentials:
-          - nnadrf-datamanagement
+          - nadrf-datamanagement
         - oAuth2ClientCredentials:
-          - nnadrf-datamanagement
-          - nnadrf-datamanagement:storagerequest
+          - nadrf-datamanagement
+          - nadrf-datamanagement:storage-read-delete-subs
       parameters:
         - name: store-trans-id
           description: A storage transaction identifier of a data store record in ADRF.
@@ -167,6 +167,10 @@ paths:
                 $ref: '#/components/schemas/NadrfDataStoreRecord'
         '204':
           description: No matching ADRF data were found.
+        '307':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/307'
+        '308':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/308'
         '400':
           $ref: 'TS29571_CommonData.yaml#/components/responses/400'
         '401':
@@ -193,6 +197,13 @@ paths:
       operationId: DeleteADRFDataStoreRecord
       tags:
         - Individual ADRF Data Store Record (Document)
+      security:
+        - {}
+        - oAuth2ClientCredentials:
+          - nadrf-datamanagement
+        - oAuth2ClientCredentials:
+          - nadrf-datamanagement
+          - nadrf-datamanagement:storage-read-delete-subs
       parameters:
         - name: storeTransId
           in: path
@@ -236,10 +247,10 @@ paths:
       security:
         - {}
         - oAuth2ClientCredentials:
-          - nnadrf-datamanagement
+          - nadrf-datamanagement
         - oAuth2ClientCredentials:
-          - nnadrf-datamanagement
-          - nnadrf-datamanagement:storagerequest
+          - nadrf-datamanagement
+          - nadrf-datamanagement:storage-read-delete-subs
       requestBody:
         content:
           application/json:
@@ -336,10 +347,10 @@ paths:
       security:
         - {}
         - oAuth2ClientCredentials:
-          - nnadrf-datamanagement
+          - nadrf-datamanagement
         - oAuth2ClientCredentials:
-          - nnadrf-datamanagement
-          - nnadrf-datamanagement:storagerequest
+          - nadrf-datamanagement
+          - nadrf-datamanagement:storage-read-delete-subs
       parameters:
         - name: subscriptionId
           in: path
@@ -385,10 +396,10 @@ paths:
       security:
         - {}
         - oAuth2ClientCredentials:
-          - nnadrf-datamanagement
+          - nadrf-datamanagement
         - oAuth2ClientCredentials:
-          - nnadrf-datamanagement
-          - nnadrf-datamanagement:storagerequest
+          - nadrf-datamanagement
+          - nadrf-datamanagement:storage-read-delete-subs
       requestBody:
         content:
           application/json:
@@ -403,6 +414,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NadrfDataStoreSubscriptionRef'
+        '307':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/307'
+        '308':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/308'
         '400':
           $ref: 'TS29571_CommonData.yaml#/components/responses/400'
         '401':
@@ -483,10 +498,10 @@ paths:
       security:
         - {}
         - oAuth2ClientCredentials:
-          - nnadrf-datamanagement
+          - nadrf-datamanagement
         - oAuth2ClientCredentials:
-          - nnadrf-datamanagement
-          - nnadrf-datamanagement:storagerequest
+          - nadrf-datamanagement
+          - nadrf-datamanagement:storage-read-delete-subs
       requestBody:
         content:
           application/json:
@@ -497,6 +512,10 @@ paths:
         '204':
           description: >
             No Content. The ADRF Storage Subscription matching the provided reference was deleted.
+        '307':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/307'
+        '308':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/308'
         '400':
           $ref: 'TS29571_CommonData.yaml#/components/responses/400'
         '401':
@@ -530,10 +549,10 @@ paths:
       security:
         - {}
         - oAuth2ClientCredentials:
-          - nnadrf-datamanagement
+          - nadrf-datamanagement
         - oAuth2ClientCredentials:
-          - nnadrf-datamanagement
-          - nnadrf-datamanagement:storagerequest
+          - nadrf-datamanagement
+          - nadrf-datamanagement:storage-read-delete-subs
       requestBody:
         content:
           application/json:
@@ -543,6 +562,10 @@ paths:
       responses:
         '204':
           description: No Content. The ADRF data matching the provided specification is deleted.
+        '307':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/307'
+        '308':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/308'
         '400':
           $ref: 'TS29571_CommonData.yaml#/components/responses/400'
         '401':
@@ -577,6 +600,13 @@ components:
           tokenUrl: '{nrfApiRoot}/oauth2/token'
           scopes:
             nadrf-datamanagement: Access to the nadrf-datamanagement API
+            nadrf-datamanagement:storage-read-delete-subs: >
+              Access to service operations applying to
+              Nadrf_DataManagement_StorageRequest Nadrf_DataManagement_StorageSubscriptionRequest,
+              Nadrf_DataManagement_StorageSubscriptionRemoval,
+              Nadrf_DataManagement_RetrievalRequest,
+              Nadrf_DataManagement_RetrievalSubscribe, Nadrf_DataManagement_RetrievalUnsubscribe,
+              Nadrf_DataManagement_RetrievalNotify, Nadrf_DataManagement_Delete service operations
 #
   schemas:
 #
@@ -720,7 +750,7 @@ components:
         dataNotif:
           $ref: '#/components/schemas/DataNotification'
         fetchInstruct:
-          $ref: 'TS29576_Nmfaf_3caDataManagement.yaml#/components/schemas/FetchInstruction'#
+          $ref: 'TS29576_Nmfaf_3caDataManagement.yaml#/components/schemas/FetchInstruction'
         terminationReq:
           type: boolean
           description: >
@@ -779,6 +809,8 @@ components:
         - required: [nsacfDataSub]
         - required: [upfDataSub]
         - required: [gmlcDataSub]
+        - required: [lmfDataSub]
+        - required: [pcfDataSub]
       properties:
         amfDataSub:
           $ref: 'TS29518_Namf_EventExposure.yaml#/components/schemas/AmfEventSubscription'
@@ -798,6 +830,10 @@ components:
           $ref: 'TS29564_Nupf_EventExposure.yaml#/components/schemas/UpfEventSubscription'
         gmlcDataSub:
           $ref: 'TS29515_Ngmlc_Location.yaml#/components/schemas/InputData'
+        lmfDataSub:
+          $ref: 'TS29572_Nlmf_DataExposure.yaml#/components/schemas/LmfDataExposureSubscription'
+        pcfDataSub:
+          $ref: 'TS29523_Npcf_EventExposure.yaml#/components/schemas/PcEventExposureSubsc'
 #
     DataNotification:
       description: Represents a Data Subscription Notification.
@@ -812,6 +848,8 @@ components:
         - required: [nsacfEventNotifs]
         - required: [upfEventNotifs]
         - required: [gmlcEventNotifs]
+        - required: [lmfEventNotifs]
+        - required: [pcfEventNotifs]
       properties:
         amfEventNotifs:
           type: array
@@ -867,6 +905,18 @@ components:
             $ref: 'TS29515_Ngmlc_Location.yaml#/components/schemas/EventNotifyData'
           minItems: 1
           description: List of notifications of GMLC events.
+        lmfEventNotifs:
+          type: array
+          items:
+            $ref: 'TS29572_Nlmf_DataExposure.yaml#/components/schemas/LmfDataExposureNotification'
+          minItems: 1
+          description: List of notifications of LMF events.
+        pcfEventNotifs:
+          type: array
+          items:
+            $ref: 'TS29523_Npcf_EventExposure.yaml#/components/schemas/PcEventExposureNotif'
+          minItems: 1
+          description: List of notifications of PCF events.
         timeStamp:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
 

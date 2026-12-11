@@ -4,13 +4,13 @@ info:
   title: ECS EES Registration_API
   description: |
     API for EES Registration.  
-    © 2023, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
-  version: 1.1.0-alpha.5
+  version: 1.2.1
 
 externalDocs:
   description: >
-    3GPP TS 29.558 V18.4.0 Enabling Edge Applications;
+    3GPP TS 29.558 V19.7.0 Enabling Edge Applications;
     Application Programming Interface (API) specification; Stage 3
   url: https://www.3gpp.org/ftp/Specs/archive/29_series/29.558/
 
@@ -318,6 +318,17 @@ components:
             The key used in this map for each entry is the EAS ID of the concerned EAS.
             Within each EASBundleInfo encoded map entry of this attribute, the "mainEasId" attribute
             shall not be present.
+        allowedMNOsInfo:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnIdNid'
+            minItems: 1
+          minProperties: 1
+          description: >
+            The key of the map shall be the identifier of the EAS to which the provided allowed MNO
+            information within the map value corresponds.
         ednInfoSets:
           $ref: '#/components/schemas/EDNInfo'
         easInstInfo:
@@ -352,17 +363,29 @@ components:
             $ref: 'TS29558_Eees_EASRegistration.yaml#/components/schemas/EASBundleInfo'
           minItems: 1
           description: >
-            Represents the information related to the EES ability to handle bundled EAS ACRs.
+            Represents the information related to the EES ability to handle bundled EAS coordinated
+            ACRs.
             This attribute may be present only when the "svcContSupp" attribute is also present.
             When this attribute is present, it indicates that the EES (identified by the "eesId"
-            attribute) is able to handle bundled EAS ACRs and contains the information of the EAS
-            bundle(s) for which the EES is able to handle bundled EAS ACRs.
+            attribute) is able to handle bundled EAS coordinated ACRs and contains the information
+            of the EAS bundle(s) for which the EES is able to handle bundled EAS coordinated ACRs.
         eecRegConf:
           type: boolean
           description: >
             Set to true if the EEC is required to register to the EES to use edge service.
-            Set to false if the EEC is not required to register to use edge services. Default
-            Value is false if omitted.
+            Set to false if the EEC is not required to register to use edge services.
+        ueServingSat:
+          $ref: '#/components/schemas/UeServSatInfo'
+        easLoadInfoList:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/LoadInfo'
+          minProperties: 1
+          description: >
+            Represents the load information for each EAS identified by the "easIds" attribute.
+            The key of the map shall be set to the identifier of the EAS (among the ones provided
+            within the "easIds" attribute) for which the load info provided within the map value
+            corresponds.
       required:
         - eesId
         - endPt
@@ -483,6 +506,53 @@ components:
           minItems: 1
       required:
         - dnn
+
+    LoadInfo:
+      type: object
+      description: Represents the load information of an EEL entity.
+      properties:
+        loadLevel:
+          type: integer
+          minimum: 0
+          maximum: 100
+        loadWarningStat:
+          type: boolean
+          description: >
+            true indicates that load warning is activated.
+            false indicates that load warning is not activated.
+            The default value is "false" when this attribute is omitted.
+
+    UeServSatInfo:
+      type: object
+      description: Represents the EDN related information for the satellite.
+      properties:
+        dynServAreaInd:
+          type: boolean
+          description: >
+            Indicates whether the EES service area is mobile or not.
+            true indicates that the EES service area is mobile (e.g., case of a MEO or LEO
+            satellite).
+            false indicates that the EES service area is not mobile (e.g., case of a GEO
+            satellite).
+            The default value is "false" when this attribute is omitted.
+        satId:
+          type: string
+        trajId:
+          type: string
+        ascaiInfo:
+          $ref: '#/components/schemas/AppSatCovAvailInfo'
+      required:
+        - satId
+
+    AppSatCovAvailInfo:
+      type: object
+      description: Represents the Application Satellite Coverage Availability Information data.
+      properties:
+        covAvailInfo:
+          $ref: 'TS29549_SS_ASCAIInfoRetrieval.yaml#/components/schemas/AscaiInfo'
+      required:
+        - covAvailInfo
+
 
     ACRScenario:
       anyOf:

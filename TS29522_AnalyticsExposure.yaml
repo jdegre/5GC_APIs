@@ -2,15 +2,15 @@ openapi: 3.0.0
 
 info:
   title: 3gpp-analyticsexposure
-  version: 1.2.0-alpha.6
+  version: 1.3.2
   description: |
     API for Analytics Exposure.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
   description: >
-    3GPP TS 29.522 V18.5.0; 5G System; Network Exposure Function Northbound APIs.
+    3GPP TS 29.522 V19.7.0; 5G System; Network Exposure Function Northbound APIs.
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.522/'
 
 security:
@@ -40,7 +40,7 @@ paths:
             type: string
         - name: supp-feat
           in: query
-          description: Features supported by the NF service consumer
+          description: Contains the list of supported features.
           required: false
           schema:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
@@ -98,7 +98,7 @@ paths:
               $ref: '#/components/schemas/AnalyticsExposureSubsc'
       callbacks:
         notification:
-          '{request.body#/notifUri}':
+          '{$request.body#/notifUri}':
             post:
               requestBody:  # contents of the callback message
                 required: true
@@ -196,7 +196,7 @@ paths:
             type: string
         - name: supp-feat
           in: query
-          description: Features supported by the NF service consumer
+          description: Contains the list of supported features.
           required: false
           schema:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
@@ -561,10 +561,22 @@ components:
             resume the consumption of the analytics. Default value is "false" if omitted.
         accuInfo:
           $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/AccuracyInfo'
+        cancelAccuInd:
+          type: boolean
+          description: >
+            Indicates cancelled subscription of the analytics accuracy information.
+            Set to "true" indicates the NWDAF cancelled subscription of analytics accuracy
+            information as the NWDAF does not support the accuracy checking capability.
+            Otherwise set to "false". Default value is "false" if omitted.
         nsiLoadLevelData:
           type: array
           items:
             $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/NsiLoadLevelInfo'
+          minItems: 1
+        signalStorms:
+          type: array
+          items:
+            $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/SignalStormInfo'
           minItems: 1
       required:
         - analyEvent
@@ -656,6 +668,17 @@ components:
           items:
             $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/NsiIdInfo'
           minItems: 1
+        nsLevelThrds:
+          type: object
+          additionalProperties:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+          minProperties: 1
+          description: >
+            Contains the network slice load level related thresholds.
+            The key of the map shall be set to the value of the S-NSSAI (among the ones provided
+            within the nsiIdInfos attribute to which the provided thresholds within the map value
+            apply.
+            Each map value shall have a maximum value of 100.
         qosReq:
           $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/QosRequirement'
         qosFlowRetThds:
@@ -667,6 +690,16 @@ components:
           type: array
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+          minItems: 1
+        e2eDelayThds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketDelBudget'
+          minItems: 1
+        deviations:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
           minItems: 1
         disperReqs:
           type: array
@@ -682,11 +715,6 @@ components:
           type: array
           items:
             $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/DnPerformanceReq'
-          minItems: 1
-        dataVlTrnsTmReqs:
-          type: array
-          items:
-            $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/E2eDataVolTransTimeReq'
           minItems: 1
         bwRequs:
           type: array
@@ -769,6 +797,27 @@ components:
           $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/AccuracyReq'
         feedback:
             $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/AnalyticsFeedbackInfo'
+        sigStormReqs:
+          type: array
+          items:
+            $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/SignalStormReq'
+          minItems: 1
+        nfInstanceIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+          minItems: 1
+        nfSetIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NfSetId'
+          minItems: 1
+        lastUeLocs:
+          type: array
+          items:
+            $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/TimestampedLocation'
+          minItems: 1
+          description: Contains the last known location of target UE(s).
 
     TargetUeId:
       description: Represents the target UE(s) information.
@@ -918,6 +967,11 @@ components:
           items:
             $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/DnPerformanceReq'
           minItems: 1
+        dataVlTrnsTmReqs:
+          type: array
+          items:
+            $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/E2eDataVolTransTimeReq'
+          minItems: 1
         bwRequs:
           type: array
           items:
@@ -937,6 +991,11 @@ components:
           type: array
           items:
             $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/WlanPerformanceReq'
+          minItems: 1
+        disperReqs:
+          type: array
+          items:
+            $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/DispersionRequirement'
           minItems: 1
         maxNumOfTopAppUl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
@@ -985,6 +1044,27 @@ components:
           items:
             $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/RelProxReq'
           minItems: 1
+        sigStormReqs:
+          type: array
+          items:
+            $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/SignalStormReq'
+          minItems: 1
+        nfInstanceIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+          minItems: 1
+        nfSetIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NfSetId'
+          minItems: 1
+        lastUeLocs:
+          type: array
+          items:
+            $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/TimestampedLocation'
+          minItems: 1
+          description: Contains the last known location of target UE(s).
 
     AnalyticsData:
       description: Represents analytics data.
@@ -1046,11 +1126,6 @@ components:
           items:
             $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/ServiceExperienceInfo'
           minItems: 1
-        disperReqs:
-          type: array
-          items:
-            $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/DispersionRequirement'
-          minItems: 1
         movBehavInfos:
           type: array
           items:
@@ -1063,10 +1138,27 @@ components:
           minItems: 1
         accuInfo:
           $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/AccuracyInfo'
+        cancelAccuInd:
+          type: boolean
+          description: >
+            Indicates cancelled request of the analytics accuracy information.
+            Set to "true" indicates the NWDAF cancelled request of analytics accuracy
+            information as the NWDAF does not support the accuracy checking capability.
+            Otherwise set to "false". Default value is "false" if omitted.
         relProxInfos:
           type: array
           items:
             $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/RelProxInfo'
+          minItems: 1
+        nsLoadLevelData:
+          type: array
+          items:
+            $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/NsiLoadLevelInfo'
+          minItems: 1
+        signalStorms:
+          type: array
+          items:
+            $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/SignalStormInfo'
           minItems: 1
         suppFeat:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
@@ -1185,6 +1277,8 @@ components:
           $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/RetainabilityThreshold'
         ranUeThrouThd:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        e2eDelayThd:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketDelBudget'
         snssai:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
         confidence:
@@ -1248,6 +1342,7 @@ components:
           - RELATIVE_PROXIMITY
           - WLAN_PERFORMANCE
           - NS_LOAD_LEVEL
+          - SIGNALLING_STORM
       - type: string
         description: >
           This string provides forward-compatibility with future
@@ -1282,6 +1377,8 @@ components:
           information.
         - NS_LOAD_LEVEL: Indicates that the event subscribed is load level information of Network
           Slice.
+        - SIGNALLING_STORM: The AF requests to be notified about analytics information of Signalling
+          Storm.
 
     AnalyticsFailureCode:
       anyOf:
@@ -1290,6 +1387,8 @@ components:
           - UNAVAILABLE_DATA
           - BOTH_STAT_PRED_NOT_ALLOWED
           - UNSATISFIED_REQUESTED_ANALYTICS_TIME
+          - NO_ROAMING_SUPPORT
+          - PREDICTION_NOT_ALLOWED
           - OTHER
       - type: string
         description: >
@@ -1302,9 +1401,14 @@ components:
         - UNAVAILABLE_DATA: The event is rejected since necessary data to perform the service
           is unavailable.
         - BOTH_STAT_PRED_NOT_ALLOWED: The event is rejected since the start time is in the past
-          and the end time is in the future, which means the NF service consumer requested both
+          and the end time is in the future, which means the AF requested both
           statistics and prediction for the analytics.
         - UNSATISFIED_REQUESTED_ANALYTICS_TIME: Indicates that the requested event is rejected
           since the analytics information is not ready when the time indicated by the timeAnaNeeded
           attribute (as provided during the creation or modification of subscription) is reached.
+        - NO_ROAMING_SUPPORT: Indicates that the request shall be rejected because roaming analytics
+          or data are required and the NWDAF that was invoked by the NEF neither supported roaming
+          exchange capabilitiy nor could it forward the request to another NWDAF.
+        - PREDICTION_NOT_ALLOWED: Indicates that the request for the prediction of the analytics
+          event is not allowed.
         - OTHER: The event is rejected due to other reasons.

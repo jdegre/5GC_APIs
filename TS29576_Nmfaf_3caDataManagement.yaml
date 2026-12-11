@@ -1,15 +1,15 @@
 openapi: 3.0.0
 
 info:
-  version: 1.1.0-alpha.2
+  version: 1.2.2
   title: Nmfaf_3caDataManagement
   description: |
     MFAF 3GPP Consumer Adaptor (3CA) Data Management Service.  
-    © 2023, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
-  description: 3GPP TS 29.576 V18.2.0; 5G System; Messaging Framework Adaptor Services; Stage 3.
+  description: 3GPP TS 29.576 V19.7.0; 5G System; Messaging Framework Adaptor Services; Stage 3.
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.576/'
 
 servers:
@@ -40,7 +40,7 @@ paths:
       callbacks:
         Notification:
           '{notificationURI}':
-          # The URI in {notificationURI} is obtained out of band by the MFAF, i.e. it is provided via the Nmfaf-3daDataManagement API during the configuration for mapping data or analytics.
+          # The URI in {notificationURI} is obtained out of band by the MFAF, i.e. it is provided via the Nmfaf_3daDataManagement API during the configuration for mapping data or analytics.
             post:
               requestBody:
                 required: true
@@ -81,7 +81,7 @@ paths:
                   $ref: 'TS29571_CommonData.yaml#/components/responses/default'
               callbacks:
                 Fetch:
-                  '{request.body#/fetchInstruction/fetchUri}':
+                  '{$request.body#/fetchInstruction/fetchUri}':
                     post:
                       requestBody:
                         required: true
@@ -189,6 +189,7 @@ components:
       oneOf:
         - required: [anaNotifications]
         - required: [dataNotif]
+        - required: [dataReports]
       properties:
         anaNotifications:
           type: array
@@ -198,3 +199,10 @@ components:
           description: List of analytics subscription notifications.
         dataNotif:
           $ref: 'TS29575_Nadrf_DataManagement.yaml#/components/schemas/DataNotification'
+        dataReports:
+          type: array
+          items:
+            $ref: 'TS29574_Ndccf_DataManagement.yaml#/components/schemas/NotifSummaryReport'
+          minItems: 1
+          description: >
+            List of reports with summarized data or analytics from multiple notifications.

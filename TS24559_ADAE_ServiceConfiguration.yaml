@@ -2,15 +2,15 @@ openapi: 3.0.0
 
 info:
   title: ADAE_ServiceConfiguration
-  version: 1.0.0-alpha.1
+  version: 1.1.0
   description: |
     API for ADAE service configuration.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
   description: >
-    3GPP TS 24.559 V0.5.0 Appliction Data Analytics Enablement Service; Stage 3.
+    3GPP TS 24.559 V19.4.0 Application Data Analytics Enablement Service; Stage 3.
   url: https://www.3gpp.org/ftp/Specs/archive/24_series/24.559/
 
 security:
@@ -326,21 +326,70 @@ paths:
         default:
           $ref: 'TS29122_CommonData.yaml#/components/responses/default'
 
-  /service-experience:
+  /service-experience/pull:
     post:
       description: >
-        Configures the ADAEC triggers for service experience reporting.
-      operationId: ConfigTriggerServExpReporting
+        ADAE server pulls service experience report from the ADAE client.
+      operationId: PullSrvExpReport
       tags:
-        - Configuration for service experience reporting (Collection)
+        - Pull service experienec report
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ConfigRepTrigger'
+              $ref: '#/components/schemas/PullSrvExpInfo'
+      responses:
+        '200':
+          description: >
+            Successful case. The ADAE client provides service experience reporting information
+            to the ADAE server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SrvExpInfoRep'
+        '307':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/307'
+        '308':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/308'
+        '400':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/400'
+        '401':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/401'
+        '403':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/403'
+        '404':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/404'
+        '411':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/411'
+        '413':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/413'
+        '415':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/415'
+        '429':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/429'
+        '500':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/500'
+        '503':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/503'
+        default:
+          $ref: 'TS29122_CommonData.yaml#/components/responses/default'
+
+  /collision-detection:
+    post:
+      description: >
+        Creates an individual collision detection analytics subscription.
+      operationId: CollisionDetAnalyticsSubsc
+      tags:
+        - Collision detection analytics subscriptions (Collection)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'TS29549_SS_ADAE_CollisionDetectionAnalytics.yaml#/components/schemas/CollisionDetectionSub'
       callbacks:
-        serExpNotificationUri:
+        notificationUri:
           '{$request.body#/notifUri}':
             post:
               requestBody:
@@ -348,7 +397,7 @@ paths:
                 content:
                   application/json:
                     schema:
-                      $ref: '#/components/schemas/SrvExpInfoRep'
+                      $ref: 'TS29549_SS_ADAE_CollisionDetectionAnalytics.yaml#/components/schemas/CollisionDetectionNotif'
               responses:
                 '204':
                   description: No Content (successful notification)
@@ -380,11 +429,11 @@ paths:
                   $ref: 'TS29122_CommonData.yaml#/components/responses/default'
       responses:
         '201':
-          description: Triggers for service experience reporting configured successfully.
+          description: Collision detection analytics subscription resource created successfully.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ConfigRepTrigger'
+                $ref: 'TS29549_SS_ADAE_CollisionDetectionAnalytics.yaml#/components/schemas/CollisionDetectionSub'
           headers:
             Location:
               description: Contains the URI of the newly created resource.
@@ -414,24 +463,24 @@ paths:
         default:
           $ref: 'TS29122_CommonData.yaml#/components/responses/default'
 
-  /service-experience/{srvTrigId}:
+  /collision-detection/{collisionDetectionId}:
     delete:
-      description: Abolish configured triggers for service experience reporting.
-      operationId: DeleteTriggerSrvExpReporting
+      description: Removes the individual collision detection analytics subscription.
+      operationId: DeleteIndCollisionDetAnalyticsSubsc
       tags:
-        - Individual configured trigger for service experience reporting
+        - Individual collision detection analytics subscription
       parameters:
-        - name: srvTrigId
+        - name: collisionDetectionId
           in: path
-          description: Identifier of an individual triger-configured service experience reporting.
+          description: Identifier of an individual collision detection analytics subscription.
           required: true
           schema:
             type: string
       responses:
         '204':
           description: >
-            The individual trigger-configured service experiment reporting matching
-            the srvTrigId is deleted.
+            The Individual collision detection analytics subscription matching the
+            collisionDetectionId is deleted.
         '307':
           $ref: 'TS29122_CommonData.yaml#/components/responses/307'
         '308':
@@ -453,31 +502,72 @@ paths:
         default:
           $ref: 'TS29122_CommonData.yaml#/components/responses/default'
 
-  /service-experience/push:
+  /ue-group-loc-analytics:
     post:
       description: >
-        Configure ADAE client to push service experience report to the ADAE server.
-      operationId: PushSrvExpReport
+        Creates an individual location-related UE group analytics subscription.
+      operationId: LocRelUeGroupSubscription
       tags:
-        - Push service experienec report
+        - Location-related UE group analytics subscriptions (Collection)
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: 'TS29122_CommonData.yaml#/components/schemas/Uri'
+              $ref: 'TS29549_SS_ADAE_LocationRelatedUeGroupAnalytics.yaml#/components/schemas/LocRelUeGroupSub'
+      callbacks:
+        notificationUri:
+          '{$request.body#/notifUri}':
+            post:
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema:
+                      $ref: 'TS29549_SS_ADAE_LocationRelatedUeGroupAnalytics.yaml#/components/schemas/LocRelUeGroupNotif'
+              responses:
+                '204':
+                  description: No Content (successful notification)
+                '307':
+                  $ref: 'TS29122_CommonData.yaml#/components/responses/307'
+                '308':
+                  $ref: 'TS29122_CommonData.yaml#/components/responses/308'
+                '400':
+                  $ref: 'TS29122_CommonData.yaml#/components/responses/400'
+                '401':
+                  $ref: 'TS29122_CommonData.yaml#/components/responses/401'
+                '403':
+                  $ref: 'TS29122_CommonData.yaml#/components/responses/403'
+                '404':
+                  $ref: 'TS29122_CommonData.yaml#/components/responses/404'
+                '411':
+                  $ref: 'TS29122_CommonData.yaml#/components/responses/411'
+                '413':
+                  $ref: 'TS29122_CommonData.yaml#/components/responses/413'
+                '415':
+                  $ref: 'TS29122_CommonData.yaml#/components/responses/415'
+                '429':
+                  $ref: 'TS29122_CommonData.yaml#/components/responses/429'
+                '500':
+                  $ref: 'TS29122_CommonData.yaml#/components/responses/500'
+                '503':
+                  $ref: 'TS29122_CommonData.yaml#/components/responses/503'
+                default:
+                  $ref: 'TS29122_CommonData.yaml#/components/responses/default'
       responses:
-        '200':
+        '201':
           description: >
-            Successful case. The ADAE client pushes service experience reporting to the ADAE server.
+            The location-related UE group analytics subscription resource created successfully.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SrvExpInfoRep'
-        '307':
-          $ref: 'TS29122_CommonData.yaml#/components/responses/307'
-        '308':
-          $ref: 'TS29122_CommonData.yaml#/components/responses/308'
+                $ref: 'TS29549_SS_ADAE_LocationRelatedUeGroupAnalytics.yaml#/components/schemas/LocRelUeGroupSub'
+          headers:
+            Location:
+              description: Contains the URI of the newly created resource.
+              required: true
+              schema:
+                type: string
         '400':
           $ref: 'TS29122_CommonData.yaml#/components/responses/400'
         '401':
@@ -501,28 +591,24 @@ paths:
         default:
           $ref: 'TS29122_CommonData.yaml#/components/responses/default'
 
-  /service-experience/pull:
-    post:
-      description: >
-        ADAE server pulls service experience report from the ADAE client.
-      operationId: PullSrvExpReport
+  /ue-group-loc-analytics/{ueGroupLocId}:
+    delete:
+      description: Deletes the individual location-related UE group analytics subscription.
+      operationId: DeleteIndLocRelUeGroupSubsc
       tags:
-        - Pull service experienec report
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PullSrvExpInfo'
+        - Individual location-related UE group analytics subscription
+      parameters:
+        - name: ueGroupLocId
+          in: path
+          description: Identifier of an individual location-related UE group analytics subscription.
+          required: true
+          schema:
+            type: string
       responses:
-        '200':
+        '204':
           description: >
-            Successful case. The ADAE client provides service experience reporting to
-            the ADAE server.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SrvExpInfoRep'
+            The individual location-related UE group analytics subscription matching the
+            ueGroupLocId is deleted.
         '307':
           $ref: 'TS29122_CommonData.yaml#/components/responses/307'
         '308':
@@ -535,12 +621,6 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/403'
         '404':
           $ref: 'TS29122_CommonData.yaml#/components/responses/404'
-        '411':
-          $ref: 'TS29122_CommonData.yaml#/components/responses/411'
-        '413':
-          $ref: 'TS29122_CommonData.yaml#/components/responses/413'
-        '415':
-          $ref: 'TS29122_CommonData.yaml#/components/responses/415'
         '429':
           $ref: 'TS29122_CommonData.yaml#/components/responses/429'
         '500':
@@ -581,10 +661,26 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Pc5QoSPara'
         reportConfig:
           $ref: 'TS29523_Npcf_EventExposure.yaml#/components/schemas/ReportingInformation'
+        repThresholds:
+          description: >
+            Identifies reporting threshold corresponding to the analytics.
+          type: array
+          items:
+            $ref: '#/components/schemas/Ue2UeRepThreshold'
+          minItems: 1
+        dataAbstractReq:
+          description: >
+            Indicates whether the data abstraction is required (true) or not (false).
+          type: boolean
+          default: false
+        dataCollectReq:
+          $ref: '#/components/schemas/DataCollectReq'
         area:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/LocationArea'
         timeWindow:
-          $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
+        suppFeat:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
       required:
         - serverId
         - analyticsId
@@ -609,46 +705,48 @@ components:
             $ref: 'TS29549_SS_UserProfileRetrieval.yaml#/components/schemas/ValTargetUe'
           minItems: 1
           description: >
-            One or more VAL UE IDs whose UE-to-UE session performance has been requested.
+            One or more VAL UEs whose UE-to-UE session performance has been requested.
         analyticsId:
           type: string
           description: String identifying the UE-to-UE session analytics
+        suppFeat:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
       required:
         - dataOutputs
         - valUeIds
-        - analyticsId
 
-    ConfigRepTrigger:
-      description: Configures the ADAEC triggers for service experience reporting.
+    Ue2UeRepThreshold:
+      description: Identifies reporting threshold corresponding to the analytics.
       type: object
       properties:
-        valServSpecCrit:
-          $ref: '#/components/schemas/ValServSpecCrit'
-        commonTriggCrit:
-          $ref: '#/components/schemas/SrvExpRepCrit'
-        srvExpMeas:
-          $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
-        notifyTarget:
+        thrName:
+          $ref: 'TS29549_SS_ADAE_Ue2UePerformanceAnalytics.yaml#/components/schemas/U2UAnalytics'
+        thrValue:
+          description: Indicates the value for the analytics threshold.
           type: string
-          description: the target address which is notified.
+        thrMatchDirect:
+          $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/MatchingDirection'
       required:
-        - valServSpecCrit
+        - thrName
+        - thrValue
+        - thrMatchDirect
 
-    ValServSpecCrit:
-      description: String identifying the ADAE server.
+    DataCollectReq:
+      description: Contains data collection requirements.
       type: object
       properties:
-        valServerIds:
-          type: array
-          description: VAL servers for which configuration of service experience report applies.
-          items:
-            type: string
-          minItems: 1
-        triggCrit:
-          $ref: '#/components/schemas/SrvExpRepCrit'
+        dataFormat:
+          description: Indicates the format of the requested data.
+          type: string
+        repPeriod:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
+        abstractLevel:
+          description: Indicates the desired level of abstraction of the requested data.
+          type: string
+        accuracyLevel:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
       required:
-        - valServerIds
-        - triggCrit
+        - dataFormat
 
     PullSrvExpInfo:
       description: Contains VAL server and service identities.
@@ -656,8 +754,10 @@ components:
       properties:
         valServerId:
           type: string
+          description: String identifying the VAL server the service experience report applies.
         valServiceId:
           type: string
+          description: Identity of the VAL service.
       required:
         - valServerId
 
@@ -682,22 +782,3 @@ components:
         - valServerId
 
 # Simple data types and Enumerations
-
-    SrvExpRepCrit:
-      anyOf:
-      - type: string
-        enum:
-          - TRIGGER_CRITERIA
-          - COMMON_TRIGGER_CRITERIA
-      - type: string
-        description: >
-          This string provides forward-compatibility with future
-          extensions to the enumeration but is not used to encode
-          content defined in the present version of this API.
-      description: |
-        Represents information criteria to trigger service experience reporting.
-        Possible values are:
-        - TRIGGER_CRITERIA: Information criteria that can trigger service experience
-             reporting to a VAL server.
-        - COMMON_TRIGGER_CRITERIA: Information criteria that can trigger service experience
-             reporting to all VAL servers.

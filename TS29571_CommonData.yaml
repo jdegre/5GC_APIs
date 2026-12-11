@@ -1,17 +1,17 @@
 openapi: 3.0.0
 
 info:
-  version: '1.5.0-alpha.6'
+  version: '1.6.3'
 
 
   title: 'Common Data Types'
   description: |
-    Common Data Types for Service Based Interfaces.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
-    All rights reserved.  
+    Common Data Types for Service Based Interfaces.  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    All rights reserved.
 
 externalDocs:
-  description: 3GPP TS 29.571 Common Data Types for Service Based Interfaces, version 18.5.0
+  description: 3GPP TS 29.571 Common Data Types for Service Based Interfaces, version 19.8.0
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.571/'
 
 paths: {}
@@ -497,6 +497,20 @@ components:
         - type: string
       description: the matching operation.
 
+    UpfPacketInspectionFunctionality:
+      description: Indicates a packet inspection functionality of the UPF.
+      anyOf:
+        - type: string
+          enum:
+            - DEEP_PACKET_INSPECTION
+            - MAC_FILTER_BASED_PACKET_DETECTION
+            - IP_FILTER_BASED_PACKET_DETECTION
+        - type: string
+          description: >
+            This string provides forward-compatibility with future
+            extensions to the enumeration.
+
+
 #
 #  COMMON STRUCTURED DATA TYPES
 #
@@ -876,6 +890,8 @@ components:
           items:
             $ref: '#/components/schemas/StringMatchingCondition'
           minItems: 1
+      required:
+        - stringMatchingConditions
 
     StringMatchingCondition:
       description: A String with Matching Operator
@@ -924,6 +940,73 @@ components:
       required:
         - start
         - end
+
+    NfSignallingInfo:
+      description: NF Signalling Information
+      type: object
+      properties:
+        nfInstanceId:
+          $ref: '#/components/schemas/NfInstanceId'
+        nfSigInfoPerWndw:
+          type: array
+          items:
+            $ref: '#/components/schemas/NfSignallingInfoPerTimeWindow'
+          minItems: 1
+        nfHeartbeatInfo:
+          $ref: '#/components/schemas/NfHeartbeatInfo'
+        unexpStatusInd:
+          type: boolean
+          default: false
+      required:
+        - nfInstanceId
+
+    NfSignallingInfoPerTimeWindow:
+      description: NF Signalling Information Per time window
+      type: object
+      properties:
+        tw:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
+        nfSigInfoPerService:
+          type: array
+          items:
+            $ref: '#/components/schemas/NfSignallingInfoPerService'
+          minItems: 1
+      required:
+        - tw
+        - nfSigInfoPerService
+
+    NfSignallingInfoPerService:
+      description: NF signalling information per service.
+      type: object
+      properties:
+        nfServiceInstanceId:
+          type: string
+        serviceName:
+          $ref: 'TS29510_Nnrf_NFManagement.yaml#/components/schemas/ServiceName'
+        avgProcTime:
+          $ref: '#/components/schemas/Float'
+        numOfReq:
+          $ref: '#/components/schemas/Uinteger'
+        numOfReqUnresp:
+          $ref: '#/components/schemas/Uinteger'
+        numOfReqReject:
+          $ref: '#/components/schemas/Uinteger'
+        numOfRedMessages:
+          $ref: '#/components/schemas/Uinteger'
+        numOfPosteriorReq:
+          $ref: '#/components/schemas/Uinteger'
+      required:
+        - nfServiceInstanceId
+        - serviceName
+
+    NfHeartbeatInfo:
+      description: NF heart beat information.
+      type: object
+      properties:
+        numOfRetrans:
+          $ref: '#/components/schemas/Uinteger'
+        hbIntvl:
+          $ref: '#/components/schemas/Uinteger'
 
 #
 # Data Types related to Subscription, Identification and Numbering as defined in clause 5.3
@@ -1065,7 +1148,7 @@ components:
       format: uuid
       description: >
         String uniquely identifying a NF instance. The format of the NF Instance ID shall be a 
-        Universally Unique Identifier (UUID) version 4, as described in IETF RFC 4122. 
+        Universally Unique Identifier (UUID) version 4. 
 
     AmfId:
       type: string
@@ -1079,17 +1162,16 @@ components:
       type: string
       pattern: '^[A-Fa-f0-9]{2}$'
       description: >
-        String identifying the AMF Set ID (10 bits) as specified in clause 2.10.1 of 3GPP TS 23.003. 
-        It is encoded as a string of 3 hexadecimal characters where the first character is limited
-        to  values 0 to 3 (i.e. 10 bits)
+        String identifying the AMF Region (8 bits) as specified in clause 2.10.1 of
+        3GPP TS 23.003. It is encoded as a string of 2 hexadecimal characters (i.e. 8 bits).
 
     AmfSetId:
       type: string
       pattern: '^[0-3][A-Fa-f0-9]{2}$'
       description: >
-        String identifying the AMF Set ID (10 bits) as specified in clause 2.10.1 of 3GPP TS 23.003. 
+        String identifying the AMF Set ID (10 bits) as specified in clause 2.10.1 of 3GPP TS 23.003.
         It is encoded as a string of 3 hexadecimal characters where the first character is limited
-        to  values 0 to 3 (i.e. 10 bits).
+        to values 0 to 3 (i.e. 10 bits).
 
     RfspIndex:
       type: integer
@@ -1259,13 +1341,12 @@ components:
       type: string
       pattern: '(^[A-Fa-f0-9]{4}$)|(^[A-Fa-f0-9]{6}$)'
       description: >
-        2 or 3-octet string identifying a tracking area code as specified in clause 9.3.3.10 
-        of 3GPP TS 38.413, in hexadecimal representation. Each character in the string shall 
-        take a value of "0" to "9", "a" to "f" or "A" to "F" and shall represent 4 bits. The
-        most significant character representing the 4 most significant bits of the TAC shall 
+        2 or 3-octet string identifying a tracking area code as specified in clause 9.3.3.16 or 
+        9.3.3.10 of 3GPP TS 38.413, in hexadecimal representation. Each character in the string 
+        shall take a value of "0" to "9", "a" to "f" or "A" to "F" and shall represent 4 bits.
+        The most significant character representing the 4 most significant bits of the TAC shall 
         appear first in the string, and the character representing the 4 least significant bit 
-        of the TAC shall appear last in the string. 
-
+        of the TAC shall appear last in the string.
     TacRm:
       type: string
       pattern: '(^[A-Fa-f0-9]{4}$)|(^[A-Fa-f0-9]{6}$)'
@@ -1540,6 +1621,26 @@ components:
         Offload identifier uniquely identifying a VPLMN offloading policy information instance
       pattern: '^[0-9]{3}-[0-9]{2,3}-[A-Fa-f0-9]{8}(-v[0-9]{1,2}){0,1}$'
 
+    OpConfiguredCapability:
+      type: string
+      description: >
+        The operator configurable capability supported by the UPF.
+
+    SatelliteId:
+      type: string
+      description: >
+        Unique identifier of a satellite.
+
+    EnergySavingIndicator:
+      $ref: '#/components/schemas/Uinteger'
+
+    OverloadControlInfo:
+      description: >
+        String representing the Overload Control Information as defined in clause 5.2.3.2.9 of 3GPP 
+        TS 29.500.
+      type: string
+
+
 #
 # ENUMERATED DATA TYPES
 #
@@ -1596,6 +1697,7 @@ components:
             - LTE_M_GEO
             - LTE_M_OTHERSAT
             - NR_EREDCAP
+            - HSPA_EVOLUTION
         - type: string
       description: Indicates the radio access used.
 
@@ -2065,6 +2167,26 @@ components:
             - ALL_UES_TERMINATION
         - type: string
 
+    DelayMeasurementProtocol:
+      description: Delay measurement protocol 
+      anyOf:
+        - type: string
+          enum:
+            - TWAMP
+            - OWAMP
+            - STAMP
+            - OTHER
+        - type: string
+
+    CagProvisionOperation:
+      description: CAG provision operation
+      anyOf:
+        - type: string
+          enum:
+            - ADD
+            - REPLACE
+            - REMOVE
+        - type: string
 
 #
 # STRUCTURED DATA TYPES
@@ -2219,8 +2341,8 @@ components:
         geraLocation:
           $ref: '#/components/schemas/GeraLocation'
       description: >
-        At least one of eutraLocation, nrLocation and n3gaLocation shall be present. Several
-        of them may be present.
+        At least one of eutraLocation, nrLocation, n3gaLocation, utraLocation, geraLocation
+        and plmnLocation shall be present. Several of them may be present.
 
     EutraLocation:
       description: Contains the E-UTRA user location.
@@ -2783,7 +2905,7 @@ components:
           default: false
           description: >
             Indicates the support of Access Traffic Steering, Switching and Splitting procedures 
-            using the MPQUIC steering functionality (see clauses 4.2.10, 5.32 of 3GPP TS 23.501)
+            using the MPQUIC-UDP steering functionality (see clauses 4.2.10, 5.32 of 3GPP TS 23.501)
             true: Supported
             false (default): Not Supported
         rttWithoutPmf:
@@ -2792,6 +2914,22 @@ components:
           description: >
             This IE is only used by the UPF to indicate whether the UPF supports RTT measurement
             without PMF (see clauses 5.32.2, 6.3.3.3 of 3GPP TS 23.501
+            true: Supported
+            false (default): Not Supported
+        mpquicIp:
+          type: boolean
+          default: false
+          description: >
+            Indicates the support of Access Traffic Steering, Switching and Splitting procedures 
+            using the MPQUIC-IP steering functionality (see clauses 4.2.10, 5.32 of 3GPP TS 23.501)
+            true: Supported
+            false (default): Not Supported
+        mpquicE:
+          type: boolean
+          default: false
+          description: >
+            Indicates the support of Access Traffic Steering, Switching and Splitting procedures 
+            using the MPQUIC-E steering functionality (see clauses 4.2.10, 5.32 of 3GPP TS 23.501)
             true: Supported
             false (default): Not Supported
     PlmnIdNid:
@@ -2892,7 +3030,7 @@ components:
           minItems: 1
       description: >
         One and only one of the "globLineIds", "hfcNIds", "areaCodeB",d "areaCodeC" and 
-        combGciAndHfcNIds attributes        shall be included in a WirelineArea data structure
+        combGciAndHfcNIds attributes shall be included in a WirelineArea data structure
 
     WirelineServiceAreaRestriction:
       type: object
@@ -2904,8 +3042,8 @@ components:
           items:
             $ref: '#/components/schemas/WirelineArea'
       description: >
-          The "restrictionType" attribute and the "areas" attribute shall be either both present
-          or absent.  The empty array of areas is used when service is allowed/restricted nowhere.
+        The "restrictionType" attribute and the "areas" attribute shall be either both present
+        or absent. The empty array of areas is used when service is allowed/restricted nowhere.
 
     ApnRateStatus:
       description: Contains the APN rate control status e.g. of the AMF.
@@ -2939,7 +3077,7 @@ components:
           minimum: 0
           description: >
             When present, it shall indicate the number of additional exception reports the AF is
-            allowed to send downlink in the  given time unit for the given APN (all PDN connections
+            allowed to send downlink in the given time unit for the given APN (all PDN connections
             of the UE to this APN, see clause 4.7.7.3 in 3GPP TS 23.401.
 
     ScheduledCommunicationTime:
@@ -3047,6 +3185,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Pc5QosFlowItem'
+          minItems: 1
         pc5LinkAmbr:
           $ref: '#/components/schemas/BitRate'
 
@@ -3099,8 +3238,8 @@ components:
           description: >
             The value represents the elapsed time in minutes since the last network contact of the
             mobile station.  Value "0" indicates that the location information was obtained after a
-            successful paging procedure for  Active Location Retrieval when the UE is in idle mode
-             or after a successful location reporting procedure  the UE is in connected mode. Any
+            successful paging procedure for Active Location Retrieval when the UE is in idle mode
+             or after a successful location reporting procedure the UE is in connected mode. Any
             other value than "0" indicates that the location information is the last known one. 
             See 3GPP TS 29.002 clause 17.7.8.
         ueLocationTimestamp:
@@ -3249,13 +3388,13 @@ components:
       type: object
       properties:
         ipv4Addr:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/Ipv4Addr'
+          $ref: '#/components/schemas/Ipv4Addr'
         ipv6Addr:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/Ipv6Addr'
+          $ref: '#/components/schemas/Ipv6Addr'
         portNumber:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+          $ref: '#/components/schemas/Uinteger'
         macAddr:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/MacAddr48'
+          $ref: '#/components/schemas/MacAddr48'
 
     MoExpDataCounter:
       description: Contain the MO Exception Data Counter.
@@ -3419,6 +3558,22 @@ components:
         proseL2EndAuth:
           $ref: '#/components/schemas/UeAuth'
         proseL3EndAuth:
+          $ref: '#/components/schemas/UeAuth'
+        proseL3IntermediateRelayAuth:
+          $ref: '#/components/schemas/UeAuth'
+        proseL3RemoteMultihopAuth:
+          $ref: '#/components/schemas/UeAuth'
+        proseL3RelayMultihopAuth:
+          $ref: '#/components/schemas/UeAuth'
+        proseL3UeRelayMultihopAuth:
+          $ref: '#/components/schemas/UeAuth'
+        proseL3EndMultihopAuth:
+          $ref: '#/components/schemas/UeAuth'
+        proseL2IntermediateRelayAuth:
+          $ref: '#/components/schemas/UeAuth'
+        proseL2RemoteMultihopAuth:
+          $ref: '#/components/schemas/UeAuth'
+        proseL2RelayMultihopAuth:
           $ref: '#/components/schemas/UeAuth'
 
     EcsServerAddr:
@@ -3651,6 +3806,8 @@ components:
           $ref: '#/components/schemas/DurationSec'
 
     CombGciAndHfcNIds:
+      description: >
+        Combined Global Cable Identifier and HFC Node Id
       type: object
       properties:
         globalCableId:
@@ -3701,8 +3858,6 @@ components:
           items:
             $ref: '#/components/schemas/FqdnPatternMatchingRule'
           minItems: 1
-        sessionDIAmbr:
-          $ref: '#/components/schemas/BitRate'
 
     PartiallyAllowedSnssai:
       description: >
@@ -3741,9 +3896,7 @@ components:
         Indicates whether the UE is authorized to use related services.
       type: object
       properties:
-        rgSlPosTargetAuth:
-          $ref: '#/components/schemas/UeAuth'
-        rgSlPosSlRefAuth:
+        rgSlPosPc5Auth:
           $ref: '#/components/schemas/UeAuth'
         rgSlPosLocAuth:
           $ref: '#/components/schemas/UeAuth'
@@ -3803,6 +3956,7 @@ components:
 
 
     NtnTaiInfo:
+      description: Contains NR NTN TAI Information.
       type: object
       required:
         - plmnId
@@ -3819,6 +3973,7 @@ components:
           $ref: '#/components/schemas/Tac'
 
     MitigationInfo:
+      description: include the congestion mitigation information.
       type: object
       properties:
         percValueNumUes:
@@ -3828,6 +3983,100 @@ components:
         newUesInd:
           type: boolean
 
+    VplmnDlAmbr:
+      description: an Authorized DL Session AMBR for Offloading for the VPLMN
+      type: object
+      nullable: true
+      properties:
+        vplmnId:
+          $ref: '#/components/schemas/PlmnId'
+        sessionDlAmbr:
+          $ref: '#/components/schemas/BitRate'
+      required:
+        - vplmnId
+        - sessionDlAmbr
+
+    LocalOffloadingManagementInfo:
+      description: Local Offloading Management Information 
+      type: object
+      nullable: true
+      properties:
+        offloadIdentifier:
+          $ref: '#/components/schemas/OffloadIdentifier'
+        allowedTraffic:
+          type: boolean
+          default: true
+        ipv4AddressRanges:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ipv4AddressRange'
+          minItems: 1
+        ipv4AddrMasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ipv4AddrMask'
+          minItems: 1
+        ipv6AddressRanges:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ipv6AddressRange'
+          minItems: 1
+        ipv6PrefixRanges:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ipv6PrefixRange'
+          minItems: 1
+        fqdnList:
+          type: array
+          items:
+            $ref: '#/components/schemas/Fqdn'
+          minItems: 1
+        fqdnPatterns:
+          type: array
+          items:
+            $ref: '#/components/schemas/FqdnPatternMatchingRule'
+          minItems: 1
+
+
+    CagProvisionInformation:
+      description: CAG Provision Information
+      type: object
+      required:
+        - cagInfo
+      properties:
+        cagInfo:
+          type: array
+          items:
+            $ref: '#/components/schemas/CagId'
+          minItems: 1
+        commonValidTimePeriodList:
+          type: array
+          items:
+            $ref: 'TS29503_Nudm_SDM.yaml#/components/schemas/ValidTimePeriod'
+          minItems: 0
+        additionalValidTimePeriodList:
+          description: >
+            A map (list of key-value pairs) where CAG ID coverted to string serves the key;
+            and the value is an array of time periods associted with the CAG ID.
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: 'TS29503_Nudm_SDM.yaml#/components/schemas/ValidTimePeriod'
+            minItems: 1
+          minProperties: 1
+        provisionOperation:
+          $ref: '#/components/schemas/CagProvisionOperation'
+
+
+    PlmnLocation:
+      description: Contains the PLMN ID where the UE is located
+      type: object
+      required:
+        - plmnId
+      properties: 
+        plmnId:
+          $ref: '#/components/schemas/PlmnIdNid'
 
 #
 # Data types describing alternative data types or combinations of data types
@@ -4210,7 +4459,7 @@ components:
         - type: string
       description: >
         The enumeration NotificationControl indicates whether notifications are requested from the
-        RAN when the GFBR can no longer  (or again) be fulfilled for a QoS Flow during the lifetime
+        RAN when the GFBR can no longer (or again) be fulfilled for a QoS Flow during the lifetime
         of the QoS Flow (see clause 5.7.2.4 of 3GPP TS 23.501).
         It shall comply with the provisions defined in table 5.5.3.5-1. 
 
@@ -4308,18 +4557,37 @@ components:
           enum:
             - RTP
             - SRTP
+            - MOQT
         - type: string
       description: >
         The enumeration MediaTransportProto indicates the transport protocol used for a media flow.
+
+    MediaTransportProtoRm:
+      anyOf:
+        - $ref: '#/components/schemas/MediaTransportProto'
+        - $ref: '#/components/schemas/NullValue'
+      description: >
+        This data type is defined in the same way as the 'MediaTransportProto' data type, 
+        but with the OpenAPI 'nullable: true' property.
 
     RtpHeaderExtType:
       anyOf:
         - type: string
           enum:
             - PDU_SET_MARKING
+            - DYN_CHANGING_TRAFFIC_CHAR
+            - EXPEDITED_TRANSFER_IND
         - type: string
       description: >
         The enumeration indicates the type of Rtp Header Extension type 
+
+    RtpHeaderExtTypeRm:
+      anyOf:
+        - $ref: '#/components/schemas/RtpHeaderExtType'
+        - $ref: '#/components/schemas/NullValue'
+      description: >
+        This data type is defined in the same way as the 'RtpHeaderExtType' data type, 
+        but with the OpenAPI 'nullable: true' property.
 
 
     RtpPayloadFormat:
@@ -4331,6 +4599,33 @@ components:
         - type: string
       description: >
         The enumeration RtpPayloadFormat indicates the RTP Payload format 
+
+
+    RtpPayloadFormatRm:
+      anyOf:
+        - $ref: '#/components/schemas/RtpPayloadFormat'
+        - $ref: '#/components/schemas/NullValue'
+      description: >
+        This data type is defined in the same way as the 'RtpPayloadFormat' data type, but with the
+        OpenAPI 'nullable: true' property.
+
+
+    MriTransferMethod:
+      anyOf:
+        - type: string
+          enum:
+            - UDP_OPTION
+        - type: string
+      description: >
+        This data type indicates the method used for transferring Media Related Information.  
+
+    MriTransferMethodRm:
+      anyOf:
+        - $ref: '#/components/schemas/MriTransferMethod'
+        - $ref: '#/components/schemas/NullValue'
+      description: >
+        This data type is defined in the same way as the 'MriTransferMethod' data type, 
+        but with the OpenAPI 'nullable: true' property.
 
 #
 #
@@ -4461,13 +4756,22 @@ components:
           $ref: '#/components/schemas/PacketErrRate'
         pduSetHandlingInfo:
          $ref: '#/components/schemas/PduSetHandlingInfo'
+      anyOf:
+        - required: [ pduSetDelayBudget, pduSetErrRate ]
+        - required: [ pduSetHandlingInfo ]
 # 
 
     PduSetQosParaRm:
-      description: "PduSetQosPara with nullable: true"
-      anyOf:
-        - $ref: '#/components/schemas/PduSetQosPara'
-        - $ref: '#/components/schemas/NullValue'
+      description: "PduSetQosPara contains removable attributes"
+      type: object
+      nullable: true
+      properties:
+        pduSetDelayBudget:
+          $ref: '#/components/schemas/ExtPacketDelBudgetRm'
+        pduSetErrRate:
+          $ref: '#/components/schemas/PacketErrRateRm'
+        pduSetHandlingInfo:
+         $ref: '#/components/schemas/PduSetHandlingInfoRm'
 
 
     ProtocolDescription:
@@ -4478,11 +4782,43 @@ components:
           $ref: '#/components/schemas/MediaTransportProto'
         rtpHeaderExtInfo:
           $ref: '#/components/schemas/RtpHeaderExtInfo'
+        addRtpHeaderExtInfo:
+          type: array
+          items:
+            $ref: '#/components/schemas/RtpHeaderExtInfo'
+          minItems: 1
         rtpPayloadInfoList:
           type: array
           items:
             $ref: '#/components/schemas/RtpPayloadInfo'
           minItems: 1
+        mriTransferInfo:
+          $ref: '#/components/schemas/MriTransferInfo'
+
+    ProtocolDescriptionRm:
+      description: Describes the modifications to the ProtocolDescription data type.
+      type: object
+      nullable: true
+      properties:
+        transportProto:
+          $ref: '#/components/schemas/MediaTransportProtoRm'
+        rtpHeaderExtInfo:
+          $ref: '#/components/schemas/RtpHeaderExtInfoRm'
+        addRtpHeaderExtInfo:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/RtpHeaderExtInfo'
+          minItems: 1
+        rtpPayloadInfoList:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/RtpPayloadInfo'
+          minItems: 1
+        mriTransferInfo:
+          $ref: '#/components/schemas/MriTransferInfoRm'
+
 
     RtpHeaderExtInfo:
       description: RTP Header Extension information
@@ -4498,6 +4834,30 @@ components:
           type: boolean
         pduSetSizeActive:
           type: boolean
+        pduSetPduCountActive:
+          type: boolean
+
+    RtpHeaderExtInfoRm:
+      description: Describes the modifications to RtpHeaderExtInfo data type
+      type: object
+      nullable: true
+      properties:
+        rtpHeaderExtType:
+          $ref: '#/components/schemas/RtpHeaderExtTypeRm'
+        rtpHeaderExtId:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 255
+        longFormat:
+          type: boolean
+          nullable: true
+        pduSetSizeActive:
+          type: boolean
+          nullable: true
+        pduSetPduCountActive:
+          type: boolean
+          nullable: true
 
     RtpPayloadInfo:
       description: RtpPayloadInfo contains Rtp payload type and format.
@@ -4507,11 +4867,51 @@ components:
           type: array
           items:
             type: integer
-            minimum: 1
+            minimum: 0
             maximum: 127
           minItems: 1
         rtpPayloadFormat:
           $ref: '#/components/schemas/RtpPayloadFormat'
+
+    RtpPayloadInfoRm:
+      nullable: true
+      description: Describes the modifications to the RtpPayloadInfo data type.
+      type: object
+      properties:
+        rtpPayloadTypeList:
+          type: array
+          nullable: true
+          items:
+            type: integer
+            minimum: 0
+            maximum: 127
+          minItems: 1
+        rtpPayloadFormat:
+          $ref: '#/components/schemas/RtpPayloadFormatRm'
+
+    PduSetHandlingInfoRm:
+      anyOf:
+        - $ref: '#/components/schemas/PduSetHandlingInfo'
+        - $ref: '#/components/schemas/NullValue'
+      description: >
+        This enumeration is defined in the same way as the 'PduSetHandlingInfo' enumeration,
+        but with the OpenAPI 'nullable: true' property.
+
+    MriTransferInfo:
+      description: Describes how media related information is transferred
+      type: object
+      properties:
+        transferMethod:
+          $ref: '#/components/schemas/MriTransferMethod'
+
+    MriTransferInfoRm:
+      description: Describes how media related information is transferred
+      type: object
+      nullable: true
+      properties:
+        transferMethod:
+          $ref: '#/components/schemas/MriTransferMethodRm'
+
 
 #
 # Data Types related to 5G Trace as defined in clause 5.6
@@ -4551,7 +4951,7 @@ components:
         - Trace Reference: MCC (3 digits), MNC (2 or 3 digits), 
           Trace ID (3 octets, encoded as 6 hexadecimal digits)
         - Trace Recording Session Reference (2 octets, encoded as 4 hexadecimal digits)
-      format: string
+      type: string
       pattern: '^[0-9]{3}-[0-9]{2,3}-[A-Fa-f0-9]{6}-[A-Fa-f0-9]{4}$'
 
 #
@@ -4591,9 +4991,11 @@ components:
             - LOGGED_MDT_ONLY
             - TRACE_ONLY
             - IMMEDIATE_MDT_AND_TRACE
-            - RLF_REPORTS_ONLY
-            - RCEF_REPORTS_ONLY
             - LOGGED_MBSFN_MDT
+            - 5GC_UE_LEVEL_MEASUREMENTS_ONLY
+            - TRACE_AND_5GC_UE_LEVEL_MEASUREMENTS_ONLY
+            - IMMEDIATE_MDT_AND_5GC_UE_LEVEL_MEASUREMENTS
+            - TRACE_IMMEDIATE_MDT_AND_5GC_UE_LEVEL_MEASUREMENTS
         - type: string
       description: >
         The enumeration JobType defines Job Type in the trace. See 3GPP TS 32.422 for further 
@@ -4681,26 +5083,26 @@ components:
         - type: string
       description: >
         The enumeration ReportingTrigger defines Reporting Triggers for MDT in the trace. See 3GPP
-        TS 32.42] for further  description of the values. It shall comply with the provisions
+        TS 32.42] for further description of the values. It shall comply with the provisions
         defined in table 5.6.3.8-1.
 
     ReportIntervalMdt:
       anyOf:
         - type: string
           enum:
-            - 120
-            - 240
-            - 480
-            - 640
-            - 1024
-            - 2048
-            - 5120
-            - 10240
-            - 60000
-            - 360000
-            - 720000
-            - 1800000
-            - 3600000
+            - "120"
+            - "240"
+            - "480"
+            - "640"
+            - "1024"
+            - "2048"
+            - "5120"
+            - "10240"
+            - "60000"
+            - "360000"
+            - "720000"
+            - "1800000"
+            - "3600000"
         - type: string
       description: >
         The enumeration ReportIntervalMdt defines Report Interval for MDT in the trace. See 3GPP
@@ -4711,13 +5113,13 @@ components:
       anyOf:
         - type: string
           enum:
-            - 1
-            - 2
-            - 4
-            - 8
-            - 16
-            - 32
-            - 64
+            - "1"
+            - "2"
+            - "4"
+            - "8"
+            - "16"
+            - "32"
+            - "64"
             - infinity
         - type: string
       description: >
@@ -4741,14 +5143,14 @@ components:
       anyOf:
         - type: string
           enum:
-            - 128
-            - 256
-            - 512
-            - 1024
-            - 2048
-            - 3072
-            - 4096
-            - 6144
+            - "128"
+            - "256"
+            - "512"
+            - "1024"
+            - "2048"
+            - "3072"
+            - "4096"
+            - "6144"
         - type: string
       description: >
         The enumeration LoggingIntervalMdt defines Logging Interval for MDT in the trace. See 3GPP
@@ -4759,12 +5161,12 @@ components:
       anyOf:
         - type: string
           enum:
-            - 600
-            - 1200
-            - 2400
-            - 3600
-            - 5400
-            - 7200
+            - "600"
+            - "1200"
+            - "2400"
+            - "3600"
+            - "5400"
+            - "7200"
         - type: string
       description: >
         The enumeration LoggingIntervalMdt defines Logging Interval for MDT in the trace. See 3GPP
@@ -4787,13 +5189,13 @@ components:
       anyOf:
         - type: string
           enum:
-            - 1024
-            - 1280
-            - 2048
-            - 2560
-            - 5120
-            - 10240
-            - 60000
+            - "1024"
+            - "1280"
+            - "2048"
+            - "2560"
+            - "5120"
+            - "10240"
+            - "60000"
         - type: string
       description: >
         The enumeration CollectionPeriodRmmLteMdt defines Collection period for RRM measurements
@@ -4804,13 +5206,13 @@ components:
       anyOf:
         - type: string
           enum:
-            - 1024
-            - 1280
-            - 2048
-            - 2560
-            - 5120
-            - 10240
-            - 60000
+            - "1024"
+            - "1280"
+            - "2048"
+            - "2560"
+            - "5120"
+            - "10240"
+            - "60000"
         - type: string
       description: >
         The enumeration MeasurementPeriodLteMdt defines Measurement period LTE for MDT in the
@@ -4821,21 +5223,21 @@ components:
       anyOf:
         - type: string
           enum:
-            - 120
-            - 240
-            - 480
-            - 640
-            - 1024
-            - 2048
-            - 5120
-            - 10240
-            - 20480
-            - 40960
-            - 60000
-            - 360000
-            - 720000
-            - 1800000
-            - 3600000
+            - "120"
+            - "240"
+            - "480"
+            - "640"
+            - "1024"
+            - "2048"
+            - "5120"
+            - "10240"
+            - "20480"
+            - "40960"
+            - "60000"
+            - "360000"
+            - "720000"
+            - "1800000"
+            - "3600000"
         - type: string
       description: >
         The enumeration ReportIntervalNrMdt defines Report Interval in NR for MDT in the trace. See
@@ -4846,16 +5248,16 @@ components:
       anyOf:
         - type: string
           enum:
-            - 128
-            - 256
-            - 512
-            - 1024
-            - 2048
-            - 3072
-            - 4096
-            - 6144
-            - 320
-            - 640
+            - "128"
+            - "256"
+            - "512"
+            - "1024"
+            - "2048"
+            - "3072"
+            - "4096"
+            - "6144"
+            - "320"
+            - "640"
             - infinity
         - type: string
       description: >
@@ -4867,11 +5269,11 @@ components:
       anyOf:
         - type: string
           enum:
-            - 1024
-            - 2048
-            - 5120
-            - 10240
-            - 60000
+            - "1024"
+            - "2048"
+            - "5120"
+            - "10240"
+            - "60000"
         - type: string
       description: >
         The enumeration CollectionPeriodRmmNrMdt defines Collection period for RRM measurements NR
@@ -4881,12 +5283,12 @@ components:
       anyOf:
         - type: string
           enum:
-            - 600
-            - 1200
-            - 2400
-            - 3600
-            - 5400
-            - 7200
+            - "600"
+            - "1200"
+            - "2400"
+            - "3600"
+            - "5400"
+            - "7200"
         - type: string
       description: >
         The enumeration LoggingDurationMdt defines Logging Duration in NR for MDT in the trace. See
@@ -4923,6 +5325,51 @@ components:
             This string provides forward-compatibility with future extensions to the enumeration
             but is not used to encode content defined in the present version of this API. 
 
+    MeasurementType:
+      anyOf:
+        - type: string
+          enum:
+            - GTP_DELAYDLPSAUPFUEMEAN_SNSSAI_QFI
+            - GTP_DELAYULPSAUPFUEMEANEXCD1_SNSSAI_QFI
+            - GTP_DELAYDLPSAUPFUEMEANINCD1_SNSSAI_QFI
+            - GTP_DELAYULPSAUPFNGRANMEAN_SNSSAI_QFI
+            - GTP_DELAYDLPSAUPFNGRANMEAN_SNSSAI_QFI
+            - GTP_RTTDELAYPSAUPFNGRANMEAN
+            - GTP_RTTDELAYPSAUPFNGRANMEAN_SNSSAI
+            - GTP_RTTDELAYPSAUPFNGRANMEAN_QFI
+            - GTP_RTTDELAYPSAUPFNGRANMEAN_SNSSAI_QFI
+        - type: string
+      description: >
+        The enumeration MeasurementType defines Measurement Type in the
+        5GC UE level measurements trace.
+
+    BluetoothRssi:
+      anyOf:
+        - type: string
+          enum:
+            - TRUE
+        - type: string
+      description: >
+        The enumeration BluetoothRssi defines RSSI measurement by UE for Bluetooth.
+
+    WlanRssi:
+      anyOf:
+        - type: string
+          enum:
+            - TRUE
+        - type: string
+      description: >
+        The enumeration WlanRssi defines RSSI measurement by UE for WLAN.
+
+    WlanRtt:
+      anyOf:
+        - type: string
+          enum:
+            - TRUE
+        - type: string
+      description: >
+        The enumeration WlanRtt defines RTT measurement by UE for WLAN.
+
 
 #
 # STRUCTURED DATA TYPES
@@ -4937,7 +5384,7 @@ components:
           type: string
           pattern: '^[0-9]{3}[0-9]{2,3}-[A-Fa-f0-9]{6}$'
           description: >
-            Trace Reference (see 3GPP TS 32.422).It shall be encoded as the concatenation
+            Trace Reference (see 3GPP TS 32.422). It shall be encoded as the concatenation
             of MCC, MNC and Trace ID as follows: <MCC><MNC>-<Trace ID>
             The Trace ID shall be encoded as a 3 octet string in hexadecimal
             representation. Each character in the Trace ID string shall
@@ -4989,6 +5436,8 @@ components:
             according to 3GPP TS 32.422. If this attribute is not present, all the interfaces
             applicable to the list of NE types indicated in the neTypeList attribute should
             be traced.
+        jobType:
+          $ref: '#/components/schemas/JobType'
       required:
         - traceRef
         - traceDepth
@@ -5017,6 +5466,11 @@ components:
             $ref: '#/components/schemas/MeasurementNrForMdt'
           minItems: 1
         sensorMeasurementList:
+          type: array
+          items:
+            $ref: '#/components/schemas/SensorMeasurement'
+          minItems: 1
+        sensorMeasurementLteList:
           type: array
           items:
             $ref: '#/components/schemas/SensorMeasurement'
@@ -5056,6 +5510,9 @@ components:
             configured for Immediate MDT or combined Immediate MDT and Trace in LTE.
             When present, this IE shall indicate the Event Threshold for RSRP, and the value shall
             be between 0-97.
+        mnOnlyInd:
+          type: boolean
+          default: false
 
         eventThresholdRsrpNr:
           type: integer
@@ -5064,8 +5521,9 @@ components:
           description: >
             This IE shall be present if the report trigger parameter is configured for A2 event
             reporting or A2 event triggered periodic reporting and the job type parameter is
-            configured for Immediate MDT or combined Immediate MDT
-            and Trace in NR. When present,
+            configured for Immediate MDT, combined Immediate MDT
+            and Trace, Immediate MDT and 5GC UE level measurements or Trace, Immediate MDT and 5GC
+            UE level measurements in NR. When present,
             this IE shall indicate the Event Threshold for RSRP, and the value shall be
             between 0-127.
         eventThresholdRsrq:
@@ -5085,7 +5543,9 @@ components:
           description: >
             This IE shall be present if the report trigger parameter is configured for A2 event
             reporting or A2 event triggered periodic reporting and the job type parameter is
-            configured for Immediate MDT or combined Immediate MDT and Trace in NR.When present,
+            configured for Immediate MDT, combined Immediate MDT and Trace, Immediate MDT and 5GC
+            UE level measurements or Trace, Immediate MDT and 5GC UE level measurements in NR.
+            When present,
             this IE shall indicate the Event Threshold for RSRQ, and the value shall be
             between 0-127.
         eventList:
@@ -5132,6 +5592,24 @@ components:
             $ref: '#/components/schemas/InterFreqTargetInfo'
           minItems: 1
           maxItems: 8
+        eventThresholdSinrNr:
+          type: integer
+          minimum: 0
+          maximum: 127
+        bluetoothMeasurementNr:
+          $ref: '#/components/schemas/BluetoothMeasurement'
+        bluetoothMeasurementLte:
+          $ref: '#/components/schemas/BluetoothMeasurement'
+        wlanMeasurementNr:
+          $ref: '#/components/schemas/WlanMeasurement'
+        wlanMeasurementLte:
+          $ref: '#/components/schemas/WlanMeasurement'
+        sliceAreaScope:
+          type: array
+          items:
+            $ref: '#/components/schemas/SliceScopePerPlmn'
+          minItems: 1
+          maxItems: 16
 
     AreaScope:
       description: Contain the area based on Cells or Tracking Areas.
@@ -5173,6 +5651,25 @@ components:
           minProperties: 1
           description: >
             A map (list of key-value pairs) where PlmnId converted to a string serves as key
+        cellIdNidInfoPerPlmn:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/CellIdNidInfo'
+          minProperties: 1
+          description: >
+            A map (list of key-value pairs) where PlmnId converted to a string serves as key
+        tacNidInfoPerPlmn:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/TacNidInfo'
+          minProperties: 1
+          description: >
+            A map (list of key-value pairs) where PlmnId converted to a string serves as key
+        cagList:
+          type: array
+          items:
+            $ref: '#/components/schemas/CagId'
+          minItems: 1
 
     TacInfo:
       description: contains tracking area information (tracking area codes).
@@ -5209,6 +5706,54 @@ components:
           items:
             $ref: '#/components/schemas/Nid'
           minItems: 1
+
+    CellIdNidInfo:
+      description: contains a list of the NR Cell Identities in SNPN.
+      type: object
+      required:
+        - cellIdNidList
+      properties:
+        cellIdNidList:
+          type: array
+          items:
+            $ref: '#/components/schemas/CellIdNid'
+          minItems: 1
+
+    CellIdNid:
+      description: contains a NR Cell Identity and Network Identity.
+      type: object
+      required:
+        - cellId
+        - nid
+      properties:
+        cellId:
+          $ref: '#/components/schemas/NrCellId'
+        nid:
+          $ref: '#/components/schemas/Nid'
+
+    TacNidInfo:
+      description: contains a list of the tracking area codes in SNPN.
+      type: object
+      required:
+        - tacNidList
+      properties:
+        tacNidList:
+          type: array
+          items:
+            $ref: '#/components/schemas/TacNid'
+          minItems: 1
+
+    TacNid:
+      description: contains a tracking area code and Network Identity.
+      type: object
+      required:
+        - tac
+        - nid
+      properties:
+        tac:
+          $ref: '#/components/schemas/Tac'
+        nid:
+          $ref: '#/components/schemas/Nid'
 
     MbsfnArea:
       description: Contains an MBSFN area information.
@@ -5316,6 +5861,77 @@ components:
           $ref: '#/components/schemas/Supi'
         imsi:
           $ref: '#/components/schemas/Imsi'
+
+
+    UeLevelMeasurementsConfiguration:
+      description: 5GC UE Level Measurements configuration.
+      type: object
+      required:
+        - jobType
+        - ueLevelMeasurementsList
+      properties:
+        jobType:
+          $ref: '#/components/schemas/JobType'
+        ueLevelMeasurementsList:
+          type: array
+          items:
+            $ref: '#/components/schemas/MeasurementType'
+          minItems: 1
+        granularityPeriod:
+          $ref: '#/components/schemas/DurationSec'
+
+    BluetoothMeasurement:
+      description: contains the bluetooth measurements to be collected for UE.
+      type: object
+      properties:
+        measurementNameList:
+          type: array
+          items:
+            $ref: '#/components/schemas/MeasurementName'
+          minItems: 1
+          maxItems: 4
+        bluetoothRssi:
+          $ref: '#/components/schemas/BluetoothRssi'
+
+    WlanMeasurement:
+      description: contains the WLAN measurements to be collected for UE.
+      type: object
+      properties:
+        measurementNameList:
+          type: array
+          items:
+            $ref: '#/components/schemas/MeasurementName'
+          minItems: 1
+          maxItems: 4
+        wlanRssi:
+          $ref: '#/components/schemas/WlanRssi'
+        wlanRtt:
+          $ref: '#/components/schemas/WlanRtt'
+
+    MeasurementName:
+      description: contains the measurement name for measurement collection.
+      type: object
+      properties:
+        bluetoothName:
+          type: string
+        wlanName:
+          type: string
+
+    SliceScopePerPlmn:
+      description: contains the list of network slices for MDT per PLMN.
+      type: object
+      required:
+        - plmn
+        - sliceScope
+      properties:
+        plmn:
+          $ref: '#/components/schemas/PlmnId'
+        sliceScope:
+          type: array
+          items:
+            $ref: '#/components/schemas/Snssai'
+          minItems: 1
+          maxItems: 1024
 
 
 
@@ -5501,6 +6117,9 @@ components:
       type: string
       pattern: '^[A-Fa-f0-9]{6}$'
 
+    IntendedServiceArea:
+      $ref: '#/components/schemas/Bytes'
+
 
 
 #
@@ -5546,14 +6165,14 @@ components:
 
     NrRedCapUeInfo:
       description: >
-        Indicates whether the broadcast MBS session is intended only for NR RedCap UEs, 
-        both for NR RedCap UEs and non-RedCap UEs, or only for non-RedCap UEs (default). 
+        Indicates whether the broadcast MBS session is intended only for NR (e)RedCap UEs, 
+        only for UEs that are neither NR RedCap UEs nor NR RedCap UEs, or for any kind of UE. 
       anyOf:
       - type: string
         enum:
-          - NR_REDCAP_UE_ONLY
-          - BOTH_NR_REDCAP_UE_AND_NON_REDCAP_UE
-          - NON_REDCAP_UE_ONLY
+          - NR_REDCAP_UE_ONLY # NR RedCap UEs and NR eRedCap UEs
+          - BOTH_NR_REDCAP_UE_AND_NON_REDCAP_UE # any kind of UEs
+          - NON_REDCAP_UE_ONLY # neither NR RedCap UEs nor NR eRedCap UEs
       - type: string
 
 #
@@ -5615,6 +6234,12 @@ components:
             $ref: '#/components/schemas/Tai'
           minItems: 1
           description: List of tracking area Ids
+        intendedServAreaList:
+          type: array
+          items:
+            $ref: '#/components/schemas/IntendedServiceArea'
+          minItems: 1
+          description: NR NTN Intended Service Area
       anyOf:
         - required: [ ncgiList ]
         - required: [ taiList ]
@@ -5686,11 +6311,13 @@ components:
           allOf:
             - $ref: '#/components/schemas/ExternalMbsServiceArea'
           writeOnly: true
-        redMbsServArea:
-          $ref: '#/components/schemas/MbsServiceArea'
+        redMbsServArea: 
+          allOf:
+            - $ref: '#/components/schemas/MbsServiceArea'
           readOnly: true
-        extRedMbsServArea:
-          $ref: '#/components/schemas/ExternalMbsServiceArea'
+        extRedMbsServArea: 
+          allOf:
+            - $ref: '#/components/schemas/ExternalMbsServiceArea'
           readOnly: true
         dnn:
           allOf:
@@ -5887,6 +6514,9 @@ components:
       type: object
       properties:
         mbsMediaComps:
+          description: >
+            The key of the map is the "mbsMedCompNum" attribute of the corresponding MbsMediaCompRm
+            data structure provided as a map entry.
           type: object
           additionalProperties:
             $ref: '#/components/schemas/MbsMediaCompRm'
@@ -6033,6 +6663,15 @@ components:
             extensions to the enumeration but is not used to encode
             content defined in the present version of this API.
 
+    ClockQualityDetailLevelRm:
+      description: >
+        This data type is defined in the same way as the 'ClockQualityDetailLevel' data type,
+        but with the OpenAPI 'nullable: true' property.
+      anyOf:
+        - $ref: '#/components/schemas/ClockQualityDetailLevel'
+        - $ref: '#/components/schemas/NullValue'
+         
+
 #
 # STRUCTURED DATA TYPES
 #
@@ -6050,6 +6689,26 @@ components:
           $ref: '#/components/schemas/ClockQuality'
         parentTimeSource:
           type: array
+          items:
+            $ref: '#/components/schemas/TimeSource'
+          minItems: 1
+
+    ClockQualityAcceptanceCriterionRm:
+      description: Contains a Clock Quality Acceptance Criterion.
+      type: object
+      nullable: true
+      properties:
+        synchronizationState:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/SynchronizationState'
+          minItems: 1
+        clockQuality:
+          $ref: '#/components/schemas/ClockQualityRm'
+        parentTimeSource:
+          type: array
+          nullable: true
           items:
             $ref: '#/components/schemas/TimeSource'
           minItems: 1
@@ -6072,6 +6731,28 @@ components:
           minimum: 1
           maximum: 40000000
 
+    ClockQualityRm:
+      description: "ClockQuality with 'nullable: true' property"
+      type: object
+      nullable: true
+      properties:
+        traceabilityToGnss:
+          type: boolean
+        traceabilityToUtc:
+          type: boolean
+        frequencyStability:
+          $ref: '#/components/schemas/Uint16Rm'
+        clockAccuracyIndex:
+          type: string
+          nullable: true
+          pattern: '^[A-Fa-f0-9]{2}$'
+        clockAccuracyValue:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 40000000
+
+
 
 
 # Data Types related to IMS SBA as defined in clause 5.11
@@ -6086,15 +6767,34 @@ components:
       description: IMS Session Identifier
       type: string
 
+    Fingerprint:
+      description: The certificate fingerprint for the DTLS association. 
+      type: string
+      pattern: '^(SHA-1|SHA-224|SHA-256|SHA-384|SHA-512|MD5|MD2)\s[0-9A-F]{2}(:[0-9A-F]{2})+$'
+
     MediaId:
       description: IMS Media Flow Identifier
       type: string
+
+    MediaIdRm:
+      description: IMS Media Flow Identifier
+      type: string
+      nullable: true
 
     MaxMessageSize:
       description: Maximum SCTP user message size
       type: integer
       maximum: 64
       default: 64
+
+    TlsId:
+      description: The TLS ID for the media stream. 
+      type: string
+      pattern: '^[A-Za-z0-9+/_-]{20,255}$'
+
+    ImsTranspInfo:
+      description: IMS object to carry transparent information for IMS Exposure services. 
+      type: object
 
 
 #
@@ -6107,7 +6807,6 @@ components:
         - type: string
           enum:
             - DC
-            - AR
             - AUDIO
             - VIDEO
         - type: string
@@ -6117,8 +6816,9 @@ components:
       anyOf:
         - type: string
           enum:
-            - HTTP
-            - UDP
+            - HTTP_PROXY
+            - UDP_PROXY
+            - DC_APPLICATION_PROXY
         - type: string
 
     SecuritySetup:
@@ -6131,6 +6831,88 @@ components:
           - ACTPASS
       - type: string
 
+    BdcUsedBy:
+      description: The party uses the bootstrap data channel in the media description
+      anyOf:
+        - type: string
+          enum:
+            - SENDER
+            - RECEIVER
+        - type: string
+
+    AdcEndpointType:
+      description: The remote endpoint type of the application data channel
+      anyOf:
+        - type: string
+          enum:
+            - UE
+            - SERVER
+        - type: string
+
+    ImsEvent:
+      description: The IMS events
+      anyOf:
+        - type: string
+          enum:
+            - ADC_ESTABLISHMENT
+            - ADC_RELEASE
+            - BDC_ESTABLISHMENT
+            - BDC_RELEASE
+            - ADC_IWK_ESTABLISHMENT
+        - type: string
+
+
+    AdcStatus:
+      description: ADC event status.
+      anyOf:
+        - type: string
+          enum:
+            - ADC_ESTABLISHED
+            - ADC_RELEASED
+            - ADC_IWK_ESTABLISHED
+        - type: string
+          description: >
+            This string provides forward-compatibility with future
+            extensions to the enumeration but is not used to encode
+            content defined in the present version of this API.
+
+    BdcStatus:
+      description: BDC event status.
+      anyOf:
+        - type: string
+          enum:
+            - BDC_ESTABLISHED
+            - BDC_RELEASED
+        - type: string
+          description: >
+            This string provides forward-compatibility with future
+            extensions to the enumeration but is not used to encode
+            content defined in the present version of this API.
+
+    ImsReportMode:
+      description: Ims event report mode.
+      anyOf:
+        - type: string
+          enum:
+            - ON_EVENT_DETECTION
+            - PERIODIC
+        - type: string
+          description: >
+            This string provides forward-compatibility with future
+            extensions to the enumeration but is not used to encode
+            content defined in the present version of this API.
+
+    RenderingMode:
+      description: The rendering mode for avatar media
+      anyOf:
+        - type: string
+          enum:
+            - UE_CENTRIC
+            - NET_CENTRIC_MF
+            - NET_CENTRIC_DCAS
+        - type: string
+
+#
 # STRUCTURED DATA TYPES
 #
     DcEndpoint:
@@ -6143,17 +6925,26 @@ components:
           minimum: 0
           description: Local or remote port for Data Channel
         fingerprint:
-          type: string
-          pattern: '^(SHA-1|SHA-224|SHA-256|SHA-384|SHA-512|MD5|MD2|TOKEN)\s[0-9A-F]{2}(:[0-9A-F]{2})+'
-          description: local or remote certificate fingerprint for the DTLS association
+          deprecated: true
+          allOf:
+            - $ref: '#/components/schemas/Fingerprint'
+        fingerprints:
+          type: array
+          items:
+            $ref: '#/components/schemas/Fingerprint'
+          minItems: 1
         tlsId:
-          type: string
-          pattern: '^[A-Fa-f0-9+/_-]{20,255}$'
-          description: local or remote TLS ID for the media stream
+          $ref: '#/components/schemas/TlsId'
+        securitySetup:
+          $ref: '#/components/schemas/SecuritySetup'
 
     DcStream:
       description: Data Channel mapping and configuration information
       type: object
+      not: 
+        required: [maxRetry, maxTime]
+      required:
+        - streamId
       properties:
         streamId:
           type: integer
@@ -6180,9 +6971,6 @@ components:
           type: integer
           default: 256
           description: priority of data channel relative to other data channels
-        appBindingInfo:
-          type: string
-          description: application binding information of the Data Channel.
 
 
     ReplaceHttpUrl:
@@ -6211,6 +6999,486 @@ components:
           $ref: '#/components/schemas/TransportProtocol'
         portNumber:
           $ref: '#/components/schemas/Uinteger'
+
+
+    AppBindingInfo:
+      description: Represents the application binding information.
+      type: object
+      required:
+        - applicationId
+      properties:
+        applicationId:
+          type: string
+          description: application identifier.
+        plmnId:
+          $ref: '#/components/schemas/NetworkId'
+        appDcInfo:
+          deprecated: true
+          allOf:
+            - $ref: '#/components/schemas/AppDcInfo'
+        appDcInfoList:
+          type: array
+          items:
+            $ref: '#/components/schemas/AppDcInfo'
+          minItems: 1
+
+
+    AppDcInfo:
+      description: Represents the application data channel is intened towards to a server or the remote UE.
+      type: object
+      required:
+        - streamId
+      properties:
+        streamId:
+          type: integer
+        adcEndpointType:
+          $ref: '#/components/schemas/AdcEndpointType'
+
+    MdcEndpoint:
+      description: Endpoint for MDC1 and MDC2 interface
+      type: object
+      required:
+        - ip
+        - portNumber
+      properties:
+        ip:
+          $ref: '#/components/schemas/IpAddr'
+        portNumber:
+          $ref: '#/components/schemas/Uinteger'
+        sctpPort:
+          type: integer
+          maximum: 65535
+          minimum: 0
+          description: Port number for SCTP connection over DTLS
+        fingerprint:
+          deprecated: true
+          allOf:
+            - $ref: '#/components/schemas/Fingerprint'
+        fingerprints:
+          type: array
+          items:
+            $ref: '#/components/schemas/Fingerprint'
+          minItems: 1
+        tlsId:
+          $ref: '#/components/schemas/TlsId'
+        securitySetup:
+          $ref: '#/components/schemas/SecuritySetup'
+
+    ImsReportingOptions:
+      description: Ims event reporting options.
+      type: object
+      properties:
+        reportMode:
+          $ref: '#/components/schemas/ImsReportMode'
+        oneTimeReport:
+          type: boolean
+        oneTimeNotification:
+          type: boolean
+        maxNumOfReports:
+          type: integer
+        reportPeriod:
+          $ref: '#/components/schemas/DurationSec'
+        expiry:
+          $ref: '#/components/schemas/DateTime'
+
+    ImsEventConfiguration:
+      description: Ims event configuration information.
+      type: object
+      required:
+        - imsEvent
+      properties:
+        imsEvent:
+          $ref: '#/components/schemas/ImsEvent'
+        eventInfo:
+          $ref: '#/components/schemas/EventInformation'
+        reqCurrentStatus:
+          type: boolean
+        imsEventFilters:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImsEventFilter'
+          minItems: 1
+
+    EventInformation:
+      description: Ims event information.
+      type: object
+      properties:
+        imsTranspEventConfig:
+          $ref: '#/components/schemas/ImsTranspInfo'
+    ImsEventFilter:
+      description: Conditions to match specific Ims event.
+      type: object
+      properties:
+        callingId:
+          type: string
+          pattern: '^(sip\:([a-zA-Z0-9_\-.!~*()&=+$,;?\/]+)\@([A-Za-z0-9]+([-A-Za-z0-9]+)\.)+[a-z]{2,}|tel\:\+[0-9]{5,15})$'
+        calledId:
+          type: string
+          pattern: '^(sip\:([a-zA-Z0-9_\-.!~*()&=+$,;?\/]+)\@([A-Za-z0-9]+([-A-Za-z0-9]+)\.)+[a-z]{2,}|tel\:\+[0-9]{5,15})$'
+        appBindingInfo:
+          $ref: '#/components/schemas/AppBindingInfo'
+        sessionId:
+          $ref: '#/components/schemas/SessionId'
+        imsTranspFilter:
+          $ref: '#/components/schemas/ImsTranspInfo'
+
+    ImsEventReport:
+      description: Ims event report.
+      type: object
+      required:
+        - imsEvent
+      properties:
+        imsEvent:
+          $ref: '#/components/schemas/ImsEvent'
+        referenceId:
+          $ref: 'TS29503_Nudm_EE.yaml#/components/schemas/ReferenceId'
+        eventReport:
+          $ref: '#/components/schemas/ImsEventReportInfo'
+        sessionId:
+          $ref: '#/components/schemas/SessionId'
+
+    ImsEventReportInfo:
+      description: Ims event report specific information.
+      type: object
+      properties:
+        adcReport:
+          $ref: '#/components/schemas/AdcReport'
+        bdcReport:
+          $ref: '#/components/schemas/BdcReport'
+        imsTranspEventReport:
+          $ref: '#/components/schemas/ImsTranspInfo'
+
+    AdcReport:
+      description: Application data channel report.
+      type: object
+      required:
+        - adcStatus
+      properties:
+        adcStatus:
+          $ref: '#/components/schemas/AdcStatus'
+        callingId:
+          type: string
+          pattern: '^(sip\:([a-zA-Z0-9_\-.!~*()&=+$,;?\/]+)\@([A-Za-z0-9]+([-A-Za-z0-9]+)\.)+[a-z]{2,}|tel\:\+[0-9]{5,15})$'
+
+    BdcReport:
+      description: Bootstrap data channel report.
+      type: object
+      required:
+        - bdcStatus
+      properties:
+        bdcStatus:
+          $ref: '#/components/schemas/BdcStatus'
+
+    RcdProperties:
+      description: Contains the RCD related parameters.
+      type: object
+      properties:
+        rcdSrvAddr:
+          $ref: '#/components/schemas/ServerAddressingInfo'
+        rcdUrl:
+          $ref: '#/components/schemas/Uri'
+        rcdInfo:
+          $ref: '#/components/schemas/RcdInformation'
+
+    RcdInformation:
+      description: >
+        Contains a collection of RCD properties as specified in IETF RFC 9796
+        and represented as a jCard JSON object.
+      type: object
+      required:
+      - identifProps
+      properties:
+        identifProps:
+          $ref: '#/components/schemas/IdentificationProperties'
+        delvAddrProps:
+          $ref: '#/components/schemas/DeliveringAddrProperties'
+        commsProps:
+          $ref: '#/components/schemas/CommunicationsProperties'
+        geogrProps:
+          $ref: '#/components/schemas/GeographicalProperties'
+        organProps:
+          $ref: '#/components/schemas/OrganizationalProperties'
+        explanProps:
+          $ref: '#/components/schemas/ExplanatoryProperties'
+
+    IdentificationProperties:
+      description: Represents the identity information of the entity associated with the jCard.
+      type: object
+      required:
+      - fns
+      properties:
+        fns:
+          description: >
+            Represent the "fn" property which provides a formatted text corresponding to the
+            name of the object the jCard represents as defined in IETF RFC 6350, section 6.2.1.
+          type: array
+          items:
+            type: string
+          minItems: 1
+        nProp:
+          description: >
+            Represent the "n" property which provides the components of the name of the object
+            the jCard represents as defined as defined in IETF RFC 6350, section 6.2.2.
+          type: string
+        nickNames:
+          description: >
+            Represent the "nickname" property which provides the text corresponding to the
+            nickname of the object the jCard represents as defined in IETF RFC 6350, section 6.2.3.
+          type: array
+          items:
+            type: string
+          minItems: 1
+        photos:
+          description: >
+            Represent the "photo" property which provides image or photograph information that
+            annotates some aspect of the object the jCard represents as defined in
+            IETF RFC 6350, section 6.2.4.
+          type: array
+          items:
+            $ref: '#/components/schemas/Uri'
+          minItems: 1
+
+    DeliveringAddrProperties:
+      description: >
+        Represents the information related to the delivery address of the entity associated with
+        the jCard.
+      type: object
+      properties:
+        adrs:
+          description: >
+            Represent the "adr" property which provides the delivery address of the object the
+            jCard represents as defined in IETF RFC 6350, section 6.3.1.
+          type: array
+          items:
+            type: string
+          minItems: 1
+
+    CommunicationsProperties:
+      description: Indicates how to communicate with the entity associated with the jCard.
+      type: object
+      properties:
+        tels:
+          description: >
+            Represent the "tel" property which provides the telephone number for the object the
+            jCard represents as defined in IETF RFC 6350, section 6.4.1.
+          type: array
+          items:
+            type: string
+          minItems: 1
+        emails:
+          description: >
+            Represent the "email" property which provides the electronic mail address of the
+            object the jCard represents as defined in IETF RFC 6350, section 6.4.2.
+          type: array
+          items:
+            type: string
+          minItems: 1
+        langs:
+          description: >
+            Represent the "lang" property which provides the language(s) that may be used for
+            communicating with the object the jCard represents as defined in IETF RFC 6350,
+            section 6.4.4.
+          type: array
+          items:
+            type: string
+          minItems: 1
+
+    GeographicalProperties:
+      description: >
+        Represents the geographical information associated with the entity associated with
+        the jCard.
+      type: object
+      properties:
+        tzs:
+          description: >
+            Represent the "tz" property which provides the time zone of the object the jCard
+            represents as defined in IETF RFC 6350, section 6.5.1.
+          type: array
+          items:
+            type: string
+          minItems: 1
+        geos:
+          description: >
+            Represent the "geo" property which provides the global positioning of the object the
+            jCard represents as defined in IETF RFC 6350, section 6.5.2.
+          type: array
+          items:
+            $ref: '#/components/schemas/Uri'
+          minItems: 1
+
+    OrganizationalProperties:
+      description: >
+        Represents the information associated with characteristics of the organization or
+        organizational units of the entity associated with the jCard.
+      type: object
+      properties:
+        titles:
+          description: >
+            Represent the "title" property which has the intent of providing the position or job
+            of the object the jCard represents as defined in IETF RFC 6350, section 6.6.1.
+          type: array
+          items:
+            type: string
+          minItems: 1
+        roles:
+          description: >
+            Represent the "role" property which has the intent of providing the position or job
+            of the object the jCard represents as defined in IETF RFC 6350, section 6.6.2.
+          type: array
+          items:
+            type: string
+          minItems: 1
+        logos:
+          description: >
+            Represent the "logo" property which has the intent of specifying a graphic image of
+            a logo associated with the object the jCard represents as defined in IETF RFC 6350,
+            section 6.6.3.
+          type: array
+          items:
+            $ref: '#/components/schemas/Uri'
+          minItems: 1
+        orgs:
+          description: >
+            Represent the "org" property which has the intent of specifying the organizational
+            name and units of the object the jCard represents as defined in IETF RFC 6350,
+            section 6.6.4.
+          type: array
+          items:
+            type: string
+          minItems: 1
+
+    ExplanatoryProperties:
+      description: >
+        Indicates an additional information such as an application category information or notes
+        that are specific to the entity associated with the jCard.
+      type: object
+      required:
+      - version
+      properties:
+        categories:
+          description: >
+            Represent the "categories" property which specifies application category information
+            about the object the jCard represents as defined in IETF RFC 6350, section 6.7.1.
+          type: array
+          items:
+            type: string
+          minItems: 1
+        notes:
+          description: >
+            Represent the "note" property which specifies supplemental information or a comment
+            about the object the jCard represents as defined in IETF RFC 6350, section 6.7.2.
+          type: array
+          items:
+            type: string
+          minItems: 1
+        sounds:
+          description: >
+            Represent the "sound" property which specifies digital sound content information
+            that annotates some aspect of the object the jCard represents as defined in
+            IETF RFC 6350, section 6.7.5.
+          type: array
+          items:
+            $ref: '#/components/schemas/Uri'
+          minItems: 1
+        uid:
+          $ref: '#/components/schemas/Uri'
+        urls:
+          description: >
+            Represent the "url" property which specifies a uniform resource locator associated
+            with the object the jCard represents as defined in IETF RFC 6350, section 6.7.8.
+          type: array
+          items:
+            $ref: '#/components/schemas/Uri'
+          minItems: 1
+        version:
+          description: >
+            Represent the "version" property which specifies the version of the vCard
+            specification used to format this vCard as defined in IETF RFC 6350, section 6.7.9.
+          type: string
+
+
+    AudioVideoMedia:
+      description: the description of audio and video media.
+      type: object
+      required:
+        - transportProto
+        - fmt
+      properties:
+        transportProto:
+          type: string
+          description: the transport protocol of audio/video media
+        fmt:
+          type: integer
+          description: Media format description of audio/video media
+        codec:
+          type: string
+          description: Codec used by the audio/video media
+        clockRate:
+          $ref: '#/components/schemas/Uinteger'
+          description: Clock rate used by the audio/video media
+        channels:
+          $ref: '#/components/schemas/Uinteger'
+          description: Number of channels used by the audio media
+        formatParams:
+          description: The list of the "fmtp" field associated to the audio/video media.
+          type: array
+          items:
+            type: string
+
+
+# Data Types related to Ambient IoT as defined in clause 5.12
+#
+
+#
+# SIMPLE DATA TYPES
+#
+#
+
+    AiotAreaCode:
+      description: Ambient IoT Area code.
+      type: string
+      pattern: '^[A-Fa-f0-9]{6}$'
+
+    AiotFilteringInformation:
+      description: Ambient IoT Filtering Information.
+      $ref: '#/components/schemas/Bytes'
+
+
+    AiotDevPermId:
+      $ref: '#/components/schemas/Bytes'
+      description: >
+        String identifying the AIoT Device Permanent Identifier.
+
+
+#
+# STRUCTURED DATA TYPES
+#
+
+    AiotArea:
+      description: Contains a list of AIoT Area ID(s).
+      type: object
+      properties:
+        areaIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiotAreaId'
+          minItems: 1
+      required:
+        - areaIds
+
+    AiotAreaId:
+      description: AIoT Area ID.
+      type: object
+      properties:
+        plmnId:
+          $ref: '#/components/schemas/PlmnId'
+        nid:
+          $ref: '#/components/schemas/Nid'
+        aiotAreaCode:
+          $ref: '#/components/schemas/AiotAreaCode'
+      required:
+        - plmnId
+        - aiotAreaCode
 
 
 

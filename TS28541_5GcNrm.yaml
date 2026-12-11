@@ -1,10 +1,10 @@
 openapi: 3.0.1
 info:
   title: 3GPP 5GC NRM
-  version: 18.7.0
+  version: 19.7.0
   description: >-
     OAS 3.0.1 specification of the 5GC NRM
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
     All rights reserved.
 externalDocs:
   description: 3GPP TS 28.541; 5G NRM, 5GC NRM
@@ -19,9 +19,9 @@ components:
       type: object
       description: 'AmfIdentifier comprise of amfRegionId, amfSetId and amfPointer'
       properties:
-        amfRegionId:
+        aMFRegionId:
           $ref: '#/components/schemas/AmfRegionId'
-        amfSetId:
+        aMFSetId:
           $ref: '#/components/schemas/AmfSetId'
         amfPointer:
           $ref: '#/components/schemas/AmfPointer'
@@ -52,32 +52,10 @@ components:
           type: integer
     NFProfileList:
       type: array
+      uniqueItems: true
       description: List of NF profile
       items:
-        $ref: '#/components/schemas/NFProfile'
-    NFProfile:
-      type: object
-      description: 'NF profile stored in NRF, defined in TS 29.510'
-      properties:
-        nFInstanceId:
-          type: string
-          description: uuid of NF instance
-        nFType:
-          $ref: 'TS28623_GenericNrm.yaml#/components/schemas/NFType'
-        nFStatus:
-          $ref: '#/components/schemas/NFStatus'
-        plmn:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
-        sNssais:
-          $ref: 'TS28541_NrNrm.yaml#/components/schemas/Snssai'
-        fqdn:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/Fqdn'
-        interPlmnFqdn:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/Fqdn'
-        nfServices:
-          type: array
-          items:
-            $ref: '#/components/schemas/NFService'
+        $ref: '#/components/schemas/ManagedNFProfile'
     NFService:
       type: object
       description: NF Service is defined in TS 29.510
@@ -86,30 +64,157 @@ components:
           type: string
         serviceName:
           type: string
-        version:
-          type: string
+        versions:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+          minItems: 1
         schema:
           type: string
+        nfServiceStatus:
+          type: string
+          enum:
+            - REGISTERED
+            - SUSPENDED
+            - UNDISCOVERABLE
+            - CANARY_RELEASE
         fqdn:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/Fqdn'
         interPlmnFqdn:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/Fqdn'
         ipEndPoints:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/IpEndPoint'
-        apiPrfix:
+        apiPrefix:
           type: string
-        allowedPlmns:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
+        allowedPLMNs:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
+        allowedSnpns:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/SnpnId'
         allowedNfTypes:
           type: array
+          uniqueItems: true
           items:
-            $ref: 'TS28623_GenericNrm.yaml#/components/schemas/NFType'
-        allowedNssais:
+            $ref: '#/components/schemas/NFType'
+        allowedNfDomains:
           type: array
+          uniqueItems: true
+          items: 
+            type: string
+        allowedNSSAIs:
+          type: array
+          uniqueItems: true
           items:
             $ref: 'TS28541_NrNrm.yaml#/components/schemas/Snssai'
+        priority:
+          type: integer
+          minimum: 0
+          maximum: 65535
+        capacity:
+          type: integer
+        recoveryTime:
+           $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTime'
+        vendorId:
+          $ref: '#/components/schemas/VendorId'
+        allowedOperationsPerNfType:
+          type: string
+        allowedOperationsPerNfInstance:
+          type: string
+        allowedOperationsPerNfInstanceOverrides:
+          type: boolean
+        sNssais:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/ExtSnssai'
+        oauth2Required:
+          type: boolean
+        sharedServiceDataId:
+          type: string
+        defaultNotificationSubscriptions:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/DefaultNotificationSubscription'
+        callbackUriPrefixList:
+          type: array
+          items:
+            $ref: '#/components/schemas/CallbackUriPrefixItem'
+        supportedFeatures:
+          type: string
+        supportedVendorSpecificFeatures:
+          description: A map (list of key-value pairs) where IANA-assigned "SMI Network Management Private Enterprise Codes" serves as key
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/VendorSpecificFeature'
+            minItems: 1
+          minProperties: 1
+        allowedScopesRuleSet:
+          description: A map (list of key-value pairs) where a valid JSON pointer Id serves as key
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/RuleSet'
+          minProperties: 1
+        nfServiceSetIdList:
+          description: This attribute represents a list of NF Service Set ID.
+          type: array
+          items: 
+            type: string
+        perPlmnSnssaiList:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/PlmnSnssai'
+        load:
+          type: integer
+          minimum: 0
+          maximum: 100
+        loadTimeStamp:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTime' 
+        canaryRelease:
+          type: boolean
+          default: false
+        exclusiveCanaryReleaseSelection:
+          type: boolean
+          default: false
+        shutdownTime:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTime'
+        canaryPrecedenceOverPreferred:
+          type: boolean
+          default: false
+        perPlmnOauth2ReqList:
+          $ref: '#/components/schemas/PlmnOauth2'
+    PlmnOauth2:
+      description: Oauth2.0 required indication for a given PLMN ID
+      type: object
+      properties:
+        oauth2RequiredPlmnIdList:
+          type: array
+          items:
+            $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
+          minItems: 1
+        oauth2NotRequiredPlmnIdList:
+          type: array
+          items:
+            $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
+          minItems: 1
+    VendorSpecificFeature:
+      type: object
+      properties:
+        featureName:
+          type: string
+          readOnly: true
+        featureVersion:
+          type: string
+          readOnly: true
     NFStatus:
       type: string
       description: any of enumerated value
@@ -118,11 +223,12 @@ components:
         - SUSPENDED
     CNSIIdList:
       type: array
+      uniqueItems: true
       items:
-        $ref: '#/components/schemas/CNSIId'
+        $ref: '#/components/schemas/CNSIId'     
     CNSIId:
       type: string
-      description: CNSI Id is defined in TS 29.531, only for Core Network
+      description: CNSI Id is defined in TS 29.531, only for Core Network.    
     EnergySavingControl:
       type: string
       description: any of enumerated value
@@ -131,16 +237,16 @@ components:
         - TO_BE_NOT_ENERGYSAVING
     EnergySavingState:
       type: string
+      readOnly: true
       description: any of enumerated value
       enum:
         - IS_NOT_ENERGYSAVING
         - IS_ENERGYSAVING
     TACList:
       type: array
+      uniqueItems: true
       items:
         $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Tac'
-    WeightFactor:
-      type: integer
     VendorId:
       type: string
       description: Vendor ID of the NF Service instance (Private Enterprise Number assigned by IANA)
@@ -150,19 +256,23 @@ components:
       properties:
         nFSrvGroupId:
           type: string
+          readOnly: true
         supiRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/SupiRange'
           minItems: 1
         routingIndicators:
           type: array
+          uniqueItems: true
           items:
             type: string
             pattern: '^[0-9]{1,4}$'
           minItems: 1
         suciInfos:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/SuciInfo'
           minItems: 1
@@ -186,8 +296,12 @@ components:
         - P_BDT
         - P_PLMNUE
         - P_NSSCD
+        - P_PDTQ
+        - P_MBSCD
+        - P_GROUP
     NotificationType:      
       type: string
+      readOnly: true
       enum:
         -  N1_MESSAGES 
         -  N2_INFORMATION
@@ -197,6 +311,12 @@ components:
         -  LOCATION_UPDATE_NOTIFICATION
         -  NSSAA_REAUTH_NOTIFICATION
         -  NSSAA_REVOC_NOTIFICATION
+        -  MATCH_INFO_NOTIFICATION
+        -  DATA_RESTORATION_NOTIFICATION
+        -  TSCTS_NOTIFICATION
+        -  LCS_KEY_DELIVERY_NOTIFICATION
+        -  UUAA_MM_AUTH_NOTIFICATION
+        -  DC_SESSION_EVENT_NOTIFICATION
     DefaultNotificationSubscription:
       type: object
       properties:
@@ -204,91 +324,358 @@ components:
           $ref: '#/components/schemas/NotificationType'
         callbackURI:
           type: string
+          readOnly: true
+        interPlmnCallbackUri:  
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/UriRo'
         n1MessageClass:  
           type: boolean
+          readOnly: true
         n2InformationClass:
           type: boolean
+          readOnly: true
         versions:
           type: string
+          readOnly: true
         binding:
           type: string
+          readOnly: true
+        acceptedEncoding:
+          type: string
+          readOnly: true
+        supportedFeatures:
+          type: string
+          readOnly: true
+        serviceInfoList:
+          type: array
+          uniqueItems: true
+          items: 
+            $ref: '#/components/schemas/DefSubServiceInfo'
+          minItems: 1
+        callbackUriPrefix:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/UriRo'
+    CallbackUriPrefixItem:
+      type: object
+      properties:
+        notificationTypes:
+          type: array
+          items: 
+            $ref: '#/components/schemas/NotificationType'
+        callbackUriPrefix:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/UriRo'
+    DefSubServiceInfo:
+      type: object
+      properties:
+        versions:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+          minItems: 1
+          readOnly: true
+        supportedFeatures:
+          type: string
+          readOnly: true
     ManagedNFProfile:
       type: object
       properties:
+        hniList:
+          type: array
+          uniqueItems: true
+          items: 
+            $ref: 'TS28623_ComDefs.yaml#/components/schemas/Fqdn'
+          minItems: 1
+        interPlmnFqdn:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/Fqdn'
         nfInstanceID:
           type: string
+          readOnly: true
         nfType:
-          $ref: 'TS28623_GenericNrm.yaml#/components/schemas/NFType'
+          $ref: '#/components/schemas/NFType'
+        collocatedNfInstances:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/CollocatedNfInstance'
+        nfInstanceName:
+          type: string
+        nfStatus:
+          $ref: '#/components/schemas/NFStatus'
+        plmnList:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
+        sNssais:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: 'TS28541_NrNrm.yaml#/components/schemas/Snssai'
+        fqdn:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/Fqdn'
         heartbeatTimer:
           type: integer
         authzInfo:
           type: string
         hostAddr:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/HostAddr'
+          type: array
+          uniqueItems: true
+          items:
+            $ref: 'TS28623_ComDefs.yaml#/components/schemas/Host'
         allowedPLMNs:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
+        sNPNList:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/SnpnId'
+        perPlmnSnssaiList:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/PlmnSnssai'
         allowedSNPNs:
           type: array
+          uniqueItems: true
           items:
-            $ref: '#/components/schemas/SnpnInfo'
+            $ref: '#/components/schemas/SnpnId'
         allowedNfTypes:
           type: array
+          uniqueItems: true
           items:
-            $ref: 'TS28623_GenericNrm.yaml#/components/schemas/NFType'
+            $ref: '#/components/schemas/NFType'
         allowedNfDomains:
           type: array
+          uniqueItems: true
           items: 
             type: string
         allowedNSSAIs:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS28541_NrNrm.yaml#/components/schemas/Snssai'
+        allowedRuleSet:
+          description: >
+            A map (list of key-value pairs) where a valid JSON pointer Id serves as key
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/RuleSet'
+          minProperties: 1
         locality:
           type: string
+        extLocality:
+          description: >
+            A map (list of key-value pairs) where a (unique) valid JSON string serves
+            as key representing a type of locality
+          type: object
+          additionalProperties:
+            type: string
+          minProperties: 1
         capacity:
           type: integer
+        load:
+          type: integer
+          minimum: 0
+          maximum: 100
+        loadTimeStamp:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTime'
         nfSetIdList:
           type: array
+          uniqueItems: true
           items:
             type: string
+          minItems: 1
         servingScope:
           type: array
+          uniqueItems: true
           items:
             type: string
+          minItems: 1
         lcHSupportInd:
           type: boolean
+          readOnly: true
         olcHSupportInd:
           type: boolean
+          readOnly: true
         nfSetRecoveryTimeList:
           type: array
+          uniqueItems: true
           items:
-            $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTime'
+            $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTimeRo'
+          minItems: 1
         scpDomains:
           type: array
+          uniqueItems: true
           items:
             type: string
+          minItems: 1
         recoveryTime:
-           $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTime'
+           $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTimeRo'
         nfServicePersistence:
            type: boolean
+           readOnly: true
         nfProfileChangesSupportInd:
            type: boolean
+        nfProfilePartialUpdateChangesSupportInd:
+          type: boolean
+          default: false
+          writeOnly: true
+        nfProfileChangesInd:
+          type: boolean
+          default: false
+          readOnly: true
         defaultNotificationSubscriptions:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/DefaultNotificationSubscription'
           minItems: 1
         serviceSetRecoveryTimeList:
           type: array
+          uniqueItems: true
           items:
-            $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTime'
+            $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTimeRo'
           minItems: 1
         vendorId:
           $ref: '#/components/schemas/VendorId'
+        nfServiceList:
+          description: >
+            A map (list of key-value pairs) where serviceInstanceId serves as key of NFService
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/NFService'
+          minProperties: 1
+        supportedVendorSpecificFeatures:
+          description: >
+            A map (list of key-value pairs) where IANA-assigned "SMI Network Management Private Enterprise Codes" serves as key
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/VendorSpecificFeature'
+            minItems: 1
+          minProperties: 1
+        canaryRelease:
+          type: boolean
+          default: false
+        exclusiveCanaryReleaseSelection:
+          type: boolean
+          default: false
+        sharedProfileDataId:
+          type: string
+        shutdownTime:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTime'
+        supportedRcfs:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+          minItems: 1
+        canaryPrecedenceOverPreferred:
+          type: boolean
+          default: false
+        selectionConditions:
+          description: > 
+            conditions under which an NF Instance shall be selected by an NF Service Consumer.
+            type: array
+            items:
+              $ref: '#/components/schemas/SelectionConditions'
+            minItems: 1
+    SelectionConditions:
+      description: >
+        It contains the set of conditions that shall be evaluated to determine whether a consumer
+        shall select a given producer. The producer shall only be selected if the evaluation of
+        the conditions is <true>. The set of conditions can be represented by a single 
+        ConditionItem or by a ConditionGroup, where the latter contains a (recursive) list of
+        conditions joined by the "and" or "or" logical relationships.
+      oneOf:
+        - $ref: '#/components/schemas/ConditionItem'
+        - $ref: '#/components/schemas/ConditionGroup'
+    ConditionGroup:
+      description: >
+        List (array) of conditions (joined by the "and" or "or" logical relationship),
+        under which an NF Instance with an NFStatus or NFServiceStatus value set to,
+        "CANARY_RELEASE", or with a "canaryRelease" attribute set to true,
+        shall be selected by an NF Service Consumer.
+      type: object
+      oneOf:
+        - required: [ and ]
+        - required: [ or ]
+      properties:
+        and:
+          type: array
+          items:
+            $ref: '#/components/schemas/SelectionConditions'
+          minItems: 1
+        or:
+          type: array
+          items:
+            $ref: '#/components/schemas/SelectionConditions'
+          minItems: 1
+    ConditionItem:
+      description: >
+        A ConditionItem consists of a number of attributes representing individual conditions
+        (e.g. a SUPI range, or a TAI list). If several attributes/conditions are present,
+        the evaluation of the ConditionItem is <true> if all attributes/conditions are evaluated
+        as <true> (i.e., it follows the AND logical relationship).
+      type: object
+      allOf:
+        - not:
+            required: [ and ]
+        - not:
+            required: [ or ]
+      properties:
+        consumerNfTypes:
+          type: array
+          items:
+            $ref: '#/components/schemas/NFType'
+          minItems: 1
+        serviceFeature:
+          type: integer
+          minimum: 1
+        vsServiceFeature:
+          type: integer
+          minimum: 1
+        supiRangeList:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupiRange'
+          minItems: 1
+        gpsiRangeList:
+          type: array
+          items:
+            $ref: '#/components/schemas/IdentityRange'
+          minItems: 1
+        impuRangeList:
+          type: array
+          items:
+            $ref: '#/components/schemas/IdentityRange'
+          minItems: 1
+        impiRangeList:
+          type: array
+          items:
+            $ref: '#/components/schemas/IdentityRange'
+          minItems: 1
+        peiList:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Pei'
+          minItems: 1
+        taiRangeList:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaiRange'
+          minItems: 1
+        dnnList:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnn'
+          minItems: 1
     SEPPType:
       type: string
+      readOnly: true
       description: any of enumerated value
       enum:
         - CSEPP
@@ -304,6 +691,7 @@ components:
       type: array
       items:
         $ref: '#/components/schemas/SupportedFunc'
+      minItems: 1
     CommModelType:
       type: string
       description: any of enumerated value
@@ -325,17 +713,21 @@ components:
           type: string
     CommModelList:
       type: array
+      uniqueItems: true
       items:
         $ref: '#/components/schemas/CommModel'
+      minItems: 1
     CapabilityList:
       type: array
       items:
         type: string
+      minItems: 1
     FiveQiDscpMapping:
       type: object
       properties:
         fiveQIValues:
           type: array
+          uniqueItems: true
           items:
             type: integer
         dscp:
@@ -351,9 +743,10 @@ components:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
     NetworkSliceInfoList:
       type: array
+      uniqueItems: true
       items:
         $ref: '#/components/schemas/NetworkSliceInfo'
-
+      minItems: 1
     PacketErrorRate:
       type: object
       properties:
@@ -406,8 +799,10 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Arp'
         qosNotificationControl:
           type: boolean
+          default: false
         reflectiveQos:
           type: boolean
+          default: false
         sharingKeyDl:
           type: string
         sharingKeyUl:
@@ -421,6 +816,7 @@ components:
 
     QosDataList:
       type: array
+      uniqueItems: true
       items:
         $ref: '#/components/schemas/QosData'
 
@@ -449,11 +845,13 @@ components:
           $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/RedirectInformation'
         addRedirectInfo:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/RedirectInformation'
           minItems: 1
         muteNotif:
           type: boolean
+          default: false
         trafficSteeringPolIdDl:
           type: string
           nullable: true
@@ -462,10 +860,13 @@ components:
           nullable: true
         routeToLocs:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/RouteToLocation'
+          minItems: 1
         traffCorreInd:
           type: boolean
+          default: false
         upPathChgEvent:
           $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/UpPathChgEvent'
         steerFun:
@@ -481,8 +882,17 @@ components:
 
     TrafficControlDataList:
       type: array
+      uniqueItems: true
       items:
         $ref: '#/components/schemas/TrafficControlData'
+
+    ServiceFeatureMap:
+      type: object
+      properties:
+        featureList:
+          type: string
+        serviceName:
+          type: string
 
     PccRule:
       type: object
@@ -492,6 +902,7 @@ components:
           description: Univocally identifies the PCC rule within a PDU session.
         flowInfoList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/FlowInformation'
         applicationId:
@@ -506,18 +917,23 @@ components:
           $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/AfSigProtocol'
         isAppRelocatable:
           type: boolean
+          default: false
         isUeAddrPreserved:
           type: boolean
+          default: false
         qosData:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/QosDataList'
         altQosParams:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/QosDataList'
         trafficControlData:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/TrafficControlDataList'
         conditionData:
@@ -526,6 +942,24 @@ components:
           $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/TscaiInputContainer'
         tscaiInputUl:
           $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/TscaiInputContainer'
+        easRedisIndRequired:
+          type: boolean
+          default: false
+        tscaiTimeDom:
+          type: integer
+        batNotificationCapable:
+          type: boolean
+          default: false
+        uENotifEnabled:
+          type: boolean
+          default: false
+        packFiltAllPrec:
+          type: integer
+        nscSupportedFeats:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/ServiceFeatureMap'
 
     SnssaiInfo:
       type: object
@@ -542,23 +976,31 @@ components:
           $ref: '#/components/schemas/SnssaiInfo'
         isSubjectToNsac:
           type: boolean
+          default: false
         maxNumberofUEs:
           type: integer
         eACMode:
           type: string
+          readOnly: true
           enum:
             - INACTIVE
             - ACTIVE
+          default: INACTIVE
         activeEacThreshold:
           type: integer
+          default: 0
         deactiveEacThreshold:
           type: integer
+          default: 100
         numberofUEs:
           type: integer
+          readOnly: true
         uEIdList:
           type: array
+          uniqueItems: true
           items:
             type: string
+          readOnly: true  
         maxNumberofPDUSessions:
           type: integer
      
@@ -571,7 +1013,7 @@ components:
           type: string
         nRTACpattern:
           type: string
-  
+          
     TaiRange:
       type: object
       properties:
@@ -579,9 +1021,11 @@ components:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
         nRTACRangelist:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/NRTACRange'
-   
+          minItems: 1
+
     GUAMInfo:
       type: object
       properties:
@@ -592,14 +1036,16 @@ components:
        
     SupportedBMOList:
       type: array
+      uniqueItems: true
       items:
         type: string
     
     ECSAddrConfigInfo:
       type: array
+      uniqueItems: true
       items:
         type: string
-
+      minItems: 1
     DnnSmfInfoItem:
       type: object
       properties:
@@ -607,21 +1053,26 @@ components:
           type: string
         dnaiList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnai'
           minItems: 1
+
+    SatelliteId:
+      type: string
+      pattern: '^[0-9]{5}$'
 
     dnaiSatelliteMapping:
       type: object
       properties:
         dnaiList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnai'
           minItems: 1
         geoSatelliteId:
-          type: string
-          pattern: '^[0-9]{5}$'
+          $ref: '#/components/schemas/SatelliteId'
 
     SnssaiSmfInfoItem:
       type: object
@@ -630,37 +1081,45 @@ components:
           $ref: 'TS28541_NrNrm.yaml#/components/schemas/Snssai'
         dnnSmfInfoList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/DnnSmfInfoItem'
+          minItems: 1
 
     5GCNfConnEcmInfoList:
       type: array
+      uniqueItems: true
       items:
         $ref: '#/components/schemas/5GCNfConnEcmInfo'
+      minItems: 1
     5GCNfConnEcmInfo:
       type: object
       description: 'Store the 5GC NF connection information'
       properties:
         5GCNFType:
           type: string
+          readOnly: true
           enum:
             - PCF
             - NEF
             - SCEF
         5GCNFIpAddress:
           type: string
+          readOnly: true
         5GCNFRef:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
 
     UPFConnectionInfo:
       type: object
       properties:
         uPFIpAddress:
-          type: string
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/HostRo'
         uPFRef:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
+
     SnssaiList:
       type: array
+      uniqueItems: true
       items:
         $ref: 'TS28541_NrNrm.yaml#/components/schemas/Snssai'
     SnpnId:
@@ -672,17 +1131,11 @@ components:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/Mnc'
         nid:
           type: string
-    SnpnInfo:
-      type: object
-      properties:
-        snpnId:
-          $ref: '#/components/schemas/SnpnId'
-        snssai:
-          $ref: 'TS28541_NrNrm.yaml#/components/schemas/Snssai'
     TaiList:
       type: array
+      uniqueItems: true
       items:
-        $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Tai' 
+        $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Tai'        
     SupiRange:
       type: object
       properties:
@@ -706,23 +1159,58 @@ components:
       properties:
         proseDirectDiscovery:
           type: boolean
+          default: false
         proseDirectCommunication:
           type: boolean
+          default: false
         proseL2UetoNetworkRelay:
           type: boolean
+          default: false
         proseL3UetoNetworkRelay:
           type: boolean
+          default: false
         proseL2RemoteUe:
           type: boolean
+          default: false
         proseL3RemoteUe:
           type: boolean
+          default: false
+        proseL2UetoUeRelay:
+          type: boolean
+          default: false
+        proseL3UetoUeRelay:
+          type: boolean
+          default: false
+        proseL2EndUe:
+          type: boolean
+          default: false
+        proseL3EndUe:
+          type: boolean
+          default: false
+        proseL3IntermRelay:
+          type: boolean
+          default: false
+        proseL3MultihopRemote:
+          type: boolean
+          default: false
+        proseL3NetMultihopRelay:
+          type: boolean
+          default: false
+        proseL3UeMultihopRelay:
+          type: boolean
+          default: false
+        proseL3EndUeMultihop:
+          type: boolean
+          default: false
     V2xCapability:
       type: object
       properties:
         lteV2x:
           type: boolean
+          default: false
         nrV2x:
           type: boolean
+          default: false
     InternalGroupIdRange:
       type: object
       properties:
@@ -737,14 +1225,19 @@ components:
       properties:
         routingInds: 
           type: array
+          uniqueItems: true
           items:
             type: string
+          minItems: 1
         hNwPubKeyIds:
           type: array
+          uniqueItems: true
           items:
             type: integer
+          minItems: 1
     SuciInfoList:
       type: array
+      uniqueItems: true
       items:
         $ref: '#/components/schemas/SuciInfo' 
     SharedDataIdRange:
@@ -754,24 +1247,31 @@ components:
           type: string
     SupiRangeList:
       type: array
+      uniqueItems: true
       items:
         $ref: '#/components/schemas/SupiRange'
     IdentityRangeList:
       type: array
+      uniqueItems: true
       items:
         $ref: '#/components/schemas/IdentityRange'
+      minItems: 1
     InternalGroupIdRangeList:
       type: array
+      uniqueItems: true
       items:
         $ref: '#/components/schemas/InternalGroupIdRange'
     SupportedDataSetList:
       type: array
       items:
         $ref: '#/components/schemas/SupportedDataSet'
+      minItems: 1
     SharedDataIdRangeList:
       type: array
+      uniqueItems: true
       items:
         $ref: '#/components/schemas/SharedDataIdRange'
+      minItems: 1
     InterfaceUpfInfoItem:
       type: object
       properties:
@@ -786,16 +1286,31 @@ components:
             - N6MB
             - N19MB
             - NMB9
+            - S1U
+            - S5U
+            - S8U
+            - S11U
+            - S12
+            - S2AU
+            - S2BU
+            - N3TRUSTEDN3GPP
+            - N3UNTRUSTEDN3GPP
+            - N9ROAMING
+            - SGI
+            - N19
+            - SXAU
+            - SXBU
+            - N4U
         ipv4EndpointAddresses:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv4Addr'
-          minItems: 1
         ipv6EndpointAddresses:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv6Addr'
-          minItems: 1
         fqdn:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/Fqdn'
         networkInstance:
@@ -815,9 +1330,15 @@ components:
       type: object
       properties:
         ipv4EndpointAddresses:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv4Addr'
+          type: array
+          uniqueItems: true
+          items:
+            $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv4Addr'
         ipv6EndpointAddresses:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv6Addr'
+          type: array
+          uniqueItems: true
+          items:
+            $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv6Addr'
         fqdn:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/Fqdn'
 
@@ -871,6 +1392,7 @@ components:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/Fqdn'
         scpIpEndPoints:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS28541_5GcNrm.yaml#/components/schemas/IpEndPoint'
           minItems: 1
@@ -903,11 +1425,13 @@ components:
           minProperties: 1
         remotePlmnList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
           minItems: 1
         remoteSnpnList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnIdNid'
           minItems: 1
@@ -920,6 +1444,7 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/NfGroupId'
         supiRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/SupiRange'
           minItems: 1
@@ -930,6 +1455,7 @@ components:
           type: object
           additionalProperties:
             type: array
+            uniqueItems: true
             items:
               $ref: '#/components/schemas/IdentityRange'
             minItems: 1
@@ -970,6 +1496,7 @@ components:
           $ref: '#/components/schemas/TaiList'
         taiRangeList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/TaiRange'
           minItems: 1
@@ -984,12 +1511,17 @@ components:
         analyticsMetadataProvisioning:
           type: boolean
           default: false
+        roamingExchange:
+          type: boolean
+          default: false
+
     MlAnalyticsInfo:
       description: ML Analytics Filter information supported by the Nnwdaf_MLModelProvision service
       type: object
       properties:
         mlAnalyticsIds:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/NwdafEvent'
           minItems: 1
@@ -999,6 +1531,7 @@ components:
           $ref: '#/components/schemas/TaiList'          
         mlModelInterInfo:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/VendorId' 
           minItems: 0
@@ -1010,6 +1543,7 @@ components:
             - FL_SERVER_AND_CLIENT
         flTimeInterval:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS28623_ComDefs.yaml#/components/schemas/TimeWindow'
           minItems: 1
@@ -1019,11 +1553,13 @@ components:
       properties:
         eventIds:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29520_Nnwdaf_AnalyticsInfo.yaml#/components/schemas/EventId'
           minItems: 1          
         nwdafEvents:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/NwdafEvent'
           minItems: 1
@@ -1031,6 +1567,7 @@ components:
           $ref: '#/components/schemas/TaiList'
         taiRangeList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/TaiRange'
           minItems: 1
@@ -1040,16 +1577,19 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
         servingNfSetIdList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/NfSetId'
           minItems: 1
         servingNfTypeList:
           type: array
+          uniqueItems: true
           items:
-            $ref: 'TS28623_GenericNrm.yaml#/components/schemas/NFType'
+            $ref: '#/components/schemas/NFType'
           minItems: 1
         mlAnalyticsList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/MlAnalyticsInfo'
           minItems: 1
@@ -1079,41 +1619,49 @@ components:
           minProperties: 1
         addressDomains:
           type: array
+          uniqueItems: true
           items:
             type: string
           minItems: 1
         ipv4Addresses:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Ipv4Addr'
           minItems: 1
         ipv6Prefixes:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Ipv6Prefix'
           minItems: 1
         ipv4AddrRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/Ipv4AddressRange'
           minItems: 1
         ipv6PrefixRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/Ipv6PrefixRange'
           minItems: 1
         servedNfSetIdList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/NfSetId'
           minItems: 1
         remotePlmnList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnId'
           minItems: 1
         remoteSnpnList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/PlmnIdNid'
           minItems: 1
@@ -1121,6 +1669,7 @@ components:
           $ref: '#/components/schemas/IpReachability'
         scpCapabilities:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/ScpCapability'
 
@@ -1130,14 +1679,18 @@ components:
       properties:
         appIds:
           type: array
+          uniqueItems: true
           items:
             type: string
           minItems: 1
+          readOnly: true
         afIds:
           type: array
+          uniqueItems: true
           items:
             type: string
           minItems: 1
+          readOnly: true
     AfEvent:
       description: Represents Application Events.
       anyOf:
@@ -1159,7 +1712,7 @@ components:
       - type: string
         description: >
           This string provides forward-compatibility with future extensions to the enumeration but
-          is not used to encode content defined in the present version of this API.
+          is not used to encode content defined in the present version of this API.       
     AfEventExposureData:
       description: AF Event Exposure data managed by a given NEF Instance
       type: object
@@ -1168,19 +1721,24 @@ components:
       properties:
         afEvents:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/AfEvent'
           minItems: 1
         afIds:
           type: array
+          uniqueItems: true
           items:
             type: string
           minItems: 1
+          readOnly: true
         appIds:
           type: array
+          uniqueItems: true
           items:
             type: string
           minItems: 1
+          readOnly: true
     UnTrustAfInfo:
       description: Information of a untrusted AF Instance
       type: object
@@ -1229,16 +1787,19 @@ components:
       properties:
         sNssaiEasdfInfoList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/SnssaiEasdfInfoItem'
           minItems: 1
         easdfN6IpAddressList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS28623_ComDefs.yaml#/components/schemas/IpAddr'
           minItems: 1
         upfN6IpAddressList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS28623_ComDefs.yaml#/components/schemas/IpAddr'
           minItems: 1
@@ -1254,6 +1815,7 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/ExtSnssai'
         dnnEasdfInfoList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/DnnEasdfInfoItem'
           minItems: 1
@@ -1270,6 +1832,7 @@ components:
             - $ref: 'TS29571_CommonData.yaml#/components/schemas/WildcardDnn'
         dnaiList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnai'
           minItems: 1
@@ -1279,11 +1842,13 @@ components:
       properties:
         supiRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/SupiRange'
           minItems: 1
         internalGroupIdentifiersRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/InternalGroupIdRange'
           minItems: 1
@@ -1293,27 +1858,31 @@ components:
       properties:
         sNssaiInfoList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/SnssaiInfoItem'
           minItems: 1
         afEvents:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/AfEvent'
           minItems: 1
         appIds:
           type: array
+          uniqueItems: true
           items:
             type: string
           minItems: 1
         internalGroupId:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/GroupId'
           minItems: 1
         mappingInd:
           type: boolean
-          default: False
+          default: false
     ExternalClientType:
       description: Indicates types of External Clients.
       anyOf:
@@ -1352,12 +1921,50 @@ components:
             - NG_ENB
         - type: string
 
+    TrpMappingInfo:
+      type: object
+      properties:
+        satelliteId:
+          type: string
+          pattern: '^[0-9]{5}$'
+        trpIds:
+          type: array
+          uniqueItems: true
+          items:
+            type: integer
+            minimum: 1
+            maximum: 65535
+
+    TrpInfo:
+      description: The mapping relationship between TRP IDs, gNB ID and Satellite ID.
+      type: object
+      properties:
+        gNBId:
+          type: integer
+          minimum: 0
+          maximum: 4294967295
+          format: int64
+        trpMappingInfoList:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/TrpMappingInfo'
+          minItems: 1
+
+    TrpInfoList:
+      type: array
+      uniqueItems: true
+      items:
+        $ref: '#/components/schemas/TrpInfo'
+      minItems: 1
+
     LmfInfo:
       description: Information of an LMF NF Instance
       type: object
       properties:
         servingClientTypes:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/ExternalClientType'
           minItems: 1
@@ -1365,31 +1972,37 @@ components:
           type: string
         servingAccessTypes:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/AccessType'
           minItems: 1
         servingAnNodeTypes:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/AnNodeType'
           minItems: 1
         servingRatTypes:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/RatType'
           minItems: 1
         taiList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Tai'
           minItems: 1
         taiRangeList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/TaiRange'
           minItems: 1
         supportedGADShapes:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/SupportedGADShapes'
           minItems: 1
@@ -1401,11 +2014,13 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/NfGroupId'
         supiRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/SupiRange'
           minItems: 1
         gpsiRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/IdentityRange'
           minItems: 1
@@ -1423,32 +2038,38 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/NfGroupId'
         supiRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/SupiRange'
           minItems: 1
         gpsiRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/IdentityRange'
           minItems: 1
         externalGroupIdentifiersRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/IdentityRange'
           minItems: 1
         routingIndicators:
           type: array
+          uniqueItems: true
           items:
             type: string
             pattern: '^[0-9]{1,4}$'
           minItems: 1
         internalGroupIdentifiersRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/InternalGroupIdRange'
           minItems: 1
         suciInfos:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/SuciInfo'
           minItems: 1
@@ -1476,6 +2097,7 @@ components:
           type: boolean
         remotePlmnRangeList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/PlmnRange'
           minItems: 1
@@ -1486,11 +2108,13 @@ components:
       properties:
         servingNfTypeList:
           type: array
+          uniqueItems: true
           items:
-            $ref: 'TS28623_GenericNrm.yaml#/components/schemas/NFType'
+            $ref: '#/components/schemas/NFType'
           minItems: 1
         servingNfSetIdList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/NfSetId'
           minItems: 1
@@ -1498,6 +2122,7 @@ components:
           $ref: '#/components/schemas/TaiList'
         taiRangeList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/TaiRange'
           minItems: 1
@@ -1508,16 +2133,19 @@ components:
       properties:
         servingNfTypeList:
           type: array
+          uniqueItems: true
           items:
-            $ref: 'TS28623_GenericNrm.yaml#/components/schemas/NFType'
+            $ref: '#/components/schemas/NFType'
         servingNfSetIdList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/NfSetId'
         taiList:
           $ref: '#/components/schemas/TaiList'
         taiRangeList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/TaiRange'
 
@@ -1529,16 +2157,19 @@ components:
       properties:
         supiRangeList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/SupiRange'
           minItems: 0
         gpsiRangeList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/IdentityRange'
           minItems: 0
         plmnRangeList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/PlmnRange'
           minItems: 0
@@ -1558,11 +2189,13 @@ components:
       properties:
         ipv4EndpointAddress:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv4Addr'
           minItems: 1
         ipv6EndpointAddress:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv6Addr'
           minItems: 1
@@ -1583,26 +2216,31 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/AmfRegionId'
         guamiList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Guami'
           minItems: 1
         taiList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Tai'
           minItems: 1
         taiRangeList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/TaiRange'
           minItems: 1
         backupInfoAmfFailure:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Guami'
           minItems: 1
         backupInfoAmfRemoval:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Guami'
           minItems: 1
@@ -1622,16 +2260,19 @@ components:
       properties:
         sNssaiSmfInfoList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/SnssaiSmfInfoItem'
           minItems: 1
         taiList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Tai'
           minItems: 1
         taiRangeList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/TaiRange'
           minItems: 1
@@ -1639,11 +2280,13 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Fqdn'
         pgwIpAddrList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS28623_ComDefs.yaml#/components/schemas/IpAddr'
           minItems: 1
         accessType:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/AccessType'
           minItems: 1
@@ -1655,6 +2298,7 @@ components:
           type: boolean
         pgwFqdnList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Fqdn'
           minItems: 1
@@ -1676,26 +2320,32 @@ components:
       properties:
         sNssaiUpfInfoList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/SnssaiUpfInfoItem'
           minItems: 1
         smfServingArea:
           type: array
+          uniqueItems: true
           items:
             type: string
           minItems: 1
         interfaceUpfInfoList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/InterfaceUpfInfoItem'
           minItems: 1
         iwkEpsInd:
           type: boolean
           default: false
+          readOnly: true
         sxaInd:
           type: boolean
+          readOnly: true
         pduSessionTypes:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSessionType'
           minItems: 1
@@ -1704,13 +2354,16 @@ components:
         ueIpAddrInd:
           type: boolean
           default: false
+          readOnly: true
         taiList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Tai'
           minItems: 1
         taiRangeList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/TaiRange'
           minItems: 1
@@ -1730,6 +2383,7 @@ components:
         redundantGtpu:
           type: boolean
           default: false
+          readOnly: true
         ipups:
           type: boolean
           default: false
@@ -1738,8 +2392,10 @@ components:
           default: false
         supportedPfcpFeatures:
           type: string
+          readOnly: true
         # upfEvents:
           # type: array
+          uniqueItems: true
           # items:
             # $ref: 'TS29564_Nupf_EventExposure.yaml#/components/schemas/EventType'
           # minItems: 1
@@ -1752,16 +2408,19 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/NfGroupId'
         dnnList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnn'
           minItems: 1
         supiRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/SupiRange'
           minItems: 1
         gpsiRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/IdentityRange'
           minItems: 1
@@ -1772,9 +2431,11 @@ components:
         v2xSupportInd:
           type: boolean
           default: false
+          readOnly: true
         proseSupportInd:
           type: boolean
           default: false
+          readOnly: true
         proseCapability:
           $ref: '#/components/schemas/ProseCapability'
         v2xCapability:
@@ -1782,11 +2443,13 @@ components:
         a2xSupportInd:
           type: boolean
           default: false
+          readOnly: true
         a2xCapability:
           $ref: '#/components/schemas/A2xCapability'          
         rangingSlPosSupportInd:
           type: boolean
-          default: false                    
+          default: false
+          readOnly: true                    
 
     A2xCapability:
       description: Information of the supported A2X Capability by the PCF
@@ -1812,16 +2475,19 @@ components:
           $ref: '#/components/schemas/AfEventExposureData'
         gpsiRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/IdentityRange'
           minItems: 1
         externalGroupIdentifiersRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/IdentityRange'
           minItems: 1
         servedFqdnList:
           type: array
+          uniqueItems: true
           items:
             type: string
           minItems: 1
@@ -1829,16 +2495,19 @@ components:
           $ref: '#/components/schemas/TaiList'
         taiRangeList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/TaiRange'
           minItems: 1
         dnaiList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnai'
           minItems: 1
         unTrustAfInfoList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/UnTrustAfInfo'
           minItems: 1
@@ -1851,6 +2520,25 @@ components:
         memberUESelAssistInd:
           type: boolean
           default: false          
+
+
+    AdmInfo:
+      description: ADM information
+      type: object
+      properties:
+        deviceIdList:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/AiotDevPermId'
+          minItems: 1
+        devIdRegEx:
+          type: string
+        afIdList:
+          type: array
+          items:
+            type: string
+          minItems: 1
+
 
     NrfInfo:
       description: Information of an NRF NF Instance, used in hierarchical NRF deployments
@@ -2229,9 +2917,9 @@ components:
       description: defines the list of satellite backhaul information
       type: object
       properties:
-        globalRanNodeID:
-          $ref: '#/components/schemas/GlobalRanNodeID'
-        SatelliteBackhaulCategory:
+        nTNGlobalRanNodeID:
+          $ref: '#/components/schemas/NTNGlobalRanNodeID'
+        satelliteBackhaulCategory:
           anyOf:
           - type: string
             enum:
@@ -2248,18 +2936,18 @@ components:
         geoSatelliteId:
           type: string
           pattern: '^[0-9]{5}$'
-    GlobalRanNodeID:
+    NTNGlobalRanNodeID:
       description:  globally identification of an NG-RAN node
       type: object
       oneOf:
-        - required: [ pLmnId, n3IwfId]
-        - required: [ plmnId, gNbId]
-        - required: [ pLmnId, ngeNbId]
-        - required: [ plmnId, wagfId]
-        - required: [ pLmnId, tngfId]
-        - required: [ plmnId, twifId]
+        - required: [ pLMNId, n3IwfId]
+        - required: [ plMNId, gNbId]
+        - required: [ pLMNId, ngeNbId]
+        - required: [ plMNId, wagfId]
+        - required: [ pLMNId, tngfId]
+        - required: [ plMNId, twifId]
       properties:
-        pLmnId:
+        pLMNId:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
         n3IwfId:
           type: string
@@ -2268,6 +2956,7 @@ components:
           type: integer
           minimum: 0
           maximum: 4294967295
+          format: int64
         ngeNbId:
           type: string
           pattern: '^(MacroNGeNB-[A-Fa-f0-9]{5}|LMacroNGeNB-[A-Fa-f0-9]{6}|SMacroNGeNB-[A-Fa-f0-9]{5})$'
@@ -2278,7 +2967,13 @@ components:
           type: string
           pattern: '^[A-Fa-f0-9]+$'
         twifId:
-          type: string          
+          type: string
+    NTNPLMNRestrictionsList:
+      description: NTNPLMNRestrictionsInfoList that relates to non-terrestrial network access
+      type: array
+      uniqueItems: true
+      items:
+        $ref: '#/components/schemas/NTNPLMNRestrictionsInfo'
     NTNPLMNRestrictionsInfo:
       description: restrictions per PLMN that relates to non-terrestrial network access
       type: object
@@ -2287,35 +2982,64 @@ components:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
         blockedLocationInfoList:
           type: array
+          uniqueItems: true
           items:
-            $ref: '#/components/schemas/BlockedLocationInfoList'
-          minItems: 1
-    BlockedLocationInfoList:
+            $ref: '#/components/schemas/BlockedLocationInfo'
+    BlockedLocationInfo:
       description: location for which the PLMN access restrictions are to be applied in case of NTN
       type: object
       properties:
         blockedLocation:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
-        blockedDur:
-          $ref: '#/components/schemas/TimeDuration'
+        blockedDurWindow:
+          type: array
+          items:
+            $ref: 'TS28623_ComDefs.yaml#/components/schemas/TimeWindow'
         blockedSlice:
-          type: string
-    TimeDuration:
-      description: location for which the PLMN access restrictions are to be applied in case of NTN
+          $ref: 'TS28541_NrNrm.yaml#/components/schemas/Snssai'
+    SatelliteCoverageInfoList:
+      description: SatelliteCoverageInfoList that relates to NR Satellite RAT type and corresponding information of satellite coverage
+      type: array
+      items:
+        $ref: '#/components/schemas/SatelliteCoverageInfo'
+    SatelliteCoverageInfo:
+      description: This datatype defines information related to NR Satellite RAT type and corresponding information of satellite coverage
       type: object
       properties:
-        blockedDurStartTime:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTime'
-        blockedDurEndTime:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTime'
-
+        nRSatelliteRATtype:
+          anyOf:
+          - type: string
+            enum:
+              - NRLEO
+              - NRMEO
+              - NRGEO
+              - NROTHERSAT
+          - type: string
+        locationInfo:
+          type: array
+          items:
+            $ref: '#/components/schemas/NtnLocationInfo'
+    NtnLocationInfo:
+      description: This datatype defines the information about locations and corresponding time windows
+      type: object
+      properties:
+        location:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/GeoArea'
+        availabilityWindows:
+          type: array
+          items:
+            $ref: 'TS28623_ComDefs.yaml#/components/schemas/TimeWindow'
+        nonAvailabilityWindows:
+          type: array
+          items:
+            $ref: 'TS28623_ComDefs.yaml#/components/schemas/TimeWindow'          
     5GDdnmfInfo:
       description: Information of an 5G DDNMF NF Instance
       type: object
       required:
-        - plmnId
+        - plMNId
       properties:
-        plmnId:
+        plMNId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnId'
     ImsiRange:
       description: >
@@ -2355,26 +3079,31 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/NfGroupId'
         imsiRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/ImsiRange'
           minItems: 1
         imsPrivateIdentityRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/IdentityRange'
           minItems: 1
         imsPublicIdentityRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/IdentityRange'
           minItems: 1
         msisdnRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/IdentityRange'
           minItems: 1
         externalGroupIdentifiersRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/IdentityRange'
           minItems: 1
@@ -2382,6 +3111,7 @@ components:
           $ref: '#/components/schemas/NetworkNodeDiameterAddress'
         additionalDiamAddresses:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/NetworkNodeDiameterAddress'
           minItems: 1
@@ -2391,10 +3121,12 @@ components:
       properties:
         servingClientTypes:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/ExternalClientType'
         gmlcNumbers:
           type: array
+          uniqueItems: true
           items:
             type: string
             pattern: '^[0-9]{5,15}$'
@@ -2410,6 +3142,7 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/ExtSnssai'
         dnnInfoList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/DnnTsctsfInfoItem'
           minItems: 1
@@ -2434,18 +3167,22 @@ components:
           minProperties: 0
         externalGroupIdentifiersRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/IdentityRange'
         supiRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/SupiRange'
         gpsiRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/IdentityRange'
         internalGroupIdentifiersRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/InternalGroupIdRange'
 
@@ -2455,21 +3192,25 @@ components:
       properties:
         dnnList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnn'
           minItems: 0
         ipDomainList:
           type: array
+          uniqueItems: true
           items:
             type: string
           minItems: 0
         ipv4AddressRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/Ipv4AddressRange'
           minItems: 0
         ipv6PrefixRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/Ipv6PrefixRange'
           minItems: 0
@@ -2481,11 +3222,13 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/NfGroupId'
         supiRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/SupiRange'
           minItems: 0
         gpsiRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/IdentityRange'
           minItems: 0            
@@ -2506,11 +3249,13 @@ components:
           minProperties: 1
         taiList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Tai'
           minItems: 1
         taiRangeList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/TaiRange'
           minItems: 1
@@ -2526,7 +3271,7 @@ components:
       required:
         - mbsServiceIdStart
         - mbsServiceIdEnd
-        - plmnId
+        - plMNId
       properties:
         mbsServiceIdStart:
           type: string
@@ -2534,7 +3279,7 @@ components:
         mbsServiceIdEnd:
           type: string
           pattern: '^[A-Fa-f0-9]{6}$'
-        plmnId:
+        plMNId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnId'
         nid:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Nid'
@@ -2589,11 +3334,11 @@ components:
           type: string
           pattern: '^[A-Fa-f0-9]{6}$'
           description: MBS Service ID
-        plmnId:
+        plMNId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnId'
       required:
         - mbsServiceId
-        - plmnId
+        - plMNId
 
     Ssm:
       description: Source specific IP multicast address
@@ -2613,12 +3358,14 @@ components:
       properties:
         ncgiList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/NcgiTai'
           minItems: 1
           description: List of NR cell Ids
         taiList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Tai'
           minItems: 1
@@ -2635,6 +3382,7 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Tai'
         cellList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/Ncgi'
           minItems: 1
@@ -2647,7 +3395,7 @@ components:
       description: Contains the NCGI (NR Cell Global Identity), as described in 3GPP 23.003
       type: object
       properties:
-        plmnId:
+        plMNId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnId'
         nrCellId:
           type: string
@@ -2670,6 +3418,7 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/ExtSnssai'
         dnnInfoList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/DnnMbSmfInfoItem'
           minItems: 1
@@ -2691,6 +3440,7 @@ components:
       properties:
         routingIndicators:
           type: array
+          uniqueItems: true
           items:
             type: string
             pattern: '^[0-9]{1,4}$'
@@ -2703,26 +3453,31 @@ components:
       properties:
         sNssaiMbUpfInfoList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/SnssaiUpfInfoItem'
           minItems: 1
         mbSmfServingArea:
           type: array
+          uniqueItems: true
           items:
             type: string
           minItems: 1
         interfaceMbUpfInfoList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/InterfaceUpfInfoItem'
           minItems: 1
         taiList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Tai'
           minItems: 1
         taiRangeList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/TaiRange'
           minItems: 1
@@ -2743,6 +3498,7 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/ExtSnssai'
         dnnUpfInfoList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/DnnUpfInfoItem'
           minItems: 1
@@ -2764,44 +3520,44 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnn'
         dnaiList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnai'
-          minItems: 1
         pduSessionTypes:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSessionType'
-          minItems: 1
         ipv4AddressRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/Ipv4AddressRange'
-          minItems: 1
         ipv6PrefixRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/Ipv6PrefixRange'
-          minItems: 1
         natedIpv4AddressRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/Ipv4AddressRange'
-          minItems: 1
         natedIpv6PrefixRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/Ipv6PrefixRange'
-          minItems: 1
         ipv4IndexList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/IpIndex'
-          minItems: 1
         ipv6IndexList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/IpIndex'
-          minItems: 1
         networkInstance:
           description: >
             The N6 Network Instance associated with the S-NSSAI and DNN.
@@ -2823,6 +3579,7 @@ components:
       properties:
         msisdnRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/IdentityRange'
           minItems: 1
@@ -2835,18 +3592,20 @@ components:
         pLMNInfo:
           $ref: 'TS28541_NrNrm.yaml#/components/schemas/PlmnInfo'
         expiryTime:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTime'        
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTimeRo'        
     PcscfInfo:
       description: Information of a P-CSCF NF Instance
       type: object
       properties:
         accessType:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/AccessType'
           minItems: 1
         dnnList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnn'
           minItems: 1
@@ -2854,11 +3613,13 @@ components:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/Fqdn'
         gmIpv4Addresses:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv4Addr'
           minItems: 1
         gmIpv6Addresses:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv6Addr'
           minItems: 1
@@ -2866,21 +3627,25 @@ components:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/Fqdn'
         mwIpv4Addresses:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv4Addr'
           minItems: 1
         mwIpv6Addresses:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv6Addr'
           minItems: 1
         servedIpv4AddressRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/Ipv4AddressRange'
           minItems: 1
         servedIpv6PrefixRanges:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/Ipv6PrefixRange'
           minItems: 1
@@ -2889,7 +3654,239 @@ components:
       type: object
       properties:
         nfType:
-          $ref: 'TS28623_GenericNrm.yaml#/components/schemas/NFType'
+          $ref: '#/components/schemas/NFType'
+    SAP:
+      type: object
+      properties:
+        host:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/Host'
+        port:
+          type: integer
+    NFServiceType:
+      type: string
+      enum:
+        - NAMF_COMMUNICATION
+        - NAMF_EVENTEXPOSURE
+        - NAMF_MT
+        - NAMF_LOCATION
+        - NSMF_PDUSESSION
+        - NSMF_EVENTEXPOSURE
+        - OTHERS
+      readOnly: true      
+    Operation:
+      type: object
+      properties:
+        name:
+          type: string
+          readOnly: true
+        allowedNFTypes:
+          $ref: '#/components/schemas/NFType'
+        operationSemantics:
+          $ref: '#/components/schemas/OperationSemantics'
+    NFType:
+      description: NF name defined in TS 23.501 or TS 29.510'.This datatype is used for writable attribute
+      type: string
+      enum:
+        - NRF
+        - UDM
+        - AMF
+        - SMF
+        - AUSF
+        - NEF
+        - PCF
+        - SMSF
+        - NSSF
+        - UDR
+        - LMF
+        - GMLC
+        - 5G_EIR
+        - SEPP
+        - UPF
+        - N3IWF
+        - AF
+        - UDSF
+        - DN
+        - BSF
+        - CHF
+        - NWDAF
+        - PCSCF
+        - CBCF
+        - HSS
+        - UCMF
+        - SOR_AF
+        - SPAF
+        - MME
+        - SCSAS
+        - SCEF
+        - SCP
+        - NSSAAF
+        - ICSCF
+        - SCSCF
+        - DRA
+        - IMS_AS
+        - AANF
+        - 5G_DDNMF
+        - NSACF
+        - MFAF
+        - EASDF
+        - DCCF
+        - MB_SMF
+        - TSCTSF
+        - ADRF
+        - GBA_BSF
+        - CEF
+        - MB_UPF
+        - NSWOF
+        - PKMF
+        - MNPF
+        - SMS_GMSC
+        - SMS_IWMSC
+        - MBSF
+        - MBSTF
+        - PANF
+        - TNGF
+        - W_AGF
+        - TWIF
+        - TSN_AF
+
+    OperationSemantics:
+      type: string
+      readOnly: true
+      enum:
+        - REQUEST_RESPONSE
+        - SUBSCRIBE_NOTIFY
+    RegistrationState:
+      type: string
+      readOnly: true
+      enum:
+        - REGISTERED
+        - DEREGISTERED
+    CollocatedNfInstance:
+      description: Information of an collocated NF Instance registered in the NRF
+      type: object
+      required:
+        - nfInstanceId
+        - nfType
+      properties:
+        nfInstanceId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+        nfType:
+          $ref: '#/components/schemas/NFType'
+    PlmnSnssai:
+      description: List of network slices (S-NSSAIs) for a given PLMN ID
+      type: object
+      required:
+        - plmnId
+        - sNssaiList
+      properties:
+        plmnId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnId'
+        sNssaiList:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/ExtSnssai'
+          minItems: 1
+        nid:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Nid'
+    RuleSet:
+      type: object
+      required:
+        - priority
+        - action
+      properties:
+        priority:
+          type: integer
+          minimum: 0
+          maximum: 65535
+        plmns:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnId'
+        snpns:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnIdNid'
+        nfTypes:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/NFType'
+        nfDomains:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+        nssais:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/ExtSnssai'
+        nfInstances:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+        scopes:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+        action:
+          type: string
+          enum:
+            - ALLOW
+            - DENY
+    AIoTgNBInfo:
+      type: object
+      required:
+        - gNBId
+        - servedReaderInfoList
+      properties:
+        gNBId:
+          $ref: 'TS28541_NrNrm.yaml#/components/schemas/GnbId'
+        servedReaderInfoList:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/ServedReaderInfo'
+    ServedReaderInfo:
+      type: object
+      required:
+        - readerId
+        - servedAIOTAreas
+      properties:
+        readerId:
+          type: integer
+        servedAIOTAreas:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: 'TS28541_NrNrm.yaml#/components/schemas/ServedAIOTAreaID'
+        readerLocation:
+          type: string
+    AIoTNEFMapping:
+      type: object
+      required:
+        - targetAreaAF
+        - internalTargetArea
+      properties:
+        targetAreaAF:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/GeoArea'
+        internalTargetArea:
+          $ref: 'TS28623_GenericNrm.yaml#/components/schemas/AreaScope'
+    AIoTNRFMapping:
+      type: object
+      required:
+        - aIOTFdN
+        - internalTargetArea
+      properties:
+        aIOTFdN:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+        internalTargetArea:
+          $ref: 'TS28541_NrNrm.yaml#/components/schemas/ServedAIOTAreaID'
 
 #-------- Definition of types for name-containments ------
     SubNetwork-ncO-5GcNrm:
@@ -2983,23 +3980,12 @@ components:
           $ref: '#/components/schemas/MbUpfFunction-Multiple'
         MNPFFunction:
           $ref: '#/components/schemas/MnpfFunction-Multiple'
+        AiotfFunction:
+          $ref: '#/components/schemas/AiotfFunction-Multiple'
+        AdmFunction:
+          $ref: '#/components/schemas/AdmFunction-Multiple'
 
 #-------- Definition of concrete IOCs --------------------------------------------
-    MnS:
-      oneOf:
-        - type: object
-          properties:
-            SubNetwork:
-              type: array
-              items:
-                $ref: '#/components/schemas/SubNetwork-ncO-5GcNrm'
-        - type: object
-          properties:
-            ManagedElement:
-              type: array
-              items:
-                $ref: '#/components/schemas/ManagedElement-ncO-5GcNrm'
-
     AmfFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -3016,10 +4002,6 @@ components:
                       $ref: '#/components/schemas/AmfIdentifier'
                     sBIFqdn:
                       type: string
-                    interPlmnFQDN:
-                      type: string
-                    weightFactor:
-                      $ref: '#/components/schemas/WeightFactor'
                     cNSIIdList:
                       $ref: '#/components/schemas/CNSIIdList'
                     amfSetRef:
@@ -3028,15 +4010,27 @@ components:
                       $ref: '#/components/schemas/ManagedNFProfile'
                     commModelList:
                       $ref: '#/components/schemas/CommModelList'
-                    nTNPLMNInfoList:
-                      $ref: '#/components/schemas/NTNPLMNRestrictionsInfo'
+                    nTNPLMNRestrictionsList:
+                      $ref: '#/components/schemas/NTNPLMNRestrictionsList'
+                    satelliteCoverageInfoList:
+                      $ref: '#/components/schemas/SatelliteCoverageInfoList'
                     amfInfo:
                       $ref: '#/components/schemas/AmfInfo'
                     sliceExpiryInfo:
                       $ref: '#/components/schemas/SliceExpiryInfo'
-                    SatelliteBackhaulInfoList:
-                      $ref: '#/components/schemas/SatelliteBackhaulInfo'                      
+                    satelliteBackhaulInfoList:
+                      type: array
+                      uniqueItems: true
+                      items:
+                        $ref: '#/components/schemas/SatelliteBackhaulInfo'
+                      minItems: 1
+                    mappedCellIdInfoList:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/MappedCellIdInfoList'
+                    mdtUserConsentReqList:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/MdtUserConsentReqList'
+
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'        
         - type: object
           properties:
             EP_N2:
@@ -3059,8 +4053,8 @@ components:
               $ref: '#/components/schemas/EP_N22-Multiple'
             EP_N26:
               $ref: '#/components/schemas/EP_N26-Multiple'
-            EP_NLS:
-              $ref: '#/components/schemas/EP_NLS-Multiple'
+            EP_NL1:
+              $ref: '#/components/schemas/EP_NL1-Multiple'
             EP_NL2:
               $ref: '#/components/schemas/EP_NL2-Multiple'
             EP_N58:
@@ -3073,6 +4067,8 @@ components:
               $ref: '#/components/schemas/EP_N89-Multiple'
             EP_N11mb:
               $ref: '#/components/schemas/EP_N11mb-Multiple'
+            EP_AIOT3:
+              $ref: '#/components/schemas/EP_AIOT3-Multiple'
     AmfSet-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -3140,16 +4136,22 @@ components:
                     commModelList:
                       $ref: '#/components/schemas/CommModelList'
                     SmfInfo:
-                      $ref: '#/components/schemas/SmfInfo'  
+                      type: array
+                      uniqueItems: true
+                      items:
+                        $ref: '#/components/schemas/SmfInfo'    
                     configurable5QISetRef:
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
                     dynamic5QISetRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
                     dnaiSatelliteMappingList:
                       type: array
+                      uniqueItems: true
                       items:
                         $ref: '#/components/schemas/dnaiSatelliteMapping'
+                      minItems: 1
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_N4:
@@ -3204,8 +4206,18 @@ components:
                     supportedBMOList:
                       $ref: '#/components/schemas/SupportedBMOList'
                     upfInfo:
-                      $ref: '#/components/schemas/UpfInfo'        
+                      type: array
+                      uniqueItems: true
+                      items:
+                        $ref: '#/components/schemas/UpfInfo'
+                    isOnboardSatellite:
+                      type: boolean
+                    onboardSatelliteId:
+                      $ref: '#/components/schemas/SatelliteId'
+                    uPFCapabilities:
+                      type: string
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_N3:
@@ -3233,6 +4245,7 @@ components:
                     commModelList:
                       $ref: '#/components/schemas/CommModelList'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_N3:
@@ -3260,12 +4273,18 @@ components:
                     supportedBMOList:
                       $ref: '#/components/schemas/SupportedBMOList'
                     PcfInfo:
-                      $ref: '#/components/schemas/PcfInfo' 
+                      type: array
+                      uniqueItems: true
+                      items:
+                        $ref: '#/components/schemas/PcfInfo'
                     configurable5QISetRef:
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
                     dynamic5QISetRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
+                    predefinedPccRuleSetRefs:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'  
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_N5:
@@ -3282,8 +4301,6 @@ components:
               $ref: '#/components/schemas/EP_Rx-Multiple'
             EP_N84:
               $ref: '#/components/schemas/EP_N84-Multiple'
-            PredefinedPccRuleSet:
-              $ref: '#/components/schemas/PredefinedPccRuleSet-Single'
 
     AusfFunction-Single:
       allOf:
@@ -3306,6 +4323,7 @@ components:
                     ausfInfo:
                       $ref: '#/components/schemas/AusfInfo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_N12:
@@ -3337,6 +4355,7 @@ components:
                     udmInfo:
                       $ref: '#/components/schemas/UdmInfo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_N8:
@@ -3370,6 +4389,11 @@ components:
                     udrInfo:
                       $ref: '#/components/schemas/UdrInfo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'
+        - type: object
+          properties:
+            EP_AIOT7:
+              $ref: '#/components/schemas/EP_AIOT7-Multiple'                   
     UdsfFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -3389,6 +4413,7 @@ components:
                     udsfInfo:
                       $ref: '#/components/schemas/UdsfInfo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
     NrfFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -3409,7 +4434,12 @@ components:
                       $ref: '#/components/schemas/NFProfileList'
                     nrfInfo:
                       $ref: '#/components/schemas/NrfInfo'
+                    managedNFProfile:
+                      $ref: '#/components/schemas/ManagedNFProfile'
+                    aIoTNRFMapping:
+                      $ref: '#/components/schemas/AIoTNRFMapping'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_N27:
@@ -3418,6 +4448,8 @@ components:
               $ref: '#/components/schemas/EP_N96-Multiple'
             EP_SM14:
               $ref: '#/components/schemas/EP_SM14-Multiple'
+            EP_AIOT5:
+              $ref: '#/components/schemas/EP_AIOT5-Multiple'
     NssfFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -3439,6 +4471,7 @@ components:
                     commModelList:
                       $ref: '#/components/schemas/CommModelList'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_N22:
@@ -3468,6 +4501,7 @@ components:
                     smsfInfo:
                       $ref: '#/components/schemas/SmsfInfo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_N20:
@@ -3494,11 +4528,28 @@ components:
                       $ref: '#/components/schemas/CommModelList'
                     lmfInfo:
                       $ref: '#/components/schemas/LmfInfo'
+                    ephemerisInfos:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/EphemerisInfos'
+                    trpInfoList:
+                      $ref: '#/components/schemas/TrpInfoList'
+                    mappedCellIdInfoList:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/MappedCellIdInfoList'
+                    mLModelRefList:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
+                    aIMLInferenceFunctionRef:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'                        
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
-            EP_NLS:
-              $ref: '#/components/schemas/EP_NLS-Multiple'
+            EP_NL1:
+              $ref: '#/components/schemas/EP_NL1-Multiple'
+            EP_NL8:
+              $ref: '#/components/schemas/EP_NL8-Multiple'
+            EP_NL7:
+              $ref: '#/components/schemas/EP_NL7-Multiple' 
+            EP_NL10:
+              $ref: '#/components/schemas/EP_NL10-Multiple'                           
     NgeirFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -3520,6 +4571,7 @@ components:
                     commModelList:
                       $ref: '#/components/schemas/CommModelList'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_N17:
@@ -3535,16 +4587,18 @@ components:
                 - type: object
                   properties:
                     plmnId:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnIdRo'
                     sEPPType:
                       $ref: '#/components/schemas/SEPPType'
                     sEPPId:
                       type: integer
+                      readOnly: true
                     fqdn:
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/Fqdn'
                     seppInfo:
                       $ref: '#/components/schemas/SeppInfo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_N32:
@@ -3577,10 +4631,16 @@ components:
                       $ref: '#/components/schemas/NwdafInfo'
                     nwdafLogicalFuncSupported:
                       type: string
+                      readOnly: true
                       enum:
                         - NWDAF_WITH_ANLF
                         - NWDAF_WITH_MTLF
                         - NWDAF_WITH_ANLF_MTLF
+                    roamingAnalytics:
+                      type: boolean
+                    roamingData:
+                      type: boolean
+
         - type: object
           properties:
             EP_NL3:
@@ -3590,7 +4650,7 @@ components:
             AnLFFunction:
               $ref: '#/components/schemas/AnLFFunction-Single'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
-
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'   
     ScpFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -3604,10 +4664,11 @@ components:
                     supportedFuncList:
                       $ref: '#/components/schemas/SupportedFuncList'
                     address:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/HostAddr'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Host'
                     scpInfo:
                       $ref: '#/components/schemas/ScpInfo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_SM13:
@@ -3632,9 +4693,13 @@ components:
                       $ref: '#/components/schemas/CapabilityList'
                     isCAPIFSup:
                       type: boolean
+                      readOnly: true
                     nefInfo:
-                       $ref: '#/components/schemas/NefInfo' 
+                       $ref: '#/components/schemas/NefInfo'
+                    AIoTNEFMapping:
+                       $ref: '#/components/schemas/AIoTNEFMapping' 
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_N33:
@@ -3647,6 +4712,10 @@ components:
               $ref: '#/components/schemas/EP_N62-Multiple'
             EP_N63:
               $ref: '#/components/schemas/EP_N63-Multiple'
+            EP_AIOT4:
+              $ref: '#/components/schemas/EP_AIOT4-Multiple'
+            EP_AIOT8:
+              $ref: '#/components/schemas/EP_AIOT8-Multiple'
 
     NsacfFunction-Single:
       allOf:
@@ -3662,11 +4731,13 @@ components:
                       $ref: '#/components/schemas/ManagedNFProfile'
                     nsacfInfoSnssai:
                       type: array
+                      uniqueItems: true
                       items:
                         $ref: '#/components/schemas/NsacfInfoSnssai'
                     nsacfInfo:
                       $ref: '#/components/schemas/NsacfInfo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_N60:
@@ -3691,6 +4762,7 @@ components:
                     commModelList:
                       $ref: '#/components/schemas/CommModelList'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_Npc4:
@@ -3722,7 +4794,12 @@ components:
                       type: string
                     easdfInfo:
                       $ref: '#/components/schemas/EasdfInfo'
+                    isOnboardSatellite:
+                      type: boolean
+                    onboardSatelliteId:
+                      $ref: '#/components/schemas/SatelliteId'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_N88:
@@ -3744,11 +4821,11 @@ components:
                     eDNServiceArea:
                       $ref: 'TS28538_EdgeNrm.yaml#/components/schemas/ServingLocation'
                     eASIpAddress:
-                      type: string
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/IpAddr'
                     eESIpAddress:
-                      type: string
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/IpAddr'
                     eCSIpAddress:
-                      type: string
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/IpAddr'
                     ednIdentifier:
                       type: string
                     ecmConnectionType:
@@ -3778,6 +4855,7 @@ components:
                     amfIdentifier:
                       $ref: '#/components/schemas/AmfIdentifier'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
     ExternalNrfFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -3791,6 +4869,7 @@ components:
                     plmnIdList:
                       $ref: 'TS28541_NrNrm.yaml#/components/schemas/PlmnIdList'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
     ExternalNssfFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -3804,6 +4883,7 @@ components:
                     plmnIdList:
                       $ref: 'TS28541_NrNrm.yaml#/components/schemas/PlmnIdList'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
     ExternalSeppFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -3815,13 +4895,76 @@ components:
                 - type: object
                   properties:
                     plmnId:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnIdRo'
                     sEPPId:
                       type: integer
+                      readOnly: true
                     fqdn:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Fqdn'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/FqdnRo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'   
+    AiotfFunction-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            attributes:
+              allOf:
+                - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-Attr'
+                - type: object
+                  properties:
+                    plmnId:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
+                    sBIFqdn:
+                      type: string
+                    managedNFProfile:
+                      $ref: '#/components/schemas/ManagedNFProfile'
+                    aIOTgNBInfo:
+                      $ref: '#/components/schemas/AIoTgNBInfo'                
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'       
+        - type: object
+          properties:
+            EP_AIOT2:
+              $ref: '#/components/schemas/EP_AIOT2-Multiple'
+            EP_AIOT3:
+              $ref: '#/components/schemas/EP_AIOT3-Multiple'
+            EP_AIOT4:
+              $ref: '#/components/schemas/EP_AIOT4-Multiple'
+            EP_AIOT5:
+              $ref: '#/components/schemas/EP_AIOT5-Multiple'
+            EP_AIOT6:
+              $ref: '#/components/schemas/EP_AIOT6-Multiple'
 
+    AdmFunction-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            attributes:
+              allOf:
+                - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-Attr'
+                - type: object
+                  properties:
+                    plmnId:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
+                    sBIFqdn:
+                      type: string
+                    managedNFProfile:
+                      $ref: '#/components/schemas/ManagedNFProfile'
+                    admInfo:
+                      $ref: '#/components/schemas/AdmInfo'
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0' 
+        - type: object
+          properties:
+            EP_AIOT6:
+              $ref: '#/components/schemas/EP_AIOT6-Multiple'
+            EP_AIOT7:
+              $ref: '#/components/schemas/EP_AIOT7-Multiple'
+            EP_AIOT8:
+              $ref: '#/components/schemas/EP_AIOT8-Multiple'
+   
     EP_N2-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -3851,7 +4994,7 @@ components:
                     remoteAddress:
                       $ref: 'TS28541_NrNrm.yaml#/components/schemas/RemoteAddress'
                     epTransportRefs:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
     EP_N4-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -4150,7 +5293,7 @@ components:
                     remotePlmnId:
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
                     remoteSeppAddress:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/HostAddr'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Host'
                     remoteSeppId:
                       type: integer
                     n32cParas:
@@ -4243,7 +5386,7 @@ components:
                       $ref: 'TS28541_NrNrm.yaml#/components/schemas/LocalAddress'
                     remoteAddress:
                       $ref: 'TS28541_NrNrm.yaml#/components/schemas/RemoteAddress'
-    EP_NLS-Single:
+    EP_NL1-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
@@ -4313,6 +5456,34 @@ components:
                       $ref: 'TS28541_NrNrm.yaml#/components/schemas/LocalAddress'
                     remoteAddress:
                       $ref: 'TS28541_NrNrm.yaml#/components/schemas/RemoteAddress'
+    EP_NL7-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            attributes:
+              allOf:
+                - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/EP_RP-Attr'
+                - type: object
+                  properties:
+                    localAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/LocalAddress'
+                    remoteAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/RemoteAddress'    
+    EP_NL8-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            attributes:
+              allOf:
+                - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/EP_RP-Attr'
+                - type: object
+                  properties:
+                    localAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/LocalAddress'
+                    remoteAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/RemoteAddress'                                        
     EP_NL9-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -4327,7 +5498,20 @@ components:
                       $ref: 'TS28541_NrNrm.yaml#/components/schemas/LocalAddress'
                     remoteAddress:
                       $ref: 'TS28541_NrNrm.yaml#/components/schemas/RemoteAddress'
-
+    EP_NL10-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            attributes:
+              allOf:
+                - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/EP_RP-Attr'
+                - type: object
+                  properties:
+                    localAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/LocalAddress'
+                    remoteAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/RemoteAddress'
     EP_N60-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -4413,7 +5597,112 @@ components:
                       $ref: 'TS28541_NrNrm.yaml#/components/schemas/LocalAddress'
                     remoteAddress:
                       $ref: 'TS28541_NrNrm.yaml#/components/schemas/RemoteAddress'
-                      
+    
+    EP_AIOT2-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            attributes:
+              allOf:
+                - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/EP_RP-Attr'
+                - type: object
+                  properties:
+                    localAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/LocalAddress'
+                    remoteAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/RemoteAddress'
+
+    EP_AIOT3-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            attributes:
+              allOf:
+                - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/EP_RP-Attr'
+                - type: object
+                  properties:
+                    localAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/LocalAddress'
+                    remoteAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/RemoteAddress'
+
+    EP_AIOT4-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            attributes:
+              allOf:
+                - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/EP_RP-Attr'
+                - type: object
+                  properties:
+                    localAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/LocalAddress'
+                    remoteAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/RemoteAddress'
+
+    EP_AIOT5-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            attributes:
+              allOf:
+                - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/EP_RP-Attr'
+                - type: object
+                  properties:
+                    localAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/LocalAddress'
+                    remoteAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/RemoteAddress'
+
+    EP_AIOT6-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            attributes:
+              allOf:
+                - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/EP_RP-Attr'
+                - type: object
+                  properties:
+                    localAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/LocalAddress'
+                    remoteAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/RemoteAddress'
+
+    EP_AIOT7-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            attributes:
+              allOf:
+                - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/EP_RP-Attr'
+                - type: object
+                  properties:
+                    localAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/LocalAddress'
+                    remoteAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/RemoteAddress'
+
+    EP_AIOT8-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            attributes:
+              allOf:
+                - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/EP_RP-Attr'
+                - type: object
+                  properties:
+                    localAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/LocalAddress'
+                    remoteAddress:
+                      $ref: 'TS28541_NrNrm.yaml#/components/schemas/RemoteAddress'
+
     FiveQiDscpMappingSet-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -4423,8 +5712,9 @@ components:
               allOf:
                 - type: object
                   properties:
-                    FiveQiDscpMappingList:
+                    fiveQiDscpMappingList:
                       type: array
+                      uniqueItems: true
                       items:
                         $ref: '#/components/schemas/FiveQiDscpMapping'
 
@@ -4495,20 +5785,28 @@ components:
                         - DISABLED
                     gtpUPathMonitoredSNSSAIs:
                       type: array
+                      uniqueItems: true
                       items:
                         $ref: 'TS28541_NrNrm.yaml#/components/schemas/Snssai'
                     monitoredDSCPs:
                       type: array
+                      uniqueItems: true
                       items:
                         type: integer
                         minimum: 0
                         maximum: 255
                     isEventTriggeredGtpUPathMonitoringSupported:
                       type: boolean
+                      readOnly: true
+                      default: true
                     isPeriodicGtpUMonitoringSupported:
                       type: boolean
+                      readOnly: true
+                      default: true
                     isImmediateGtpUMonitoringSupported:
                       type: boolean
+                      readOnly: true
+                      default: true
                     gtpUPathDelayThresholds:
                       $ref: '#/components/schemas/GtpUPathDelayThresholdsType'
                     gtpUPathMinimumWaitTime:
@@ -4532,20 +5830,28 @@ components:
                         - DISABLED
                     qFMonitoredSNSSAIs:
                       type: array
+                      uniqueItems: true
                       items:
                         $ref: 'TS28541_NrNrm.yaml#/components/schemas/Snssai'
                     qFMonitored5QIs:
                       type: array
+                      uniqueItems: true
                       items:
                         type: integer
                         minimum: 0
                         maximum: 255
                     isEventTriggeredQFMonitoringSupported:
                       type: boolean
+                      readOnly: true
+                      default: true
                     isPeriodicQFMonitoringSupported:
                       type: boolean
+                      readOnly: true
+                      default: true
                     isSessionReleasedQFMonitoringSupported:
                       type: boolean
+                      readOnly: true
+                      default: true
                     qFPacketDelayThresholds:
                       $ref: '#/components/schemas/QFPacketDelayThresholdsType'
                     qFMinimumWaitTime:
@@ -4564,8 +5870,10 @@ components:
                   properties:
                     predefinedPccRules:
                       type: array
+                      uniqueItems: true
                       items:
-                        $ref: '#/components/schemas/PccRule'                           
+                        $ref: '#/components/schemas/PccRule'
+                      minItems: 1                           
                           
     AfFunction-Single:
       allOf:
@@ -4586,6 +5894,7 @@ components:
                     trustAfInfo:
                       $ref: '#/components/schemas/TrustAfInfo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_N5:
@@ -4613,13 +5922,14 @@ components:
                       type: string
                     cNSIIdList:
                       $ref: '#/components/schemas/CNSIIdList'
-                    nFProfileList:
-                      $ref: '#/components/schemas/NFProfileList'
+                    managedNFProfile:
+                      $ref: '#/components/schemas/ManagedNFProfile'
                     commModelList:
                       $ref: '#/components/schemas/CommModelList'
                     nssafInfo:
                       $ref: '#/components/schemas/NssaafInfo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
     EP_N58-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -4671,6 +5981,7 @@ components:
                     dccfInfo:
                       $ref: '#/components/schemas/DccfInfo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
 
     MfafFunction-Single:
       allOf:
@@ -4693,6 +6004,7 @@ components:
                     mfafInfo:
                       $ref: '#/components/schemas/MfafInfo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
 
     ChfFunction-Single:
       allOf:
@@ -4715,6 +6027,7 @@ components:
                     chfInfo:
                       $ref: '#/components/schemas/ChfInfo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_N28:
@@ -4877,6 +6190,7 @@ components:
                     gmlcInfo:
                       $ref: '#/components/schemas/GmlcInfo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_NL2:
@@ -4889,6 +6203,8 @@ components:
               $ref: '#/components/schemas/EP_NL6-Multiple'
             EP_NL9:
               $ref: '#/components/schemas/EP_NL9-Multiple'
+            EP_NL10:
+              $ref: '#/components/schemas/EP_NL10-Multiple'              
     TsctsfFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -4910,6 +6226,7 @@ components:
                     tsctsfInfo:
                       $ref: '#/components/schemas/TsctsfInfo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_N84:
@@ -5031,8 +6348,12 @@ components:
                     commModelList:
                       $ref: '#/components/schemas/CommModelList'
                     bsfInfo:
-                      $ref: '#/components/schemas/BsfInfo'
+                      type: array
+                      uniqueItems: true
+                      items:
+                        $ref: '#/components/schemas/BsfInfo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
 
     MbSmfFunction-Single:
       allOf:
@@ -5053,6 +6374,7 @@ components:
                     mbSmfInfo:
                       $ref: '#/components/schemas/MbSmfInfo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_N11mb:
@@ -5126,6 +6448,7 @@ components:
                     mbUpfInfo:
                       $ref: '#/components/schemas/MbUpfInfo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_N3mb:
@@ -5156,6 +6479,7 @@ components:
                     mnpfInfo:
                       $ref: '#/components/schemas/MnpfInfo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+        - $ref: '#/components/schemas/ManagedFunction5GC-nc0'           
         - type: object
           properties:
             EP_SM12:
@@ -5235,7 +6559,11 @@ components:
                       enum:
                         - ACTIVATED
                         - DEACTIVATED
-
+                      readOnly: true
+                    mLModelRefList:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
+                    aIMLInferenceFunctionRefList:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'  
     EP_SM12-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -5278,9 +6606,48 @@ components:
                       $ref: 'TS28541_NrNrm.yaml#/components/schemas/LocalAddress'
                     remoteAddress:
                       $ref: 'TS28541_NrNrm.yaml#/components/schemas/RemoteAddress'
+#-------- Definition of abstract IOCs --------------------------------------------
+    ManagedFunction5GC-nc0:
+      type: object
+      properties:
+        ManagedNFService:
+          $ref: '#/components/schemas/ManagedNFService-Multiple'
+#-------- Definition of abstract IOCs --------------------------------------------
+
+
+#-------- Definition of 5GC common IOCs --------------------------------------------
+    ManagedNFService-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            attributes:
+              type: object
+              properties:
+                userLabel:
+                  type: string
+                nFServiceType:
+                  $ref: '#/components/schemas/NFServiceType'
+                sAP:
+                  $ref: '#/components/schemas/SAP'
+                operations:
+                  type: array
+                  uniqueItems: true
+                  items:
+                    $ref: '#/components/schemas/Operation'
+                  minItems: 1
+                administrativeState:
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/AdministrativeState'
+                operationalState:
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/OperationalState'
+                usageState:
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/UsageState'
+                registrationState:
+                  $ref: '#/components/schemas/RegistrationState'
+
+#-------- Definition of 5GC common IOCs --------------------------------------------
 
 #-------- Definition of JSON arrays for name-contained IOCs ----------------------
-
     AmfFunction-Multiple:
       type: array
       items:
@@ -5389,7 +6756,15 @@ components:
       type: array
       items:
         $ref: '#/components/schemas/EASDFFunction-Single'
-  
+    AiotfFunction-Multiple:
+      type: array
+      items:
+        $ref: '#/components/schemas/AiotfFunction-Single'
+    AdmFunction-Multiple:
+      type: array
+      items:
+        $ref: '#/components/schemas/AdmFunction-Single'
+
     EP_N2-Multiple:
       type: array
       items:
@@ -5526,10 +6901,10 @@ components:
       type: array
       items:
         $ref: '#/components/schemas/EP_MAP_SMSC-Single'
-    EP_NLS-Multiple:
+    EP_NL1-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/EP_NLS-Single'
+        $ref: '#/components/schemas/EP_NL1-Single'
     EP_NL2-Multiple:
       type: array
       items:
@@ -5546,10 +6921,22 @@ components:
       type: array
       items:
         $ref: '#/components/schemas/EP_NL6-Single'
+    EP_NL7-Multiple:
+      type: array
+      items:
+        $ref: '#/components/schemas/EP_NL7-Single'
+    EP_NL8-Multiple:
+      type: array
+      items:
+        $ref: '#/components/schemas/EP_NL8-Single'               
     EP_NL9-Multiple:
       type: array
       items:
         $ref: '#/components/schemas/EP_NL9-Single'
+    EP_NL10-Multiple:
+      type: array
+      items:
+        $ref: '#/components/schemas/EP_NL10-Single'        
     EP_N60-Multiple:
       type: array
       items:
@@ -5650,6 +7037,34 @@ components:
       type: array
       items:
         $ref: '#/components/schemas/EP_SM14-Single'
+    EP_AIOT2-Multiple:
+      type: array
+      items:
+        $ref: '#/components/schemas/EP_AIOT2-Single'
+    EP_AIOT3-Multiple:
+      type: array
+      items:
+        $ref: '#/components/schemas/EP_AIOT3-Single'
+    EP_AIOT4-Multiple:
+      type: array
+      items:
+        $ref: '#/components/schemas/EP_AIOT4-Single'
+    EP_AIOT5-Multiple:
+      type: array
+      items:
+        $ref: '#/components/schemas/EP_AIOT5-Single'
+    EP_AIOT6-Multiple:
+      type: array
+      items:
+        $ref: '#/components/schemas/EP_AIOT6-Single'
+    EP_AIOT7-Multiple:
+      type: array
+      items:
+        $ref: '#/components/schemas/EP_AIOT7-Single'
+    EP_AIOT8-Multiple:
+      type: array
+      items:
+        $ref: '#/components/schemas/EP_AIOT8-Single'
     Configurable5QISet-Multiple:
       type: array
       items:
@@ -5718,12 +7133,14 @@ components:
       type: array
       items:
         $ref: '#/components/schemas/MnpfFunction-Single'
-
+    ManagedNFService-Multiple:
+      type: array
+      items:
+        $ref: '#/components/schemas/ManagedNFService-Single'
 #------------ Definitions in TS 28.541 for TS 28.532 -----------------------------
 
     resources-5gcNrm:
       oneOf:
-       - $ref: '#/components/schemas/MnS'
        - $ref: '#/components/schemas/AmfFunction-Single'
        - $ref: '#/components/schemas/SmfFunction-Single'
        - $ref: '#/components/schemas/UpfFunction-Single'
@@ -5744,6 +7161,7 @@ components:
        - $ref: '#/components/schemas/NefFunction-Single'
        - $ref: '#/components/schemas/NsacfFunction-Single'
        - $ref: '#/components/schemas/DDNMFFunction-Single'
+       - $ref: '#/components/schemas/ManagedNFService-Single'       
 
        - $ref: '#/components/schemas/ExternalAmfFunction-Single'
        - $ref: '#/components/schemas/ExternalNrfFunction-Single'
@@ -5816,12 +7234,15 @@ components:
        - $ref: '#/components/schemas/EP_S5U-Single'
        - $ref: '#/components/schemas/EP_Rx-Single'
        - $ref: '#/components/schemas/EP_MAP_SMSC-Single'
-       - $ref: '#/components/schemas/EP_NLS-Single'
+       - $ref: '#/components/schemas/EP_NL1-Single'
        - $ref: '#/components/schemas/EP_NL2-Single'
        - $ref: '#/components/schemas/EP_NL3-Single'
        - $ref: '#/components/schemas/EP_NL5-Single'
        - $ref: '#/components/schemas/EP_NL6-Single'
+       - $ref: '#/components/schemas/EP_NL7-Single'
+       - $ref: '#/components/schemas/EP_NL8-Single'       
        - $ref: '#/components/schemas/EP_NL9-Single'
+       - $ref: '#/components/schemas/EP_NL10-Single'       
        - $ref: '#/components/schemas/EP_N11mb-Single'
        - $ref: '#/components/schemas/EP_N16mb-Single'
        - $ref: '#/components/schemas/EP_Nmb1-Single'       
@@ -5829,6 +7250,14 @@ components:
        - $ref: '#/components/schemas/EP_SM12-Single'
        - $ref: '#/components/schemas/EP_SM13-Single'
        - $ref: '#/components/schemas/EP_SM14-Single'
+       
+       - $ref: '#/components/schemas/EP_AIOT2-Single'
+       - $ref: '#/components/schemas/EP_AIOT3-Single'
+       - $ref: '#/components/schemas/EP_AIOT4-Single'
+       - $ref: '#/components/schemas/EP_AIOT5-Single'
+       - $ref: '#/components/schemas/EP_AIOT6-Single'
+       - $ref: '#/components/schemas/EP_AIOT7-Single'
+       - $ref: '#/components/schemas/EP_AIOT8-Single'
 
        - $ref: '#/components/schemas/Configurable5QISet-Single'
        - $ref: '#/components/schemas/FiveQiDscpMappingSet-Single'
@@ -5848,3 +7277,5 @@ components:
        - $ref: '#/components/schemas/MbSmfFunction-Single'
        - $ref: '#/components/schemas/MbUpfFunction-Single'
        - $ref: '#/components/schemas/MnpfFunction-Single'
+       - $ref: '#/components/schemas/AiotfFunction-Single'
+       - $ref: '#/components/schemas/AdmFunction-Single'

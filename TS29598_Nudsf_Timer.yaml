@@ -1,14 +1,14 @@
 openapi: 3.0.0
 info:
   title: Nudsf_Timer
-  version: 1.1.0-alpha.3
+  version: 1.2.0
   description: |
     Nudsf Timer Service.  
-    © 2023, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
-  description: 3GPP TS 29.598 UDSF Services, V18.4.0.
+  description: 3GPP TS 29.598 UDSF Services, V19.4.0.
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.598/'
 
 servers:
@@ -27,7 +27,7 @@ paths:
 
   /{realmId}/{storageId}/timers:
     summary: Access to all Timers of a Storage
-    description: >-
+    description: >
       root of all Timers of a Storage
     get:
       summary: Timers search with get
@@ -82,7 +82,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/TimerIdList'
         '204':
-          description: >-
+          description: >
             The search condition does not match any Timer.
         '400':
           $ref: 'TS29571_CommonData.yaml#/components/responses/400'
@@ -154,7 +154,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TimerIdList'
+                $ref: '#/components/schemas/TimerDeleteResponse'
         '204':
           description: Successful case.
         '400':
@@ -178,7 +178,7 @@ paths:
 
   /{realmId}/{storageId}/timers/{timerId}:
     summary: Access to a specific Timer, identified by its TimerId
-    description: >-
+    description: >
       Access to a specific Timer
     put:
       summary: Create/Replace Timer
@@ -256,7 +256,7 @@ paths:
           $ref: 'TS29571_CommonData.yaml#/components/responses/default'
       callbacks:
         timerExpiry:
-          '{request.body#/callbackReference}':
+          '{$request.body#/callbackReference}':
             post:
               requestBody:
                 required: true
@@ -342,14 +342,15 @@ paths:
         required: true
       responses:
         '200':
-          description: >-
-            One or more modification instructions have been discarded, the execution report is returned in response PatchResult.
+          description: >
+            One or more modification instructions have been discarded,
+            the execution report is returned in response PatchResult.
           content:
             application/json:
               schema:
                 $ref: 'TS29571_CommonData.yaml#/components/schemas/PatchResult'
         '204':
-          description: >-
+          description: >
             Successful case. The timer has been successfully updated and no return is expected.
         '400':
           $ref: 'TS29571_CommonData.yaml#/components/responses/400'
@@ -517,7 +518,7 @@ components:
 
   schemas:
 
-# COMPLEX TYPES:
+# STRUCTURED TYPES:
 
     Timer:
       description: Represents a timer.
@@ -530,7 +531,9 @@ components:
         expires:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
         metaTags:
-          description: A map (list of key-value pairs where a tagName of type string serves as key) of tagValue lists
+          description: >
+            A map (list of key-value pairs where a tagName of type string serves as key)
+            of tagValue lists
           type: object
           additionalProperties:
             type: array
@@ -546,6 +549,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
         repetitionCount:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        schemaId:
+          $ref: 'TS29598_Nudsf_DataRepository.yaml#/components/schemas/SchemaId'
 
     TimerIdList:
       description: Represents a list of timer IDs.
@@ -554,6 +559,22 @@ components:
         - timerIds
       properties:
         timerIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimerId'
+          minItems: 1
+
+    TimerDeleteResponse:
+      description: Response to timer deletion
+      allOf:
+        - $ref: '#/components/schemas/TimerIdList'
+        - $ref: '#/components/schemas/FailedTimerIdList'
+
+    FailedTimerIdList:
+      description: List of Timer IDs that failed to be deleted
+      type: object
+      properties:
+        failedTimerIdList:
           type: array
           items:
             $ref: '#/components/schemas/TimerId'

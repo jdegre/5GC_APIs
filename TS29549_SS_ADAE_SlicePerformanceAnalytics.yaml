@@ -4,13 +4,13 @@ info:
   title: SS_ADAE_SlicePerformanceAnalytics
   description: |
     API for ADAE slice-specific application performance analytics service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
-  version: "1.0.0-alpha.1"
+  version: "1.1.0"
 
 externalDocs:
   description: >
-    3GPP TS 29.549 V18.5.0 Service Enabler Architecture Layer for Verticals (SEAL);
+    3GPP TS 29.549 V19.5.0 Service Enabler Architecture Layer for Verticals (SEAL);
     Application Programming Interface (API) specification; Stage 3.
   url: https://www.3gpp.org/ftp/Specs/archive/29_series/29.549/
 
@@ -233,6 +233,8 @@ components:
           type: string
           description: >
             Identity of the VAL server if the consumer is different than the VAL server of interest.
+        valServiceId:
+          type: string
         confLevel:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
         area:
@@ -241,6 +243,8 @@ components:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
         timeHorizon:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
+        repReq:
+          $ref: 'TS29523_Npcf_EventExposure.yaml#/components/schemas/ReportingInformation'
         suppFeat:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
       required:
@@ -252,14 +256,56 @@ components:
       description: Represents notification of the slice-specific application performance event.
       type: object
       properties:
+        analyticsOutput:
+          type: array
+          items:
+            $ref: '#/components/schemas/SliceAppPerfAnalytics'
+          minItems: 1
         output:
           type: string
           description: Output data.
-        analyticsType:
-          $ref: 'TS29549_SS_ADAE_VALPerformanceAnalytics.yaml#/components/schemas/AnalyticsType'
         confLevel:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
         timeHorizon:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
-      required:
-        - output
+      oneOf:
+        - required: [output]
+        - required: [analyticsOutput]
+
+    SliceAppPerfAnalytics:
+      description: >
+        Represents the analytics output for slice performance analytics.
+      type: object
+      properties:
+        valServerId:
+          type: string
+        valServiceId:
+          type: string
+        sliceId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
+        area:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/LocationArea5G'
+        minRtt:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        avgRtt:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        maxRtt:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        minLat:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        avgLat:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        maxLat:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+      allOf:
+        - anyOf:
+          - required: [valServerId]
+          - required: [valServiceId]
+          - required: [sliceId]
+        - anyOf:
+          - required: [minRtt]
+          - required: [avgRtt]
+          - required: [maxRtt]
+          - required: [minLat]
+          - required: [avgLat]
+          - required: [maxLat]

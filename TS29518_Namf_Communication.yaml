@@ -1,11 +1,11 @@
 openapi: 3.0.0
 
 info:
-  version: 1.3.0-alpha.6
+  version: 1.4.3
   title: Namf_Communication
   description: |
     AMF Communication Service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 security:
@@ -14,7 +14,7 @@ security:
       - namf-comm
 
 externalDocs:
-  description: 3GPP TS 29.518 V18.5.0; 5G System; Access and Mobility Management Services
+  description: 3GPP TS 29.518 V19.8.0; 5G System; Access and Mobility Management Services
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.518/'
 
 servers:
@@ -2671,6 +2671,11 @@ components:
           default: false
         notifCorrelationId:
           type: string
+        toReleaseSessionInfo:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReleaseSessionInfo'
+          minItems: 1
       required:
         - n2NotifySubscriptionId
 
@@ -2765,6 +2770,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSessionId'
         lcsCorrelationId:
           $ref: 'TS29572_Nlmf_Location.yaml#/components/schemas/CorrelationID'
+        servingLMFIdentification:
+          $ref: 'TS29572_Nlmf_Location.yaml#/components/schemas/LMFIdentification'
         ppi:
           $ref: '#/components/schemas/Ppi'
         arp:
@@ -2796,6 +2803,8 @@ components:
           type: boolean
           enum:
             - true
+        pduSessionPrio:
+          $ref: 'TS29502_Nsmf_PDUSession.yaml#/components/schemas/PduSessionPriority'
 
 
 
@@ -2928,8 +2937,11 @@ components:
           $ref: '#/components/schemas/N2InfoContent'
         supportedFeatures:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
+        xrDeviceWith2Rx:
+          $ref: '#/components/schemas/XrDeviceWith2Rx'
       required:
         - ueContext
+
     UeContext:
       description: Represents an individual ueContext resource
       type: object
@@ -2966,6 +2978,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/RfspIndex'
         pcfRfsp:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/RfspIndex'
+        chfGroupId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NfGroupId'
         usedRfsp:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/RfspIndex'
         subUeAmbr:
@@ -3085,6 +3099,9 @@ components:
         redCapInd:
           type: boolean
           default: false
+        eRedCapInd:
+          type: boolean
+          default: false
         moExpDataCounter:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/MoExpDataCounter'
         cagData:
@@ -3184,9 +3201,23 @@ components:
           $ref: 'TS29503_Nudm_SDM.yaml#/components/schemas/MbsrOperationAllowed'
         lcsUpContext:
           $ref: '#/components/schemas/LcsUpContext'
+        lcsUpContextList:
+          type: array
+          items:
+            $ref: '#/components/schemas/LcsUpContext'
+          minItems: 1
         reconnectInd:
           type: boolean
           default: false
+        uePolicyContainer:
+          $ref: '#/components/schemas/UePolicyContainer'
+        amPolicyInd:
+          type: boolean
+        uePolicyInd:
+          type: boolean
+        energySavingInd:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/EnergySavingIndicator'
+
 
 
 
@@ -3269,6 +3300,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
         retryAfter:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        maxWaitingTime:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
 
       required:
         - cause
@@ -3299,6 +3332,11 @@ components:
       properties:
         result:
           $ref: '#/components/schemas/N2InformationTransferResult'
+        nrppaRspPerNgranList:
+          type: array
+          items:
+            $ref: '#/components/schemas/NrppaRspPerNgran'
+          minItems: 1
         pwsRspData:
           $ref: '#/components/schemas/PWSResponseData'
         supportedFeatures:
@@ -3519,6 +3557,10 @@ components:
           type: boolean
         hrsboAllowedInd:
           type: boolean
+        localOffloadingMgtAllowedInd:
+          type: boolean
+        pduSessionPrio:
+          $ref: 'TS29502_Nsmf_PDUSession.yaml#/components/schemas/PduSessionPriority'
       required:
         - pduSessionId
         - smContextRef
@@ -3585,6 +3627,7 @@ components:
       required:
         - error
         - failureDetails
+
     UeContextCreateData:
       description: Data within a request to create an individual ueContext resource
       type: object
@@ -3612,11 +3655,14 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
         servingNetwork:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnIdNid'
+        xrDeviceWith2Rx:
+          $ref: '#/components/schemas/XrDeviceWith2Rx'
       required:
         - ueContext
         - targetId
         - sourceToTargetData
         - pduSessionList
+
     UeContextCreatedData:
       description: Data within a successful response for creating an individual ueContext resource
       type: object
@@ -3683,6 +3729,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/NgApCause'
         supportedFeatures:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
+        xrDeviceWith2Rx:
+          $ref: '#/components/schemas/XrDeviceWith2Rx'
       required:
         - ueContext
         - targetId
@@ -3757,6 +3805,11 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/ProblemDetails'
         pwsErrorInfo:
           $ref: '#/components/schemas/PWSErrorData'
+        nrppaErrorInfo:
+          type: array
+          items:
+            $ref: '#/components/schemas/NrppaRspPerNgran'
+          minItems: 1
       required:
         - error
     NgKsi:
@@ -3941,6 +3994,23 @@ components:
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/SensorMeasurement'
           minItems: 1
+        sensorMeasurementLteList:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/SensorMeasurement'
+          minItems: 1
+        eventThresholdSinrNr:
+          type: integer
+          minimum: 0
+          maximum: 127
+        bluetoothMeasurementNr:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BluetoothMeasurement'
+        bluetoothMeasurementLte:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BluetoothMeasurement'
+        wlanMeasurementNr:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/WlanMeasurement'
+        wlanMeasurementLte:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/WlanMeasurement'
       required:
         - jobType
 
@@ -3975,7 +4045,9 @@ components:
       - $ref: '#/components/schemas/AmfEventSubscriptionAddInfo'
 
     AmfEventSubscriptionAddInfo:
-      description: Additional information received for an AMF event subscription, e.g. binding indications
+      description: >
+        Additional information received for an AMF event subscription, e.g. binding indications,
+        statistical information for UE access behavior trends report or UE location trends report.
       type: object
       properties:
         bindingInfo:
@@ -4006,6 +4078,22 @@ components:
           description: >
             JWS Compact Serialized representation of JWS signed JSON object (AccessTokenClaims 
             defined in 3GPP TS 29.510)
+        amfSetLevelBulkSubs:
+          type: boolean
+          enum:
+            - true
+        ueAccessBehaviorTrends:
+          type: array
+          items:
+            $ref: 'TS29518_Namf_EventExposure.yaml#/components/schemas/UeAccessBehaviorReportItem'
+          minItems: 1
+        ueLocationTrends:
+          type: array
+          items:
+            $ref: 'TS29518_Namf_EventExposure.yaml#/components/schemas/UeLocationTrendsReportItem'
+          minItems: 1
+
+
 
     UeDifferentiationInfo:
       description: Represents the UE Differentiation Information and its validity time
@@ -4084,6 +4172,23 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
         pc5QoSPara:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Pc5QoSPara'
+        l3IntermRelay:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/UeAuth'
+        l3MultihopRemote:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/UeAuth'
+        l3NetMultihopRelay:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/UeAuth'
+        l3UeMultihopRelay:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/UeAuth'
+        l3EndMultihopRelay:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/UeAuth'
+        l2IntermRelay:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/UeAuth'
+        l2MultihopRemote:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/UeAuth'
+        l2NetMultihopRelay:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/UeAuth'
+
 
     AnalyticsSubscription:
       description: Analytics subscriptions created in the NWDAF.
@@ -4235,7 +4340,7 @@ components:
         - deregInactExpiryTime
       properties:
         deregInactExpiryTime:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/NssaaStatus'
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
 
     TssRspPerNgran:
       description: Represents a TSS related N2 information data part
@@ -4263,6 +4368,16 @@ components:
         - replacedSnssai
         - altSnssai
 
+    NrppaRspPerNgran:
+      description: NRPPA Information related to failed NG-RAN
+      type: object
+      properties:
+        ngranId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/GlobalRanNodeId'
+        cause:
+          $ref: '#/components/schemas/NrppaTransFailure'
+      required:
+        - ngranId
 
 #
 # SIMPLE DATA TYPES
@@ -4294,6 +4409,9 @@ components:
       $ref: 'TS29571_CommonData.yaml#/components/schemas/Bytes'
     SupportedCodec:
       $ref: 'TS29571_CommonData.yaml#/components/schemas/Bytes'
+    UePolicyContainer:
+      $ref: 'TS29571_CommonData.yaml#/components/schemas/Bytes'
+
 
 #
 # ENUMERATIONS
@@ -4368,6 +4486,7 @@ components:
       - type: string
         enum:
           - N2_INFO_TRANSFER_INITIATED
+          - PARTIAL_N2_INFO_TRANSFER
       - type: string
     CipheringAlgorithm:
       description: Indicates the supported Ciphering Algorithm
@@ -4388,16 +4507,6 @@ components:
           - NIA1
           - NIA2
           - NIA3
-      - type: string
-    SmsSupport:
-      description: Indicates the supported SMS delivery of a UE
-      anyOf:
-      - type: string
-        enum:
-          - 3GPP
-          - NON_3GPP
-          - BOTH
-          - NONE
       - type: string
     ScType:
       description: Indicates the security context type
@@ -4438,6 +4547,8 @@ components:
           - SMF_SELECT_CHANGE
           - ACCESS_TYPE_CHANGE
           - SAT_BACKHAUL_CHANGE
+          - CONF_NSSAI_CHANGE
+          - LBO_INFO_CHANGE
       - type: string
     RatSelector:
       description: Indicates the RAT type for the transfer of N2 information
@@ -4555,4 +4666,24 @@ components:
       - type: string
         enum:
           - NG_RAN_NOT_REACHABLE
+          - NG_RAN_FAILURE_WITH_RESTART
+          - NG_RAN_FAILURE_WITHOUT_RESTART
+      - type: string
+
+
+    XrDeviceWith2Rx:
+      description: Information of the XR Device with 2Rx
+      anyOf:
+      - type: string
+        enum:
+          - "TRUE"
+      - type: string
+
+    NrppaTransFailure:
+      description: Cause for NRPPa transfer failure
+      anyOf:
+      - type: string
+        enum:
+          - NG_RAN_NODE_NOT_REACHABLE
+          - NG_RAN_NODE_UNKNOWN
       - type: string

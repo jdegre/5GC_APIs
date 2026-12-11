@@ -1,10 +1,10 @@
 openapi: 3.0.1
 info:
   title: Subscription Control NRM
-  version: 18.2.0
+  version: 19.4.0
   description: >-
     OAS 3.0.1 definition of the Subscription Control NRM fragment
-    © 2023, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
     All rights reserved.
 externalDocs:
   description: 3GPP TS 28.623; Generic NRM, Subscription Control NRM
@@ -12,19 +12,39 @@ externalDocs:
 paths: {}
 components:
   schemas:
-#-------- Definition of types-----------------------------------------------------
-    Scope:
+  #-------- Definition of types for name-containments ------
+    SubNetwork-ncO-SubscriptionControlNrm:
       type: object
       properties:
-        scopeType:
-          type: string
-          enum:
-            - BASE_ONLY
-            - BASE_ALL
-            - BASE_NTH_LEVEL
-            - BASE_SUBTREE
-        scopeLevel:
-          type: integer
+        NtfSubscriptionControl:
+          $ref: '#/components/schemas/NtfSubscriptionControl-Multiple'
+    ManagedElement-ncO-SubscriptionControlNrm:
+      type: object
+      properties:
+        NtfSubscriptionControl:
+          $ref: '#/components/schemas/NtfSubscriptionControl-Multiple'  
+   #-------Definition of generic IOCs ----------#   
+
+#-------- Definition of types-----------------------------------------------------
+    Scope:
+      oneOf:
+        - type: object
+          properties:
+            scopeType:
+              type: string
+              enum:
+                - BASE_ONLY
+                - BASE_ALL
+                - BASE_NTH_LEVEL
+                - BASE_SUBTREE
+            scopeLevel:
+              type: integer
+        - type: object
+          properties:
+            dataNodeSelector:
+              oneOf:
+                - $ref: 'TS28623_ComDefs.yaml#/components/schemas/JexNodeSelectionBasic'
+                - $ref: 'TS28623_ComDefs.yaml#/components/schemas/JexNodeSelectionAdvanced'
 
 #-------- Definition of concrete IOCs --------------------------------------------         
     NtfSubscriptionControl-Single:
@@ -39,12 +59,13 @@ components:
                   $ref: 'TS28623_ComDefs.yaml#/components/schemas/Uri'
                 notificationTypes:
                   type: array
+                  uniqueItems: true
                   items:
                     $ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationType'
                 scope:
                   $ref: '#/components/schemas/Scope'
                 notificationFilter:
-                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/Filter'                
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/JexConditions'                
             HeartbeatControl:
               $ref: '#/components/schemas/HeartbeatControl-Single'
     HeartbeatControl-Single:
@@ -58,9 +79,11 @@ components:
                 heartbeatNtfPeriod:
                   type: integer
                   minimum: 0
+                  default: 0
                 triggerHeartbeatNtf:
                   type: boolean
-
+                  default: FALSE
+                  writeOnly: true
 #-------- Definition of YAML arrays for name-contained IOCs ----------------------
     NtfSubscriptionControl-Multiple:
       type: array

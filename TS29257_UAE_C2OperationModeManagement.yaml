@@ -2,15 +2,15 @@ openapi: 3.0.0
 
 info:
   title: UAE Server C2 Operation Mode Management Service
-  version: 1.1.0-alpha.2
+  version: 1.2.0
   description: |
     UAE Server C2 Operation Mode Management Service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
   description: >
-    3GPP TS 29.257 V18.3.0; Application layer support for Uncrewed Aerial System (UAS);
+    3GPP TS 29.257 V19.5.0; Application layer support for Uncrewed Aerial System (UAS);
     UAS Application Enabler (UAE) Server Services; Stage 3.
   url: https://www.3gpp.org/ftp/Specs/archive/29_series/29.257/
 
@@ -250,6 +250,12 @@ components:
           $ref: '#/components/schemas/C2SwitchPolicies'
         c2ServiceArea:
           $ref: '#/components/schemas/C2ServiceArea'
+        c2DirectAvailRepReqs:
+          $ref: '#/components/schemas/C2DirectAvailRepReqs'
+        dualNetAssistC2Info:
+          $ref: '#/components/schemas/DualC2Data'
+        dualUTMNavC2Info:
+          $ref: '#/components/schemas/DualC2Data'
         suppFeat:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
       required:
@@ -378,6 +384,12 @@ components:
           $ref: '#/components/schemas/C2LinkQualityThrlds'
         uuC2LinkQualityThrlds:
           $ref: '#/components/schemas/C2LinkQualityThrlds'
+        utmNavC2LinkQualityThrlds:
+          $ref: '#/components/schemas/C2LinkQualityThrlds'
+        dualC2Link1QualityThrlds:
+          $ref: '#/components/schemas/C2LinkQualityThrlds'
+        dualC2SimuLinksQualityThrlds:
+          $ref: '#/components/schemas/C2LinkQualityThrlds'
 
     C2LinkQualityThrlds:
       description: Represents the C2 link quality thresholds.
@@ -404,6 +416,46 @@ components:
         packetLossThrldHigh:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
 
+    C2DirectAvailRepReqs:
+      description: >
+        Represents the "Direct C2 Communication" mode availability reporting requirements.
+      type: object
+      properties:
+        proseAppCodeSuffixPool:
+          $ref: 'TS29555_N5g-ddnmf_Discovery.yaml#/components/schemas/ProseApplicationCodeSuffixPool'
+        proseAppMasks:
+          type: array
+          items:
+            $ref: 'TS29555_N5g-ddnmf_Discovery.yaml#/components/schemas/ProseApplicationMask'
+          minItems: 1
+        validity:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
+        repReqs:
+          $ref: 'TS29523_Npcf_EventExposure.yaml#/components/schemas/ReportingInformation'
+      anyOf:
+        - required: [proseAppCodeSuffixPool]
+        - required: [validity]
+        - required: [repReqs]
+
+    DualC2Data:
+      description: >
+        Represents the Dual C2 communication mode related information.
+      type: object
+      properties:
+        link1C2SwitchPolicies:
+          $ref: '#/components/schemas/C2SwitchPolicies'
+        link1C2ServiceArea:
+          $ref: '#/components/schemas/C2ServiceArea'
+        link2C2SwitchPolicies:
+          $ref: '#/components/schemas/C2SwitchPolicies'
+        link2C2ServiceArea:
+          $ref: '#/components/schemas/C2ServiceArea'
+      anyOf:
+        - required: [link1C2SwitchPolicies]
+        - required: [link1C2ServiceArea]
+        - required: [link2C2SwitchPolicies]
+        - required: [link2C2ServiceArea]
+
 # ENUMS:
 
     C2CommMode:
@@ -412,7 +464,9 @@ components:
           enum:
           - DIRECT_C2_COMMUNICATION
           - NETWORK_ASSISTED_C2_COMMUNICATION
+          - NETWORK_ASSISTED_C2_COMMUNICATION_DUAL
           - UTM_NAVIGATED_C2_COMMUNICATION
+          - UTM_NAVIGATED_C2_COMMUNICATION_DUAL
         - type: string
           description: >
             This string provides forward-compatibility with future extensions to the enumeration
@@ -422,7 +476,12 @@ components:
         Possible values are:
         - DIRECT_C2_COMMUNICATION: Indicates Direct C2 Communication mode.
         - NETWORK_ASSISTED_C2_COMMUNICATION: Indicates Network-Assisted C2 Communication mode.
+        - NETWORK_ASSISTED_C2_COMMUNICATION_DUAL: Represents Network-Assisted C2 Communication mode
+          via a specific subscription/network (i.e., in case of Dual Network-Assisted C2
+          communications).
         - UTM_NAVIGATED_C2_COMMUNICATION: Indicates UTM-Navigated C2 communication mode.
+        - UTM_NAVIGATED_C2_COMMUNICATION_DUAL: Represents UTM-Navigated C2 Communication mode via
+          a specific subscription/network (i.e., in case of Dual UTM-Navigated C2communications).
 
     C2CommModeSwitching:
       anyOf:
@@ -432,6 +491,8 @@ components:
           - NETWORK_ASSISTED_TO_DIRECT_C2
           - DIRECT_TO_UTM_NAVIGATED_C2
           - NETWORK_ASSISTED_TO_UTM_NAVIGATED_C2
+          - NETWORK_ASSISTED_TO_NETWORK_ASSISTED
+          - UTM_NAVIGATED_TO_UTM_NAVIGATED
         - type: string
           description: >
             This string provides forward-compatibility with future extensions to the enumeration
@@ -447,6 +508,12 @@ components:
           Direct C2 Communication mode to UTM-Navigated C2 communication mode.
         - NETWORK_ASSISTED_TO_UTM_NAVIGATED_C2: Indicates the C2 Communication Mode switching
           from Network-Assisted C2 Communication mode to UTM-Navigated C2 communication mode.
+        - NETWORK_ASSISTED_TO_NETWORK_ASSISTED: Represents the C2 Communication Mode switching
+          between two Network-Assisted C2 Communication modes (e.g., via different
+          subscriptions/networks).
+        - UTM_NAVIGATED_TO_UTM_NAVIGATED: Represents the C2 Communication Mode switching
+          between two UTM-Navigated C2 Communication modes (e.g., via different
+          subscriptions/networks).
 
     C2SwitchingCause:
       anyOf:
@@ -458,6 +525,7 @@ components:
           - LOCATION_CHANGE
           - TRAFFIC_CONTROL_NEEDED
           - SECURITY_REASONS
+          - ACTIVE_LINK_DEGRADATION
           - OTHER_REASONS
         - type: string
           description: >
@@ -480,6 +548,9 @@ components:
           due to the necessity to have air traffic control.
         - SECURITY_REASONS: Indicates that the C2 Communication Mode switching was triggered due to
           security reasons.
+        - ACTIVE_LINK_DEGRADATION: Indicates that the C2 Communication Mode switching was triggered
+          due to a degradation of the active link in case of Dual C2 communications (e.g., Dual
+          Network-Assisted C2 communications, Dual UTM-Navigated C2 communications).
         - OTHER_REASONS: Indicates that the C2 Communication Mode switching was triggered due to
           other reasons (e.g. unpredictable event, unknown reason, weather conditions, topography,
           etc.).

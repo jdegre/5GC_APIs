@@ -2,15 +2,15 @@ openapi: 3.0.0
 
 info:
   title: UAE Server DAA Support Service
-  version: 1.0.0-alpha.3
+  version: 1.1.1
   description: |
     UAE Server DAA Support Service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
   description: >
-    3GPP TS 29.257 V18.3.0; Application layer support for Uncrewed Aerial System (UAS);
+    3GPP TS 29.257 V19.7.0; Application layer support for Uncrewed Aerial System (UAS);
     UAS Application Enabler (UAE) Server Services; Stage 3.
   url: https://www.3gpp.org/ftp/Specs/archive/29_series/29.257/
 
@@ -36,12 +36,15 @@ paths:
         '200':
           description: >
             OK. All the active DAA Policies managed by the UAE Server shall be returned.
+            When there are no active DAA Policies at the UAE Server, an empty array shall be
+            returned.
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: '#/components/schemas/DAAPolicy'
+                minItems: 0
         '307':
           $ref: 'TS29122_CommonData.yaml#/components/responses/307'
         '308':
@@ -79,7 +82,24 @@ paths:
       responses:
         '200':
           description: >
+            This status code is deprecated and the "201 Created" status code should be used
+            instead.
             OK. The DAA Policy is successfully created and a representation of the created
+            Individual DAA Policy resource shall be returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DAAPolResp'
+          headers:
+            Location:
+              description: >
+                Contains the URI of the created Individual DAA Policy resource.
+              required: true
+              schema:
+                type: string
+        '201':
+          description: >
+            Created. The DAA Policy is successfully created and a representation of the created
             Individual DAA Policy resource shall be returned.
           content:
             application/json:
@@ -169,7 +189,8 @@ paths:
                 '200':
                   description: >
                     OK. The DAA Events Notification is successfully received and acknowledged, and
-                    updated/additional DAA related event information is returned in the response body.
+                    updated/additional DAA related event information is returned in the response
+                    body.
                   content:
                     application/json:
                       schema:
@@ -286,8 +307,12 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/403'
         '404':
           $ref: 'TS29122_CommonData.yaml#/components/responses/404'
-        '406':
-          $ref: 'TS29122_CommonData.yaml#/components/responses/406'
+        '411':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/411'
+        '413':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/413'
+        '415':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/415'
         '429':
           $ref: 'TS29122_CommonData.yaml#/components/responses/429'
         '500':
@@ -333,8 +358,12 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/403'
         '404':
           $ref: 'TS29122_CommonData.yaml#/components/responses/404'
-        '406':
-          $ref: 'TS29122_CommonData.yaml#/components/responses/406'
+        '411':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/411'
+        '413':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/413'
+        '415':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/415'
         '429':
           $ref: 'TS29122_CommonData.yaml#/components/responses/429'
         '500':
@@ -365,8 +394,6 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/403'
         '404':
           $ref: 'TS29122_CommonData.yaml#/components/responses/404'
-        '406':
-          $ref: 'TS29122_CommonData.yaml#/components/responses/406'
         '429':
           $ref: 'TS29122_CommonData.yaml#/components/responses/429'
         '500':
@@ -462,6 +489,13 @@ components:
       properties:
         uasId:
           $ref: 'TS29257_UAE_C2OperationModeManagement.yaml#/components/schemas/UasId'
+        targetUasIds:
+          type: array
+          items:
+            $ref: 'TS29257_UAE_C2OperationModeManagement.yaml#/components/schemas/UasId'
+          minItems: 1
+        ldgsArea:
+          $ref: 'TS29257_UAE_ChangeUSSManagement.yaml#/components/schemas/ServArea'
         notifUri:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/Uri'
         daaAppPol:
@@ -476,6 +510,13 @@ components:
         Represents the parameters to request the modification of a DAA Policy.
       type: object
       properties:
+        targetUasIds:
+          type: array
+          items:
+            $ref: 'TS29257_UAE_C2OperationModeManagement.yaml#/components/schemas/UasId'
+          minItems: 1
+        ldgsArea:
+          $ref: 'TS29257_UAE_ChangeUSSManagement.yaml#/components/schemas/ServArea'
         notifUri:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/Uri'
         daaAppPol:
@@ -487,8 +528,17 @@ components:
       properties:
         polContainer:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/Bytes'
+        daaTriggThresholds:
+          $ref: '#/components/schemas/DAATriggThresholds'
+        validity:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
+        repReqs:
+          $ref: 'TS29523_Npcf_EventExposure.yaml#/components/schemas/ReportingInformation'
       anyOf:
         - required: [polContainer]
+        - required: [daaTriggThresholds]
+        - required: [validity]
+        - required: [repReqs]
 
     InformDAAEventsReq:
       description: Represents the parameters to report DAA related event(s).
@@ -530,8 +580,6 @@ components:
           items:
             $ref: '#/components/schemas/DAAEvent'
           minItems: 1
-        suppFeat:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
       required:
         - uasId
         - daaEventsInfo
@@ -544,9 +592,35 @@ components:
           $ref: 'TS29257_UAE_C2OperationModeManagement.yaml#/components/schemas/UasId'
         uasLocInfo:
           $ref: 'TS29122_MonitoringEvent.yaml#/components/schemas/LocationInfo'
+        alert:
+          $ref: '#/components/schemas/Alert'
+        entryTime:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DateTime'
+        exitTime:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DateTime'
       required:
         - uasId
         - uasLocInfo
+
+    DAATriggThresholds:
+      description: Represents the threshold(s) used to trigger LDGS-based DAA.
+      type: object
+      properties:
+        upperDistThresh:
+          $ref: 'TS29257_UAE_UAVDynamicInfo.yaml#/components/schemas/UavDistance'
+        lowerDistThresh:
+          $ref: 'TS29257_UAE_UAVDynamicInfo.yaml#/components/schemas/UavDistance'
+      anyOf:
+        - required: [upperDistThresh]
+        - required: [lowerDistThresh]
+
+
+# SIMPLE DATA TYPES
+#
+
+#
+# ENUMERATIONS
+#
 
     DAAPolConfigStatus:
       anyOf:
@@ -563,3 +637,22 @@ components:
         Possible values are:
         - SUCCESSFUL: Indicates that the DAA Policy configuration was successful.
         - NOT_SUCCESSFUL: Indicates that the DAA Policy configuration was not successful.
+
+    Alert:
+      anyOf:
+        - type: string
+          enum:
+          - RISK_OF_COLLISION
+          - COLLISION_DETECTED
+          - COLLISION_RESOLVED
+        - type: string
+          description: >
+            This string provides forward-compatibility with future extensions to the enumeration
+            and is not used to encode content defined in the present version of this API.
+      description: |
+        Represents the LDGS-based DAA related alert.  
+        Possible values are:
+        - RISK_OF_COLLISION: Indicates that the LDGS-based DAA related alert is risk of collision.
+        - COLLISION_DETECTED: Indicates that the LDGS-based DAA related alert is collision detected.
+        - COLLISION_RESOLVED: Indicates that the LDGS-based DAA related alert is collision (or risk
+          of collision) resolved.

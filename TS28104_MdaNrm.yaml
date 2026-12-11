@@ -1,10 +1,10 @@
 openapi: 3.0.1
 info:
   title: MDA NRM
-  version: 18.3.0
+  version: 19.3.0
   description: >-
     OAS 3.0.1 specification of the MDA NRM
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
     All rights reserved.
 externalDocs:
   description: 3GPP TS 28.104; MDA 
@@ -14,14 +14,44 @@ components:
   schemas:
 
 #-------- Definition of types-----------------------------------------------------
+    MDAType:
+      type: string
+      enum:
+        - COVERAGE_ANALYTICS_COVERAGE_PROBLEM_ANALYSIS
+        - COVERAGE_ANALYTICS_PAGING_OPTIMIZATION
+        - SLS_ANALYSIS_SERVICE_EXPERIENCE_ANALYSIS
+        - SLS_ANALYSIS_NETWORK_SLICE_THROUGHPUT_ANALYSIS
+        - SLS_ANALYSIS_NETWORK_SLICE_TRAFFIC_ANALYSIS
+        - SLS_ANALYSIS_E2E_LATENCY_ANALYSIS
+        - SLS_ANALYSIS_NETWORK_SLICE_LOAD_ANALYSIS
+        - UE_THROUGHPUT_ANALYSIS_TRAFFIC_CONGESTION_PROBLEM_ANALYSIS
+        - SLS_ANALYSIS_EDGE_APPLICATION_DEPLOYMENT_LOCATION_ANALYSIS
+        - SLS_ANALYSIS_EDGE_COMPUTING_PERFORMANCE_ANALYSIS
+        - SLS_ANALYSIS_TRAFFIC_CONGESTION_PREDICTION_ANALYSIS
+        - MDA_ASSISTED_FAULT_MANAGEMENT_FAILURE_PREDICTION
+        - MDA_ASSISTED_ENERGY_SAVING_ENERGY_SAVING_ANALYSIS
+        - MOBILITY_MANAGEMENT_ANALYTICS_MOBILITY_PERFORMANCE_ANALYSIS
+        - MOBILITY_MANAGEMENT_ANALYTICS_HANDOVER_OPTIMIZATION
+        - MAINTENANCE_MAINTENANCE_ANALYTICS
+        - MAINTENANCE_SOFTWARE_UPGRADE_VALIDATION_ANALYTICS
+        - RESOURCE_ANALYTICS_VIRTUALIZED_RESOURCE_UTILIZATION_ANALYSIS_NF
+        - RESOURCE_ANALYTICS_PHYSICAL_RESOURCE_UTILIZATION_ANALYSIS_NF
+        - RESOURCE_ANALYTICS_5GC_CONTROL_PLANE_CONGESTION_ANALYSIS
+        - PREDICTIONS_PM_DATA
+        - ATSSS_PERFORMANCE_TRAFFIC_STEERING_ANALYTICS
+        - CORRELATION_ANALYTICS_TRAINING_DATA_ANALYSIS
+        - CORRELATION_ANALYTICS_NF_SCALING_DIMENSIONING_DATA_ANALYSIS
+      
 
     MDATypes:
       type: array
+      uniqueItems: true
       items:
-        type: string
+        $ref: '#/components/schemas/MDAType'
 
     MDAOutputs:
       type: array
+      uniqueItems: true
       items:
         $ref: '#/components/schemas/MDAOutputPerMDAType'
 
@@ -34,16 +64,20 @@ components:
         - type: object
           properties:
             areaScope:
-              $ref: 'TS28623_ComDefs.yaml#/components/schemas/GeoArea'
+              type: array
+              uniqueItems: true
+              items:
+                $ref: 'TS28623_ComDefs.yaml#/components/schemas/GeoArea'
  
 
     MDAOutputPerMDAType:
       type: object
       properties:
         mDAType:
-          type: string
+          $ref: '#/components/schemas/MDAType'
         mDAOutputIEFilters:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/MDAOutputIEFilter'
 
@@ -55,7 +89,10 @@ components:
         filterValue:
           type: string
         threshold:
-          $ref: '#/components/schemas/ThresholdInfo'
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/ThresholdInfo'
         analyticsPeriod:
           $ref: '#/components/schemas/AnalyticsSchedule'
         timeOut:
@@ -77,8 +114,9 @@ components:
           properties:
             timeDurations:
               type: array
+              uniqueItems: true
               items:
-                $ref: 'TS28104_MdaReport.yaml#/components/schemas/TimeWindow'
+                $ref: 'TS28623_ComDefs.yaml#/components/schemas/TimeWindow'
         - type: object
           properties:
             granularityPeriod:
@@ -106,6 +144,7 @@ components:
             - type: number
               format: float
               minimum: 0
+
 
 #-------- Definition of types for name-containments ------
     SubNetwork-ncO-MdaNrm:
@@ -138,11 +177,17 @@ components:
                   properties:
                     supportedMDACapabilities:
                       $ref: '#/components/schemas/MDATypes'
+                    mLModelRefList:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
+                    aIMLInferenceFunctionRefList:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'  
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
         - type: object
           properties:
             MDARequest:
               $ref: '#/components/schemas/MDARequest-Multiple'
+            MDAReport:
+              $ref: '#/components/schemas/MDAReport-Multiple'
 
     MDARequest-Single:
       allOf:
@@ -167,7 +212,12 @@ components:
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTime'
                     recommendationFilter:
                       $ref: '#/components/schemas/AnalyticsScopeType'
-
+                    performanceThresholdInfo:
+                      type: array
+                      items:
+                        $ref: 'TS28623_ThresholdMonitorNrm.yaml#/components/schemas/ThresholdInfo'
+                    thresholdMonitorRefList:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'   
     MDAReport-Single:
       $ref: 'TS28104_MdaReport.yaml#/components/schemas/MDAReport'
 

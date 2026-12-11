@@ -2,14 +2,14 @@ openapi: 3.0.0
 
 info:
   title: 3gpp-monitoring-event
-  version: 1.3.0-alpha.5
+  version: 1.4.1
   description: |
     API for Monitoring Event.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
-  description: 3GPP TS 29.122 V18.5.0 T8 reference point for Northbound APIs
+  description: 3GPP TS 29.122 V19.7.0 T8 reference point for Northbound APIs
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.122/'
 
 security:
@@ -120,7 +120,7 @@ paths:
               $ref: '#/components/schemas/MonitoringEventSubscription'
       callbacks:
         notificationDestination:
-          '{request.body#/notificationDestination}':
+          '{$request.body#/notificationDestination}':
             post:
               requestBody:  # contents of the callback message
                 required: true
@@ -158,7 +158,7 @@ paths:
                 default:
                   $ref: 'TS29122_CommonData.yaml#/components/responses/default'
         UserConsentRevocationNotif:
-          '{request.body#/revocationNotifUri}':
+          '{$request.body#/revocationNotifUri}':
             post:
               requestBody:
                 required: true
@@ -319,7 +319,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MonitoringEventSubscription'
+                oneOf:
+                - $ref: '#/components/schemas/MonitoringEventSubscription'
+                - $ref: '#/components/schemas/MonitoringEventReports'
         '204':
           description: No Content (Successful update of the subscription)
         '307':
@@ -380,6 +382,21 @@ paths:
                 $ref: 'TS29571_CommonData.yaml#/components/schemas/PatchItem'
               minItems: 1
       responses:
+        '200':
+          description: >
+            OK. This status code may be used either:
+            Case 1: The Individual Monitoring Event Subscription resource is successfully modified
+            and a representation of the updated resource is returned in the response body.
+            Case 2: The monitoring event report(s) corresponding to the requested monitoring
+            event(s) are returned. This response is applicable only if the "enNB" feature is
+            supported and one-time reporting is requested for all the remaining subscribed event(s)
+            after modification.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/MonitoringEventSubscription'
+                - $ref: '#/components/schemas/MonitoringEventReports'
         '204':
           description: The resource was modified successfully.
         '307':
@@ -527,6 +544,8 @@ components:
           minItems: 2
         ipv4Addr:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/Ipv4Addr'
+        ipDomain:
+          type: string
         ipv6Addr:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/Ipv6Addr'
         dnn:
@@ -552,6 +571,28 @@ components:
         monitorExpireTime:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/DateTime'
         repPeriod:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
+        repTimeWin:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
+        enrgRepThres:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/EnergyInfo'
+          minProperties: 1
+          description: >
+            Contains the reporting thresholds of the Energy consumption information.
+            The key of the map shall be set to the value of the energy monitoring type, i.e., either
+            UE_ENERGY, UE_SNSSAI_ENERGY, PDU_SESSION_ENERGY or SERVICE_FLOW_ENERGY, to which
+            the energy reporting thresholds provided within the map value are related.
+            This attribute may contain more than one map element only in case several energy
+            monitoring types are subscribed via the monitoringType attribute and the addnMonTypes
+            attribute.
+            If there is only a single energy monitoring type that is subscribed, then a single map
+            element may be provided within this attribute, with its map key set to the value of the
+            monitoringType attribute.
+            This attribute shall be present only in case threshold-based reporting of the Energy
+            consumption information is requested.
+        repPeriodThres:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
         groupReportGuardTime:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
@@ -699,15 +740,21 @@ components:
           items:
             $ref: 'TS29572_Nlmf_Location.yaml#/components/schemas/RangingSlResult'
           minItems: 1
-        relatedUEs:
+        relatedUes:
           type: object
           additionalProperties:
-            $ref: 'TS29572_Nlmf_Location.yaml#/components/schemas/RelatedUE'
+            $ref: 'TS29572_Nlmf_Location.yaml#/components/schemas/RelatedUe'
           minProperties: 1
           description: >
             Contains a list of the related UE(s) for the ranging and sidelink positioning and the
             corresponding information.
             The key of the map shall be a any unique string set to the value.
+        flowDescs:
+          type: array
+          items:
+            $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/FlowDescription'
+          minItems: 1
+          description: Describes the application traffic service data flows.
       required:
         - notificationDestination
         - monitoringType
@@ -798,7 +845,7 @@ components:
           description: >
             If "monitoringType" is "LOSS_OF_CONNECTIVITY", this parameter shall be included
             if available to identify the reason why loss of connectivity is reported.
-            Refer to 3GPP TS 29.336 clause 8.4.58.
+            See also 3GPP TS 29.336 clause 8.4.58 for pre-5G.
         unavailPerDur:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
         maxUEAvailabilityTime:
@@ -819,6 +866,8 @@ components:
             If "monitoringType" is "ROAMING_STATUS", this parameter shall be set to "true"
             if the new serving PLMN is different from the HPLMN. Set to false or
             omitted otherwise.
+        pei:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Pei'
         failureCause:
           $ref: '#/components/schemas/FailureCause'
         eventTime:
@@ -855,6 +904,17 @@ components:
             if the specified UAV is in the monitoring area. Set to false or omitted otherwise.
         groupMembListChanges:
           $ref: '#/components/schemas/GroupMembListChanges'
+        sessInactiveTime:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
+        trafficInfo:
+          $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/TrafficInformation'
+        ueStrAndFwdSatInfos:
+          type: array
+          items:
+            $ref: '#/components/schemas/UeStrAndFwdSatInfo'
+          minItems: 1
+        energyInfoData:
+          $ref: '#/components/schemas/EnergyInfo'
       required:
         - monitoringType
 
@@ -974,6 +1034,8 @@ components:
           $ref: 'TS29572_Nlmf_Location.yaml#/components/schemas/VelocityEstimate'
         upCumEvtRep:
           $ref: '#/components/schemas/UpCumEvtRep'
+        localLocEst:
+          $ref: 'TS29572_Nlmf_Location.yaml#/components/schemas/LocalArea'
 
     FailureCause:
       description: Represents the reason of communication failure.
@@ -1035,6 +1097,8 @@ components:
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/MacAddr48'
           minItems: 1
+        ratType:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/RatType'
       required:
         - status
         - pdnType
@@ -1167,6 +1231,36 @@ components:
         upLocRepStat:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
 
+    UeStrAndFwdSatInfo:
+      description: Contains the Store and Forward operation information for satellite access.
+      type: object
+      properties:
+        ueStrAndFwdStatus:
+          $ref: '#/components/schemas/UeStrAndFwdStatus'
+        externalId:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/ExternalId'
+        msisdn:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/Msisdn'
+        estTime:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
+        fLinkAvail:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
+      required:
+        - ueStrAndFwdStatus
+      oneOf:
+      - required: [externalId]
+      - required: [msisdn]
+
+    EnergyInfo:
+      description: Contains the Energy consumption information for the UE.
+      type: object
+      properties:
+        energy:
+          format: float
+          type: number
+          minimum: 0
+      required:
+        - energy
 
 #
 # ENUMS
@@ -1191,7 +1285,15 @@ components:
           - AREA_OF_INTEREST
           - GROUP_MEMBER_LIST_CHANGE
           - APPLICATION_START
-          - APPLICATION STOP
+          - APPLICATION_STOP
+          - SESSION_INACTIVITY_TIME
+          - TRAFFIC_VOLUME
+          - UL_DL_DATA_RATE
+          - STR_FWD_SAT_INFO
+          - UE_ENERGY
+          - PDU_SESSION_ENERGY
+          - SERVICE_FLOW_ENERGY
+          - UE_SNSSAI_ENERGY
       - type: string
         description: >
           This string provides forward-compatibility with future
@@ -1216,15 +1318,18 @@ components:
         - NUMBER_OF_UES_IN_AN_AREA: The SCS/AS requests to be notified the number of UEs in a given
           geographic area
         - PDN_CONNECTIVITY_STATUS: The SCS/AS requests to be notified when the 3GPP network detects
-          that the UE’s PDN connection is set up or torn down
-        - DOWNLINK_DATA_DELIVERY_STATUS: The AF requests to be notified when the 3GPP network detects that the downlink data delivery status is changed.
+          that the UE’s PDN connection is set up or torn down. When the "EnPduSesRatType" feature is
+          supported, the AF also requests to report the new RAT Type when RAT Type is changed or the
+          current RAT Type when the PDU Session is established or released.
+        - DOWNLINK_DATA_DELIVERY_STATUS: The AF requests to be notified when the 3GPP network
+          detects that the downlink data delivery status is changed.
         - API_SUPPORT_CAPABILITY: The SCS/AS requests to be notified of the availability of support
           of service APIs.
         - NUM_OF_REGD_UES: The AF requests to be notified of the current number of registered UEs
           for a network slice.
         - NUM_OF_ESTD_PDU_SESSIONS: The AF requests to be notified of the current number of
           established PDU Sessions for a network slice.
-        - AREA_OF_INTEREST: The SCS/AS requests to be notified when the UAV moves in or
+        - AREA_OF_INTEREST: The SCS/AS requests to be notified when the UE(i.e. UAV) moves in or
           out of the geographic area.
         - GROUP_MEMBER_LIST_CHANGE: The AF requests to be notified of the changes to a group members
           list.
@@ -1232,6 +1337,20 @@ components:
           has been detected.
         - APPLICATION_STOP: The AF requests to be notified about the stop of application traffic
           has been detected.
+        - SESSION_INACTIVITY_TIME: The AF requests to be notified of session inactivity time of the
+          measured UE PDU Session.
+        - TRAFFIC_VOLUME: The AF requests to be notified of traffic volume of the measured UE.
+        - UL_DL_DATA_RATE: The AF requests to be notified of uplink and downlink data rate of the
+          measured UE.
+        - STR_FWD_SAT_INFO: The SCS/AS requests to be notified of the support of Store and
+          Forward Satellite Operation.
+        - UE_ENERGY: The AF requests to be notified about the total energy consumed by the UE.
+        - PDU_SESSION_ENERGY: The AF requests to be notified about the total energy consumed
+          by a PDU session of a UE.
+        - SERVICE_FLOW_ENERGY: The AF requests to be notified about the total energy consumed
+          by an application or service data flow of an application traffic of a UE.
+        - UE_SNSSAI_ENERGY: The AF requests to be notified about the total energy consumed
+          by a UE in an S-NSSAI.
 
     ReachabilityType:
       anyOf:
@@ -1324,6 +1443,7 @@ components:
         enum:
           - CREATED
           - RELEASED
+          - RAT_TYPE_CHANGED
       - type: string
         description: >
           This string provides forward-compatibility with future
@@ -1334,6 +1454,7 @@ components:
         Possible values are
         - CREATED: The PDN connection is created.
         - RELEASED: The PDN connection is released.
+        - RAT_TYPE_CHANGED: Indicates the RAT Type is changed for an established PDU Session.
 
     PdnType:
       anyOf:
@@ -1384,6 +1505,7 @@ components:
             - NOT_REGISTED_UE
             - UNSPECIFIED
             - REQUESTED_AREA_NOT_ALLOWED
+            - INVALID_USER_PLANE_ADDRESS_INFO
         - type: string
           description: >
             This string provides forward-compatibility with future extensions to the enumeration but
@@ -1397,6 +1519,9 @@ components:
           - UNSPECIFIED: Unspecified.
           - REQUESTED_AREA_NOT_ALLOWED: The location request is rejected because the location area
             requested by the AF for area event reporting is not allowed.
+          - INVALID_USER_PLANE_ADDRESS_INFO: The location request is rejected because the user plane
+            address info provided by the AF for location reporting over user plane between the UE
+            and AF is invalid.
 
     SubType:
       anyOf:
@@ -1424,3 +1549,20 @@ components:
             This string provides forward-compatibility with future extensions to the enumeration but
             is not used to encode content defined in the present version of this API.
       description: Indicates the NSAC reporting format.
+
+    UeStrAndFwdStatus:
+      anyOf:
+        - type: string
+          enum:
+            - IN_SF_MODE
+            - OUT_OF_SF_MODE
+        - type: string
+          description: >
+            This string provides forward-compatibility with future extensions to the enumeration but
+            is not used to encode content defined in the present version of this API.
+      description: |
+        Represents the Store and Forward mode status of the UE.
+        Possible values are
+        - IN_SF_MODE: Indicates that the UE is registered in Store and Forward mode.
+        - OUT_OF_SF_MODE: Indicates that the UE is moving from Store and Forward mode to not
+          registered in Store and Forward mode.

@@ -1,15 +1,15 @@
 openapi: 3.0.0
 
 info:
-  version: '1.3.0-alpha.5'
+  version: '1.4.1'
   title: 'Nudm_PP'
   description: |
     Nudm Parameter Provision Service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
-  description: 3GPP TS 29.503 Unified Data Management Services, version 18.5.0
+  description: 3GPP TS 29.503 Unified Data Management Services, version 19.6.0
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.503/'
 
 servers:
@@ -26,11 +26,11 @@ security:
 
 paths:
   /{ueId}/pp-data:
-    patch:
-      summary: provision parameters
-      operationId: Update
+    get:
+      summary: Get Parameter Provisioning Data
+      operationId: Get PP Data
       tags:
-        - Subscription Data Update
+        - Parameter Provisioning Data (Document)
       parameters:
         - name: ueId
           in: path
@@ -40,6 +40,73 @@ paths:
             anyOf:
               - $ref: 'TS29571_CommonData.yaml#/components/schemas/VarUeId'
               - $ref: 'TS29503_Nudm_SDM.yaml#/components/schemas/ExtGroupId'
+        - name: af-instance-id
+          in: query
+          description: Application Function Instance Identifier
+          schema:
+            type: string
+        - name: mtc-provider-information
+          in: query
+          description: MTC Provider Information
+          schema:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/MtcProviderInformation'
+        - name: supported-features
+          in: query
+          description: Features required to be supported by the target NF
+          schema:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
+      responses:
+        '200':
+          description: Expected response to a valid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PpData'
+        '400':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/400'
+        '401':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/401'
+        '403':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/403'
+        '404':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/404'
+        '406':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/406'
+        '429':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/429'
+        '500':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/500'
+        '502':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/502'
+        '503':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/503'
+        default:
+          description: Unexpected error
+
+    patch:
+      summary: provision parameters
+      operationId: Update
+      tags:
+        - Parameter Provisioning Data (Document)
+      parameters:
+        - name: ueId
+          in: path
+          description: Identifier of the UE
+          required: true
+          schema:
+            anyOf:
+              - $ref: 'TS29571_CommonData.yaml#/components/schemas/VarUeId'
+              - $ref: 'TS29503_Nudm_SDM.yaml#/components/schemas/ExtGroupId'
+        - name: af-instance-id
+          in: query
+          description: Application Function Instance Identifier
+          schema:
+            type: string
+        - name: mtc-provider-information
+          in: query
+          description: MTC Provider Information
+          schema:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/MtcProviderInformation'
         - name: supported-features
           in: query
           description: Features required to be supported by the target NF
@@ -84,6 +151,7 @@ paths:
           $ref: 'TS29571_CommonData.yaml#/components/responses/503'
         default:
           description: Unexpected error
+
   /5g-vn-groups/{extGroupId}:
     put:
       summary: create a 5G VN Group
@@ -353,6 +421,11 @@ paths:
           required: true
           schema:
             type: string
+        - name: mtc-provider-information
+          in: query
+          description: MTC Provider Information
+          schema:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/MtcProviderInformation'
       responses:
         '204':
           description: Expected response to a valid request
@@ -396,6 +469,11 @@ paths:
           required: true
           schema:
             type: string
+        - name: mtc-provider-information
+          in: query
+          description: MTC Provider Information
+          schema:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/MtcProviderInformation'
         - name: supported-features
           in: query
           description: Features required to be supported by the target NF
@@ -619,9 +697,10 @@ components:
 
   schemas:
 
-# COMPLEX TYPES:
+# STRUCTURED TYPES:
 
     PpData:
+      description: Contains PP Data
       type: object
       properties:
         communicationCharacteristics:
@@ -655,9 +734,19 @@ components:
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/SliceUsageControlInfo'
           minItems: 1
+        rangingSlPrivacy:
+          $ref: '#/components/schemas/RangingSlPrivacy'
+        cagProvisionInfo:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/CagProvisionInformation'
+        staticUeIpAddressParams:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaticUeIpAddressParams'
+          minItems: 1
       nullable: true
 
     MbsAssistanceInfo:
+      description: Contains MBS Assistance Info
       type: object
       properties:
         mbsSessionId:
@@ -671,6 +760,7 @@ components:
         - mbsSessionId
 
     CommunicationCharacteristics:
+      description: Contains Communication Characteristics
       type: object
       properties:
         ppSubsRegTimer:
@@ -685,9 +775,13 @@ components:
           $ref: '#/components/schemas/PpMaximumResponseTime'
         ppMaximumLatency:
           $ref: '#/components/schemas/PpMaximumLatency'
+        ppMpsMsgIndication:
+          type: boolean
+          default: false
       nullable: true
 
     PpSubsRegTimer:
+      description: Contains AF provisionedSubscribed periodic registration timer
       type: object
       required:
         - subsRegTimer
@@ -707,6 +801,7 @@ components:
       nullable: true
 
     PpActiveTime:
+      description: Contains AF provisioned active time
       type: object
       required:
         - activeTime
@@ -726,6 +821,7 @@ components:
       nullable: true
 
     5GVnGroupConfiguration:
+      description: Contains 5G Vn Group Configuration
       type: object
       properties:
         5gVnGroupData:
@@ -783,6 +879,7 @@ components:
           nullable: true
 
     5GVnGroupData:
+      description: Contains 5G Vn Group Data
       type: object
       required:
         - dnn
@@ -817,8 +914,12 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Fqdn'
         5gVnGroupCommunicationInd:
           type: boolean
+        5gVnGroupCommunicationType:
+          $ref: '#/components/schemas/5GVnGroupCommunicationType'
         maxGroupDataRate:
           $ref: '#/components/schemas/MaxGroupDataRate'
+        upSecurity:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/UpSecurity'
 
     5GVnGroupDataModification:
       description: >
@@ -854,6 +955,8 @@ components:
         5gVnGroupCommunicationInd:
           type: boolean
           nullable: true
+        5gVnGroupCommunicationType:
+          $ref: '#/components/schemas/5GVnGroupCommunicationType'
         maxGroupDataRate:
           type: object
           nullable: true
@@ -862,6 +965,7 @@ components:
       nullable: true
 
     ExpectedUeBehaviour:
+      description: Contains Expected UE Behaviour
       type: object
       required:
         - afInstanceId
@@ -901,6 +1005,7 @@ components:
       nullable: true
 
     LocationArea:
+      description: Contains Location Area
       type: object
       properties:
         geographicAreas:
@@ -921,6 +1026,7 @@ components:
           $ref: '#/components/schemas/UmtTime'
 
     UmtTime:
+      description: Contains Umt Time
       type: object
       required:
         - timeOfDay
@@ -963,6 +1069,7 @@ components:
           minItems: 1
 
     EcRestriction:
+      description: Contains Enhanced Coverage Restriction Parameters
       type: object
       required:
         - afInstanceId
@@ -982,6 +1089,9 @@ components:
       nullable: true
 
     PlmnEcInfo:
+      description: >
+        Contains serving PLMNs where Enhanced Coverage shall be allowed and the detailed
+        enhanced coverage restriction configuration under per the PLMN.
       type: object
       required:
         - plmnId
@@ -996,6 +1106,7 @@ components:
 
 
     PpDlPacketCountExt:
+      description: Contains AF provisioned DL Buffering Suggested Packet Count Extension
       type: object
       required:
         - afInstanceId
@@ -1016,6 +1127,7 @@ components:
       nullable: true
 
     PpMaximumResponseTime:
+      description: Contains AF provisioned Maximum Response Time
       type: object
       required:
         - maximumResponseTime
@@ -1035,6 +1147,7 @@ components:
       nullable: true
 
     PpMaximumLatency:
+      description: Contains AF provisioned Maximum Latency
       type: object
       required:
         - maximumLatency
@@ -1054,6 +1167,7 @@ components:
       nullable: true
 
     LcsPrivacy:
+      description: Contains LCS Privacy Parameters
       type: object
       properties:
         afInstanceId:
@@ -1077,6 +1191,7 @@ components:
       nullable: true
 
     PpDataEntry:
+      description: Contains Provisioning Parameter Data Entry
       type: object
       properties:
         communicationCharacteristics:
@@ -1114,9 +1229,12 @@ components:
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/SliceUsageControlInfo'
           minItems: 1
+        cagProvisionInfo:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/CagProvisionInformation'
       nullable: true
 
     CommunicationCharacteristicsAF:
+      description: Contains Communication Characteristics per AF
       type: object
       properties:
         ppDlPacketCount:
@@ -1125,9 +1243,13 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
         maximumLatency:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
+        epsAppliedInd:
+          type: boolean
+          default: false
       nullable: true
 
     EcsAddrConfigInfo:
+      description: Contains ECS Address Configuration Information
       type: object
       properties:
         ecsServerAddr:
@@ -1138,9 +1260,35 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnn'
         snssai:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
+        ecsAuthMethods:
+          type: array
+          items:
+            $ref: '#/components/schemas/EcsAuthMethod'
+          minItems: 1
+        supportedPlmns:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupportedPlmn'
+          minItems: 1
       nullable: true
 
+    SupportedPlmn:
+      description: Contains Information about the PLMN and associated ECSPs
+      type: object
+      required:
+        - plmnId
+      properties:
+        plmnId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnId'
+        ecspIds:
+          type: array
+          items:
+            type: string
+          minItems: 1
+
+
     5MbsAuthorizationInfo:
+      description: Contains 5MBS Session Authorization Information
       type: object
       properties:
         5mbsSessionIds:
@@ -1151,6 +1299,7 @@ components:
       nullable: true
 
     MulticastMbsGroupMemb:
+      description: Contains Multicast MBS group membership management
       type: object
       required:
         - multicastGroupMemb
@@ -1167,6 +1316,7 @@ components:
 
 
     DnnSnssaiSpecificGroup:
+      description: Contains DNN and S-NSSAI specific Group
       type: object
       required:
         - dnn
@@ -1186,6 +1336,7 @@ components:
       nullable: true
 
     AfReqDefaultQoS:
+      description: Contains AF-requested default QoS
       type: object
       required:
         - 5qi
@@ -1200,6 +1351,7 @@ components:
 
 
     ExpectedUeBehaviourExtension:
+      description: Contains Expected UE Behaviour Parameters
       type: object
       required:
         - afInstanceId
@@ -1220,6 +1372,7 @@ components:
       nullable: true 
 
     AppSpecificExpectedUeBehaviour:
+      description: Contains Application Specific Expected UE Behaviour Data
       type: object
       required:
         - afInstanceId
@@ -1251,19 +1404,78 @@ components:
 
     GpsiInfo:
       description: >
-        In this version of this specificiaiton, this data type does not contain any attributes,
+        In this version of this specification, this data type does not contain any attributes,
         it is used to convey an empty JSON objects as the value of the entries in the membersData map.
       type: object
       nullable: true
+
+    RangingSlPrivacy:
+      description: Contains Ranging and Sidelink Privacy Data
+      type: object
+      properties:
+        afInstanceId:
+          type: string
+        referenceId:
+          $ref: 'TS29503_Nudm_EE.yaml#/components/schemas/ReferenceId'
+        rslppi:
+          $ref: 'TS29503_Nudm_SDM.yaml#/components/schemas/Rslppi'
+      nullable: true
+
+    StaticUeIpAddressParams:
+      description: Static IP address(es), per-DNN, per-S-NSSAI, for a UE (GPSI)
+      type: object
+      required:
+        - dnn
+        - snssai
+        - ipAddresses
+      properties:
+        dnn:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnn'
+        snssai:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
+        ipAddresses:
+          type: array
+          items:
+            $ref: 'TS29503_Nudm_SDM.yaml#/components/schemas/IpAddress'
+          minItems: 1
+          maxItems: 2
 
 
 # SIMPLE TYPES:
 
 
     PpDlPacketCount:
+      description: Contains PP DL Packet Count
       type: integer
       nullable: true
 
 
 
 # ENUMS:
+
+
+    5GVnGroupCommunicationType:
+      description: indicates the type of the 5G VN group associated with 5G VN group communication.
+      anyOf:
+        - type: string
+          enum:
+            - WITH_N6_BASED_FORWARDING
+            - WITHOUT_N6_BASED_FORWARDING
+        - type: string
+          description: >
+            This string provides forward-compatibility with future extensions to the enumeration
+            and is not used to encode content defined in the present version of this API.
+
+    EcsAuthMethod:
+      description: Contains the ECS Authentication Methods.
+      anyOf:
+        - type: string
+          enum:
+            - TLS_CLIENT_SERVER_CERTIFICATE
+            - TLS_AKMA
+            - TLS_GBA
+        - type: string
+          description: >
+            This string provides forward-compatibility with future
+            extensions to the enumeration but is not used to encode
+            content defined in the present version of this API.

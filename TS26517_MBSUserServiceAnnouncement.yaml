@@ -2,14 +2,14 @@ openapi: 3.0.0
 
 info:
   title: 'MBS User Service Announcement'
-  version: 1.2.0
+  version: 2.2.3
   description: |
     MBS User Service Announcement Element units.
-    © 2023, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
     All rights reserved.
 
 externalDocs:
-  description: 3GPP TS 26.517 V17.4.0; 5G Multicast-Broadcast User Services; Protocols and Formats
+  description: 3GPP TS 26.517 V19.3.0; 5G Multicast-Broadcast User Services; Protocols and Formats
   url: http://www.3gpp.org/ftp/Specs/archive/26_series/26.517/
 paths:
   /user-service-descriptions:
@@ -21,17 +21,21 @@ paths:
         - in: query
           name: service-class
           schema:
-            type: string
-          required: true
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
           description: 'Filter for User Service Descriptions tagged with the supplied service class term identifier expressed as a fully-qualified URI string from a controlled vocabulary'
+        - in: query
+          name: profile
+          schema:
+            type: string
+          description: 'Filter for User Service Descriptions tagged with the supplied conformance profile term identifier expressed as a fully-qualified URI string from a controlled vocabulary'
       responses:
         '200':
           # OK
           description: "Success"
           content:
-            application/json:
+            multipart/related:
               schema:
-                $ref: '#/components/schemas/UserServiceDescriptions'
+                type: string
         '204':
           # No Content (no matching User Service Descriptions)
           description: "No Matches Found"
@@ -61,9 +65,9 @@ paths:
           # OK
           description: "Success"
           content:
-            application/json:
+            multipart/related:
               schema:
-                $ref: '#/components/schemas/UserServiceDescription'
+                type: string
         '404':
           # Not Found
           $ref: 'TS29571_CommonData.yaml#/components/responses/404'
@@ -79,61 +83,110 @@ paths:
 components:
   schemas:
     UserServiceDescriptions:
-      type: array
-      items:
-        $ref: '#/components/schemas/UserServiceDescription'
-      minItems: 1
-
-    UserServiceDescription:
+      description: 'A document announcing one or more MBS User Services.'
       type: object
       properties:
-        name:
+        version:
+          type: integer
+          minimum: 1
+        userServiceDescriptions:
           type: array
           items:
-            type: string
-        serviceLanguage:
-          type: array
-          items: 
-            type: string
-        serviceId:
-          type: string
-        distributionSessionDescription:
-          $ref: '#/components/schemas/DistributionSessionDescription'
-        appServiceDescription:
-          $ref: '#/components/schemas/AppServiceDescription'
-        scheduleDescription:
-          $ref: '#/components/schemas/ScheduleDescription'
-        availabilityInfo:
-          $ref: '#/components/schemas/AvailabilityInformation'
+            $ref: '#/components/schemas/UserServiceDescription'
+          minItems: 1
       required:
-       - serviceId
+        - userServiceDescriptions
+
+    UserServiceDescription:
+      description: 'A description of a single MBS User Service.'
+      type: object
+      properties:
+        serviceIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
+          minItems: 1
+        class:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
+        names:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              lang:
+                type: string
+                pattern: '^[a-zA-Z]{3}$'
+                example: 'eng'
+            required:
+              - name
+              - lang
+          minItems: 1
+        descriptions:
+          type: array
+          items:
+            type: object
+            properties:
+              description:
+                type: string
+              lang:
+                type: string
+                pattern: '^[a-zA-Z]{3}$'
+                example: 'eng'
+            required:
+              - description
+              - lang
+          minItems: 1
+        serviceLanguage:
+          type: string
+          pattern: '^[a-zA-Z]{3}$'
+          example: 'eng'
+        distributionSessionDescriptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/DistributionSessionDescription'
+          minItems: 1
+        serviceScheduleDescriptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceScheduleDescription'
+          minItems: 1
+      required:
+        - serviceIds
+        - class
+        - distributionSessionDescriptions
 
     DistributionSessionDescription:
       type: object
       properties:
         distributionMethod:
           $ref: '#/components/schemas/DistributionMethod'
-        conformanceProfile:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
+        conformanceProfiles:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
+          minItems: 1
         sessionDescriptionLocator:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
-        objectRepairParameters:
-          $ref: '#/components/schemas/AssociatedProcedureDescription'
-        dataNetworkName:
-          type: string
-        mbsAppService:
+        applicationServiceDescriptions:
           type: array
           items:
-            $ref: '#/components/schemas/ApplicationService'
-        unicastAppServices:
+            $ref: '#/components/schemas/ApplicationServiceDescription'
+          minItems: 1
+        inSessionObjectRepairParameters:
+          $ref: '#/components/schemas/ObjectRepairParameters'
+        postSessionObjectRepairParameters:
+          $ref: '#/components/schemas/ObjectRepairParameters'
+        availabilityInfos:
           type: array
           items:
-            type: object
-            properties:
-              unicastAppService:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ApplicationService'
+            $ref: '#/components/schemas/AvailabilityInformation'
+          minItems: 1
+        securityDescription:
+          $ref: '#/components/schemas/SecurityDescription'
+        timeSynchronizationParameters:
+          $ref: '#/components/schemas/TimeSynchronizationParameters'
       required:
         - distributionMethod
         - sessionDescriptionLocator
@@ -141,173 +194,203 @@ components:
     DistributionMethod:
       anyOf:
         - type: string
-          enum: [OBJECT, PACKET]
+          enum:
+            - OBJECT
+            - PACKET
         - type: string
           description: >
             This string provides forward-compatibility with future
             extensions to the enumeration but is not used to encode
             content defined in the present version of this API.
 
-    AppServiceDescription:
+    ApplicationServiceDescription:
       type: object
       properties: 
-        mediaEntryPointLocator:
+        entryPointLocator:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
-        mimeType:
+        contentType:
           type: string
-        identicalContents:
-          type: array
-          items:
-            type: object
-            properties:
-              unicastAppService:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ApplicationService'
-                minItems: 2
-        alternativeContents:
-          type: array
-          items:
-              type: array
-              items:
-                  $ref: '#/components/schemas/ApplicationService'
-
-    ApplicationService:
-      type: object
-      properties:
-        basePattern:
-          type: string
+          pattern: '^[a-zA-Z]+\/[a-zA-Z]+$'
+          example: 'application/dash+xml'
       required:
-        - basePattern
+        - entryPointLocator
+        - contentType
 
     AvailabilityInformation:
-      type: array
-      items:
-        $ref: '#/components/schemas/AvailabilityInformationBinding'
-
-    AvailabilityInformationBinding:
       type: object
       properties:
-        mbsServiceArea:
+        mbsServiceAreas:
+          deprecated: true
           type: array
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/MbsServiceArea'
+          minItems: 1
+        targetServiceAreas:
+          type: array
+          items:
+            $ref: '#/components/schemas/TargetServiceArea'
+          minItems: 1
         mbsFSAId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/MbsFsaId'
-        radioFrequency:
+        nrParameters:
           type: array
           items:
-            type: integer
-            minimum: 0
+            $ref: '#/components/schemas/NrParameterSet'
+          minItems: 1
+        nrRedCapUEInfo:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NrRedCapUeInfo'
 
-    AssociatedProcedureDescription:
+    TargetServiceArea:
+      description: Target Service Area
       type: object
+      oneOf:
+        - required: [ncgiList]
+        - required: [taiList]
+        - required: [geographicAreaList]
       properties:
-        postObjectRepair:
-          $ref: '#/components/schemas/PostObjectRepair'
-        mbsObjectRepair:
-          $ref: '#/components/schemas/MbsObjectRepair'
-
-    PostObjectRepair:
-      type: object
-      properties:
-        serviceLocators:
+        ncgiList:
           type: array
           items:
-            $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Ncgi'
+          minItems: 1
+          description: List of NR Cell Identifiers
+        taiList:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Tai'
+          minItems: 1
+          description: List of Tracking Area Identifiers
+        geographicAreaList:
+          type: array
+          items:
+            anyOf:
+              - $ref: 'TS29572_Nlmf_Location.yaml#/components/schemas/Polygon'
+              - $ref: 'TS29572_Nlmf_Location.yaml#/components/schemas/PointUncertaintyCircle'
+          minItems: 1
+
+    NrParameterSet:
+      type: object
+      properties:
+        freqBandIndicator:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        aRFCNValue:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+      required:
+        - freqBandIndicator
+        - aRFCNValue
+
+    ObjectRepairParameters:
+      type: object
+      properties:
+        repairLimitPercentage:
+          $ref: 'TS26510_CommonData.yaml#/components/schemas/Percentage'
+        backOffParameters:
+          $ref: '#/components/schemas/BackOffParameters'
+        objectDistributionBaseLocator:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
+        objectRepairBaseLocator:
+          $ref: 'TS26510_CommonData.yaml#/components/schemas/AbsoluteUrl'
+
+    BackOffParameters:
+      type: object
+      properties:
         offsetTime:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
         randomTimePeriod:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
+      anyOf:
+        - required: [offsetTime]
+        - required: [randomTimePeriod]
 
-    MbsObjectRepair:
+    ServiceScheduleDescription:
       type: object
       properties:
-        sessionDescriptionURI:
+         id:
            type: string
+         version:
+           type: integer
+           minimum: 1
+         start:
+           $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
+         stop:
+           $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
+         repetitionRule:
+           $ref: '#/components/schemas/RepetitionRule'
+         cancelled:
+           type: boolean
+           default: false
+      required:
+        - id
+        - version
+      oneOf:
+        - required: [start, stop]
+        - required: [repetitionRule]
 
-    ScheduleDescription:
-      type: array
-      items:
-        $ref: '#/components/schemas/ServiceSchedule'
-
-    ServiceSchedule:
+    RepetitionRule:
       type: object
       properties:
-        sessionSchedule:
-          $ref: '#/components/schemas/SessionSchedule'
-        sessionScheduleOverride:
-          $ref: '#/components/schemas/SessionScheduleOverride'
-        objectSchedule:
-          $ref: '#/components/schemas/ObjectSchedule'
-        serviceId:
-          type: string
-        serviceClass:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
+        startTime:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
+        duration:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
+        repetitionInterval:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
       required:
-       - sessionSchedule
-       - serviceId
-       - serviceClass
+        - startTime
+        - duration
+        - repetitionInterval
 
-    SessionSchedule:
-      type: array
-      items:
-        type: object
-        properties:
-           start:
-             $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
-           stop:
-             $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
-           reoccurencePattern:
-             type: string
-           numberOfTimes:
-             type: integer
-             minimum: 1
-           reoccurenceStopTime:
-             type: string
-           index:
-             type: integer
-           fDTInstanceLocator:
-             $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
-        required:
-          - start
-          - stop
+    SecurityDescription:
+      type: object
+      properties:
+        mBSSFAddresses:
+          type: array
+          items:
+            $ref: 'TS26510_CommonData.yaml#/components/schemas/AbsoluteUrl'
+          minItems: 1
+        mBSServiceKeyInfo:
+          type: object
+          properties:
+            mBSId:
+              type: string
+            mBSDomainId:
+              type: string
+          required:
+            - mBSId
+            - mBSDomainId
+        uICCKeyManagement:
+          type: boolean
+        2GGBAallowed:
+          type: boolean
+        backOffParameters:
+          $ref: '#/components/schemas/BackOffParameters'
+      required:
+        - mBSSFAddresses
+        - mBSSessionKeyInfo
 
-    SessionScheduleOverride:
-      type: array
-      items: 
-        type: object
-        properties:
-          start:
-            $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
-          stop:
-            $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
-          index:
-            type: integer
-          cancelled:
-            type: boolean
-          sessionDescriptionLocator:
-            $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
+    TimeSynchronizationParameters:
+      type: object
+      properties:
+        ranTimeTransmitted:
+          type: boolean
+        timeServiceEndpoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimeServiceEndpointParameters'
+          minItems: 1
 
-    ObjectSchedule:
-      type: array
-      items:
-        type: object
-        properties:
-          objectLocator:
-            $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
-          sessionId:
-            type: string
-          objectEtag:
-            type: string
-          unicastOnly:
-            type: boolean
-          deliveryInfo:
-            type: array
-            items:
-              type: object
-              properties:
-                start:
-                  $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
-                stop:
-                  $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
+    TimeServiceEndpointParameters:
+      type: object
+      properties:
+        protocolScheme:
+          type: string
+          items:
+            $ref: 'TS26510_CommonData.yaml#/components/schemas/AbsoluteUrl'
+        endpoint:
+          type: string
+        accuracy:
+          type: integer
+          minimum: 1
+      required:
+        - protocolScheme
+        - endpoint

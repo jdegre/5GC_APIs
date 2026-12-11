@@ -1,10 +1,10 @@
 openapi: 3.0.1
 info:
   title: Provisioning MnS
-  version: 18.2.0
+  version: 19.2.0
   description: >-
     OAS 3.0.1 definition of the Provisioning MnS
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
     All rights reserved.
 externalDocs:
   description: 3GPP TS 28.532; Generic management services
@@ -192,6 +192,48 @@ paths:
                     application/json:
                       schema:
                         $ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'
+        notifyPotentialFaultyDataNodeTree:
+          '{request.body#/notificationRecipientAddress}':
+            post:
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/NotifyPotentialFaultyDataNodeTree'
+              responses:
+                '204':
+                  description: >-
+                    Success case ("204 No Content").
+                    The notification is successfully delivered. The response
+                    has no message body.
+                default:
+                  description: Error case.
+                  content:
+                    application/json:
+                      schema:
+                        $ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'
+        notifyDataNodeTreeSyncRecommended:
+          '{request.body#/notificationRecipientAddress}':
+            post:
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/NotifyDataNodeTreeSyncRecommended'
+              responses:
+                '204':
+                  description: >-
+                    Success case ("204 No Content").
+                    The notification is successfully delivered. The response
+                    has no message body.
+                default:
+                  description: Error case.
+                  content:
+                    application/json:
+                      schema:
+                        $ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'
     get:
       summary: Reads one or multiple resources
       description: >-
@@ -203,13 +245,12 @@ paths:
           in: query
           description: >-
             This parameter extends the set of targeted resources beyond the base
-            resource identified with the path component of the URI. No scoping
-            mechanism is specified in the present document.
+            resource identified with the path component of the URI.
           required: false
-          schema:
-            $ref: '#/components/schemas/Scope'
-          style: form
-          explode: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Scope'
         - name: filter
           in: query
           description: >-
@@ -219,7 +260,7 @@ paths:
             are targeted.
           required: false
           schema:
-            $ref: 'TS28623_ComDefs.yaml#/components/schemas/Filter'
+            $ref: 'TS28623_ComDefs.yaml#/components/schemas/JexConditions'
         - name: attributes
           in: query
           description: >-
@@ -251,7 +292,10 @@ paths:
             select data nodes.
           required: false
           schema:
-            $ref: 'TS28623_ComDefs.yaml#/components/schemas/Filter'
+            oneOf:
+              - $ref: 'TS28623_ComDefs.yaml#/components/schemas/JexNodeSelectionBasic'
+              - $ref: 'TS28623_ComDefs.yaml#/components/schemas/JexNodeSelectionAdvanced'
+
       responses:
         '200':
           description: >-
@@ -344,11 +388,46 @@ paths:
         With HTTP DELETE one resource is deleted. The resources to be deleted is
         identified with the target URI.
       responses:
-        '200':
+        '204':
           description: >-
-            Success case ("200 OK").
+            Success case ("204 No Content").
             This status code is returned, when the resource has been successfully deleted.
             The response body is empty.
+        default:
+          description: Error case.
+          content:
+            application/json:
+              schema:
+                $ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponseDefault'
+  '/{URI-LDN-first-part}':
+    parameters:
+      - name: URI-LDN-first-part
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      summary: Creates a complete single resource
+      description: >-
+        With HTTP POST a complete single resource is created. The identifier of the new
+        resource is assigned by the MnS producer.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resource'
+      responses:
+        '201':
+          description: >-
+            Success case ("201 Created").
+            This status code shall be returned when the resource is created.
+            The representation of the created resource is returned in the response
+            message body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resource'
         default:
           description: Error case.
           content:
@@ -365,6 +444,8 @@ components:
         - notifyMOIAttributeValueChanges
         - notifyEvent
         - notifyMOIChanges
+        - notifyPotentialFaultyDataNodeTree
+        - notifyDataNodeTreeSyncRecommended
     SourceIndicator:
       type: string
       enum:
@@ -399,7 +480,6 @@ components:
         - copy
         - move
         - test
-
     Resource:
       oneOf:
         - type: object
@@ -418,26 +498,7 @@ components:
               type: object
           required:
             - id
-        - anyOf:
-            - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/resources-genericNrm'
-            - $ref: 'TS28541_NrNrm.yaml#/components/schemas/resources-nrNrm'
-            - $ref: 'TS28541_5GcNrm.yaml#/components/schemas/resources-5gcNrm'
-            - $ref: 'TS28541_SliceNrm.yaml#/components/schemas/resources-sliceNrm'
-            - $ref: 'TS28536_CoslaNrm.yaml#/components/schemas/resources-coslaNrm'            
-            - $ref: 'TS28312_IntentNrm.yaml#/components/schemas/resources-intentNrm'
-            - $ref: 'TS28104_MdaNrm.yaml#/components/schemas/resources-mdaNrm'
-            - $ref: 'TS28105_AiMlNrm.yaml#/components/schemas/resources-AiMlNrm'                           
-            - $ref: 'TS28538_EdgeNrm.yaml#/components/schemas/resources-edgeNrm'
-            - $ref: 'TS28317_RanScNrm.yaml#/components/schemas/resources-RanScNrm'   
-            - $ref: 'TS28623_FileManagementNrm.yaml#/components/schemas/resources-fileMgmtNrm'
-            - $ref: 'TS28623_ManagementDataCollectionNrm.yaml#/components/schemas/resources-mgmtDataCollectionNrm'
-            - $ref: 'TS28623_MnSRegistryNrm.yaml#/components/schemas/resources-mnSRegistryNrm'     
-            - $ref: 'TS28623_PmControlNrm.yaml#/components/schemas/resources-pmControlNrm'      
-            - $ref: 'TS28623_QoEMeasurementCollectionNrm.yaml#/components/schemas/resources-qoEMeasuremetCollectionNrm' 
-            - $ref: 'TS28623_SubscriptionControlNrm.yaml#/components/schemas/resources-subscriptionControlNrm'  
-            - $ref: 'TS28623_ThresholdMonitorNrm.yaml#/components/schemas/resources-thresholdMonitorNrm'   
-            - $ref: 'TS28623_TraceControlNrm.yaml#/components/schemas/resources-traceControlNrm'                                                                                                              
-            - $ref: 'TS28319_MsacNrm.yaml#/components/schemas/resources-msacNrm'
+        - $ref: 'TS28623_FeatureNrm.yaml#/components/schemas/resources-feature'
     Scope:
       type: object
       properties:
@@ -537,7 +598,7 @@ components:
             - specificProblem
           properties:
             specificProblem:
-              $ref: 'TS28532_FaultMnS.yaml#/components/schemas/SpecificProblem'
+              $ref: 'TS28111_FaultNrm.yaml#/components/schemas/SpecificProblem'
             additionalText:
               type: string
             additionalInformation:
@@ -553,6 +614,20 @@ components:
                 $ref: '#/components/schemas/MoiChange'
           required:
             - moiChanges
+    NotifyPotentialFaultyDataNodeTree:
+      allOf:
+        - $ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader'
+        - type: object
+          properties:
+            scope:
+              $ref: 'TS28623_SubscriptionControlNrm.yaml#/components/schemas/Scope'
+    NotifyDataNodeTreeSyncRecommended:
+      allOf:
+        - $ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader'
+        - type: object
+          properties:
+            scope:
+              $ref: 'TS28623_SubscriptionControlNrm.yaml#/components/schemas/Scope'
     PatchItem:
       type: object
       properties:

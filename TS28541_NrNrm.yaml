@@ -1,10 +1,10 @@
 openapi: 3.0.1
 info:
   title: NR NRM
-  version: 18.7.0
+  version: 19.6.0
   description: >-
     OAS 3.0.1 specification of the NR NRM
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
     All rights reserved.
 externalDocs:
   description: 3GPP TS 28.541; 5G NRM, NR NRM
@@ -19,6 +19,7 @@ components:
       type: integer
       minimum: 0
       maximum: 4294967295
+      format: int64
     GnbIdLength:
       type: integer
       minimum: 22
@@ -30,10 +31,13 @@ components:
       type: integer
       minimum: 0
       maximum: 68719476735
+      format: int64
     GnbCuUpId:
       type: integer
       minimum: 0
       maximum: 68719476735
+      format: int64
+      readOnly: true
 
     Sst:
       type: integer
@@ -48,8 +52,13 @@ components:
           type: string
           pattern: '^[A-Fa-f0-9]{6}$'
 
+    SatelliteId:
+      type: string
+      pattern: '^[0-9]{5}$'
+
     PlmnIdList:
       type: array
+      uniqueItems: true
       items:
         $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
     PlmnInfo:
@@ -63,66 +72,62 @@ components:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTime'          
     PlmnInfoList:
       type: array
+      uniqueItems: true
       items:
         $ref: '#/components/schemas/PlmnInfo'
-    cagId:
-      type: string
-    nid:
-      type: string
-    NpnIdentity:
+      minItems: 1
+    NPNIdentityList:
+      type: array
+      uniqueItems: true
+      items:
+        $ref: 'TS28623_GenericNrm.yaml#/components/schemas/NpnId-Type'
+      minItems: 1
+    GgNBId:
       type: object
-      oneOf:
-        - required: [ plmnId, cagidList ]
-        - required: [ plmnId, nidList ]       
       properties:
         plmnId:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
-        cagidList:
-          type: array
-          items:
-            $ref: '#/components/schemas/cagId'
-          minItems: 1
-          maxItems: 12  
-        nidList:
-          type: array
-          items:
-            $ref: '#/components/schemas/nid'
-          minItems: 1
-          maxItems: 12              
-    NpnIdentityList:
-      type: array
-      items:
-        $ref: '#/components/schemas/NpnIdentity'
-    GGnbId:
-        type: string
-        pattern: '^[0-9]{3}[0-9]{2,3}-(22|23|24|25|26|27|28|29|30|31|32)-[0-9]{1,10}'
-    GEnbId:
-        type: string
-        pattern: '^[0-9]{3}[0-9]{2,3}-(18|20|21|22)-[0-9]{1,7}'
+        gnbIdLength:
+          $ref: '#/components/schemas/GnbIdLength'
+        gnbId:
+          $ref: '#/components/schemas/GnbId'
+    GeNBId:
+      type: object
+      properties:
+        plmnId:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
+        enbId:
+          type: integer
+          minimum: 0
+          maximum: 4194303
 
-    GGnbIdList:
+    GgNBIdList:
         type: array
+        uniqueItems: true
         items: 
-          $ref: '#/components/schemas/GGnbId'
+          $ref: '#/components/schemas/GgNBId'
 
-    GEnbIdList:
+    GeNBIdList:
         type: array
+        uniqueItems: true
         items: 
-          $ref: '#/components/schemas/GEnbId'
+          $ref: '#/components/schemas/GeNBId'
 
     NrPci:
       type: integer
       maximum: 503
-    NrTac:
+    NRTAC:
       $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Tac'
-    NrTacList:
+    NRTACList:
       type: array
+      uniqueItems: true
       items:
         $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Tac'
     TaiList:
       type: array
+      uniqueItems: true
       items:
-        $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Tai' 
+        $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Tai'         
     BackhaulAddress:
       type: object
       properties:
@@ -133,82 +138,91 @@ components:
     MappingSetIDBackhaulAddress:
       type: object
       properties:
-        setID:
+        setId:
           type: integer
         backhaulAddress:
           $ref: '#/components/schemas/BackhaulAddress'
+    LoadTimeThreshold:
+      type: object
+      properties:
+        loadThreshold:
+          type: integer
+        timeDuration:
+          type: integer
     IntraRatEsActivationOriginalCellLoadParameters:
-      type: object
-      properties:
-        loadThreshold:
-          type: integer
-        timeDuration:
-          type: integer
+      $ref: '#/components/schemas/LoadTimeThreshold'
     IntraRatEsActivationCandidateCellsLoadParameters:
-      type: object
-      properties:
-        loadThreshold:
-          type: integer
-        timeDuration:
-          type: integer
+      $ref: '#/components/schemas/LoadTimeThreshold'
     IntraRatEsDeactivationCandidateCellsLoadParameters:
-      type: object
-      properties:
-        loadThreshold:
-          type: integer
-        timeDuration:
-          type: integer
+      $ref: '#/components/schemas/LoadTimeThreshold'
     EsNotAllowedTimePeriod:
       type: object
       properties:
-        startTimeandendTime:
+        startTime:
           type: string
-        periodOfDay:
+          description: >-
+            Time of day is in HH:MM or H:MM 24-hour format per UTC time zone.
+            Examples, 20:15, 20:15-08:00 (for 8 hours behind UTC).
+        endTime:
           type: string
-        daysOfWeekList:
+          description: >-
+            Time of day is in HH:MM or H:MM 24-hour format per UTC time zone.
+            Examples, 20:15, 20:15-08:00 (for 8 hours behind UTC).
+        daysOfWeek:
           type: string
-        listoftimeperiods:
-          type: string
+          enum:
+            - MONDAY
+            - TUESDAY
+            - WEDNESDAY
+            - THURSDAY
+            - FRIDAY
+            - SATURDAY
+            - SUNDAY
     InterRatEsActivationOriginalCellParameters:
-      type: object
-      properties:
-        loadThreshold:
-          type: integer
-        timeDuration:
-          type: integer
+      $ref: '#/components/schemas/LoadTimeThreshold'
     InterRatEsActivationCandidateCellParameters:
-      type: object
-      properties:
-        loadThreshold:
-          type: integer
-        timeDuration:
-          type: integer
+      $ref: '#/components/schemas/LoadTimeThreshold'
     InterRatEsDeactivationCandidateCellParameters:
-      type: object
-      properties:
-        loadThreshold:
-          type: integer
-        timeDuration:
-          type: integer
+      $ref: '#/components/schemas/LoadTimeThreshold'
 
     UeAccProbabilityDist:
+      type: array
+      items:
+        $ref: '#/components/schemas/UeAccProbability'
+    UeAccProbability:
       type: object
       properties:
         targetProbability:
           type: integer
-        numberofpreamblessent:
+          minimum: 0
+          maximum: 100
+        NumberOfPreamblesSent:
           type: integer
+          minimum: 0
+          maximum: 200
+
 
     UeAccDelayProbabilityDist:
+      type: array
+      uniqueItems: true
+      items:
+        $ref: '#/components/schemas/UeAccDelayProbability'
+
+    UeAccDelayProbability:
       type: object
       properties:
         targetProbability:
           type: integer
-        accessdelay:
+          minimum: 0
+          maximum: 100
+        accessDelay:
           type: integer
+          minimum: 10
+          maximum: 560
 
     NRPciList:
       type: array
+      uniqueItems: true
       items:
         $ref: '#/components/schemas/NrPci'
       minItems: 0
@@ -216,6 +230,7 @@ components:
 
     CSonPciList:
       type: array
+      uniqueItems: true
       items:
         $ref: '#/components/schemas/NrPci'
       minItems: 1
@@ -252,13 +267,12 @@ components:
         - IDLE
         - INACTIVE
         - ACTIVE
+      readOnly: true  
     CyclicPrefix:
       type: string
       enum:
-        - '15'
-        - '30'
-        - '60'
-        - '120'
+        - NORMAL
+        - EXTENDED
     TxDirection:
       type: string
       enum:
@@ -275,33 +289,32 @@ components:
       type: string
       enum:
         - INITIAL
+        - INITIAL_REDCAP
         - OTHER
-        - SUL
-
     IsESCoveredBy:
       type: string
       enum:
         - NO
         - PARTIAL
         - FULL
-    RrmPolicyMember:
+    RRMPolicyMember:
       type: object
       properties:
         plmnId:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
         snssai:
           $ref: '#/components/schemas/Snssai'
-    RrmPolicyMemberList:
+    RRMPolicyMemberList:
       type: array
+      uniqueItems: true
       items:
-        $ref: '#/components/schemas/RrmPolicyMember'
+        $ref: '#/components/schemas/RRMPolicyMember'
+      minItems: 1
     AddressWithVlan:
       type: object
       properties:
-        ipv4Address:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv4Addr'
-        ipv6Address:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv6Addr'
+        iPAddress:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/IpAddr'
         vlanId:
           type: integer
           minimum: 0
@@ -316,30 +329,10 @@ components:
           minimum: 0
           maximum: 65535
     RemoteAddress:
-      type: object
-      properties:
-        ipv4Address:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv4Addr'
-        ipv6Address:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv6Addr'
-
-    CellIndividualOffset:
-      type: object
-      properties:
-        rsrpOffsetSSB:
-          type: integer
-        rsrqOffsetSSB:
-          type: integer
-        sinrOffsetSSB:
-          type: integer
-        rsrpOffsetCSI-RS:
-          type: integer
-        rsrqOffsetCSI-RS:
-          type: integer
-        sinrOffsetCSI-RS:
-          type: integer
+      $ref: 'TS28623_ComDefs.yaml#/components/schemas/IpAddr'
     QOffsetRange:
       type: integer
+      default: 0
       enum:
         - -24
         - -22
@@ -372,23 +365,9 @@ components:
         - 3
         - 2
         - 1
-    QOffsetRangeList:
-      type: object
-      properties:
-        rsrpOffsetSSB:
-          $ref: '#/components/schemas/QOffsetRange'
-        rsrqOffsetSSB:
-          $ref: '#/components/schemas/QOffsetRange'
-        sinrOffsetSSB:
-          $ref: '#/components/schemas/QOffsetRange'
-        rsrpOffsetCSI-RS:
-          $ref: '#/components/schemas/QOffsetRange'
-        rsrqOffsetCSI-RS:
-          $ref: '#/components/schemas/QOffsetRange'
-        sinrOffsetCSI-RS:
-          $ref: '#/components/schemas/QOffsetRange'
     QOffsetFreq:
       type: number
+      default: 0      
     TReselectionNRSf:
       type: integer
       enum:
@@ -431,7 +410,6 @@ components:
       type: integer
       minimum: -1800
       maximum: 1800
-
     RSSetId:
       type: integer
       maximum: 4194303
@@ -453,11 +431,21 @@ components:
           type: integer
         rimRSCommonCarrierReferencePoint:
          type: integer
+         minimum: 0
+         maximum: 3279165
+
         rimRSStartingFrequencyOffsetIdList:
           type: array
+          uniqueItems: true
           items:
             type: integer
-
+            minimum: 0
+            maximum: 550
+          minItems: 1
+          maxItems: 4
+          description: > 
+            It is a list of configured frequency offsets in units of resource blocks. 
+            Only 1,2 or 4 number of elements allowed in the array.
     SequenceDomainPara:
       type: object
       properties:
@@ -465,22 +453,33 @@ components:
          type: integer
         rimRSScrambleIdListofRS1:
           type: array
+          uniqueItems: true
           items:
             type: integer
+            minimum: 0
+            maximum: 1023
+          minItems: 1
+          maxItems: 8
         nrofRIMRSSequenceCandidatesofRS2:
          type: integer
         rimRSScrambleIdListofRS2:
           type: array
+          uniqueItems: true
           items:
             type: integer
+            minimum: 0
+            maximum: 1023
+          minItems: 1
+          maxItems: 8
         enableEnoughNotEnoughIndication:
           type: string
           enum:
             - ENABLE
-            - DISABLE          
-        RIMRSScrambleTimerMultiplier:
+            - DISABLE
+          default: DISABLE                        
+        rIMRSScrambleTimerMultiplier:
           type: integer
-        RIMRSScrambleTimerOffset:
+        rIMRSScrambleTimerOffset:
           type: integer
 
     TimeDomainPara:
@@ -528,22 +527,26 @@ components:
           type: integer
         consecutiveRIMRS1List:
           type: array
+          uniqueItems: true
           items:
             type: integer
         consecutiveRIMRS2List:
           type: array
+          uniqueItems: true
           items:
             type: integer
         enablenearfarIndicationRS1:
           type: string
           enum:
             - ENABLE
-            - DISABLE          
+            - DISABLE
+          default: DISABLE                      
         enablenearfarIndicationRS2:
           type: string
           enum:
             - ENABLE
-            - DISABLE          
+            - DISABLE
+          default: DISABLE                      
 
     RimRSReportInfo:
       type: object
@@ -567,7 +570,8 @@ components:
           type: string
           enum:
             - ENABLE
-            - DISABLE          
+            - DISABLE
+          default: DISABLE                      
         reportInterval:
            type: integer
         nrofRIMRSReportInfo:
@@ -576,23 +580,24 @@ components:
           type: integer
         rimRSReportInfoList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/RimRSReportInfo'
-    TceMappingInfo:
+    TceIDMappingInfo:
       type: object
       properties:
-        TceIPAddress:
-          oneOf:
-            - $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv4Addr'
-            - $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv6Addr'
-        TceID:
+        tceIPAddress:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/IpAddr'
+        tceID:
           type: integer
-        PlmnTarget:
+        pLMNTarget:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
-    TceMappingInfoList:
+    TceIDMappingInfoList:
       type: array
+      uniqueItems: true
       items:
-        $ref: '#/components/schemas/TceMappingInfo'
+        $ref: '#/components/schemas/TceIDMappingInfo'
+      minItems: 1
     ResourceType:
       type: string
       enum:
@@ -608,12 +613,11 @@ components:
             type: integer
           minValue:
             type: integer
-
     NTNTAClist:
       type: array
+      uniqueItems: true
       items:
-        $ref: '#/components/schemas/NrTac'
-    
+        $ref: '#/components/schemas/NRTAC'  
     Ephemeris:
       type: object
       oneOf:
@@ -624,8 +628,7 @@ components:
         - epochTime
       properties:
         satelliteId:
-          type: string
-          pattern: '^[0-9]{5}$'
+          $ref: '#/components/schemas/SatelliteId'
         epochTime:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTime'
         positionVelocity:
@@ -635,34 +638,42 @@ components:
 
     EphemerisInfos:
       type: array
+      uniqueItems: true
       items:
         $ref: '#/components/schemas/Ephemeris'
+      minItems: 1
 
     PositionVelocity:
       type: object
       properties:
         positionX:
           type: integer
+          default: 0
           minimum: 0
           maximum: 604800
         positionY:
           type: integer
+          default: 0          
           minimum: 0
           maximum: 604800
         positionZ:
           type: integer
+          default: 0          
           minimum: 0
           maximum: 604800
         velocityVX:
           type: integer
+          default: 0          
           minimum: -131072
           maximum: 131071         
         velocityVY:
           type: integer
+          default: 0          
           minimum: -131072
           maximum: 131071           
         velocityVZ:
           type: integer
+          default: 0          
           minimum: -131072
           maximum: 131071
 
@@ -671,28 +682,142 @@ components:
       properties:
           semiMajorAxis:
             type: integer
+            default: 0            
             minimum: 0
             maximum: 8589934591 
+            format: int64
           eccentricity:
             type: integer
+            default: 0                 
             minimum: -524288
             maximum: 524287
           periapsis:
             type: integer
+            default: 0     
             minimum: 0
             maximum: 16777215
           longitude:
             type: integer
+            default: 0                 
             minimum: 0
             maximum: 2097151
           inclination:
             type: integer
+            default: 0                 
             minimum: -524288
             maximum: 524287
           meanAnomaly:
             type: integer
+            default: 0                 
             minimum: 0
             maximum: 16777215
+
+    MappedCellIdInfo:
+      type: object
+      properties:
+        ntnGeoArea:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/GeoArea'
+        mappedCellId:
+          $ref: 'TS28541_5GcNrm.yaml#/components/schemas/Ncgi'
+    MappedCellIdInfoList:
+      type: array
+      uniqueItems: true
+      items:
+        $ref: '#/components/schemas/MappedCellIdInfo'
+    QceIdMappingInfo:
+      type: object
+      properties:
+        qoECollectionEntityAddress:
+          oneOf:
+            - $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv4Addr'
+            - $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv6Addr'
+        qoECollectionEntityIdentity:
+          type: string
+        pLMNTarget:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
+    QceIdMappingInfoList:
+      type: array
+      uniqueItems: true
+      items:
+        $ref: '#/components/schemas/QceIdMappingInfo'
+      minItems: 1
+    MdtUserConsentReqList:
+      type: array
+      uniqueItems: true
+      items:
+        type: string
+        enum:
+          - M1
+          - M2
+          - M3
+          - M4
+          - M5
+          - M6
+          - M7
+          - M8
+          - M9
+          - MDT_UE_LOCATION
+    
+    NTNEntityConf:
+      type: object
+      properties:
+        nTNConfEntity:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+        nTNConfList:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: 'TS28623_ComDefs.yaml#/components/schemas/AttributeNameValuePairSet'
+    LocationInfo:
+      type: object
+      properties:
+        gNBId:
+          type: integer
+        pLMNId:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
+        cellLocalId:
+          type: integer
+        nRTAC:
+          type: string
+        tAI:
+          $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Tai'
+        geoArea:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/GeoArea'    
+    ServedAIOTAreaID:
+      type: object
+      properties:
+        pLMNId:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
+        nID:
+          $ref: 'TS28541_5GcNrm.yaml#/components/schemas/Nid'
+        aIotAreaCode:
+          type: string
+    MnrOamIPConfig:
+      type: object
+      properties:
+        caraConfiguration:
+          $ref: '#/components/schemas/CaraConfiguration'
+        seGwConfiguration:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/HostAddr'
+        scsConfiguration:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/HostAddr'
+    CaraConfiguration:
+      type: object
+      properties:
+        caraAddress:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/HostAddr'
+        portNumber:
+          type: integer
+        path:
+          type: string
+        subjectName:
+          type: string
+        protocol:
+          type: string
+          enum:
+            - HTTP
+            - HTTPS
+          default: HTTP
 
 #-------- Definition of types for name-containments ------
     SubNetwork-ncO-NrNrm:
@@ -700,12 +825,12 @@ components:
       properties:
         NRFrequency:
           $ref: '#/components/schemas/NRFrequency-Multiple'
-        ExternalGnbCuCpFunction:
-          $ref: '#/components/schemas/ExternalGnbCuCpFunction-Multiple'
-        ExternalGnbCuUpFunction:
-          $ref: '#/components/schemas/ExternalGnbCuUpFunction-Multiple'
-        ExternalGnbDuFunction:
-          $ref: '#/components/schemas/ExternalGnbDuFunction-Multiple'
+        ExternalGNBCUCPFunction:
+          $ref: '#/components/schemas/GNBCUCPFunction-Multiple'
+        ExternalGNBCUUPFunction:
+          $ref: '#/components/schemas/ExternalGNBCUUPFunction-Multiple'
+        ExternalGNBDUFunction:
+          $ref: '#/components/schemas/ExternalGNBDUFunction-Multiple'
         ExternalENBFunction:
           $ref: '#/components/schemas/ExternalENBFunction-Multiple'
         EUtranFrequency:
@@ -724,6 +849,8 @@ components:
           $ref: '#/components/schemas/CPCIConfigurationFunction-Single'
         CESManagementFunction:
           $ref: '#/components/schemas/CESManagementFunction-Single'
+        RedCapAccessCriteria:
+          $ref: '#/components/schemas/RedCapAccessCriteria-Single'
         Configurable5QISet:
           $ref: 'TS28541_5GcNrm.yaml#/components/schemas/Configurable5QISet-Multiple'
         RimRSGlobal:
@@ -732,16 +859,24 @@ components:
           $ref: 'TS28541_5GcNrm.yaml#/components/schemas/Dynamic5QISet-Multiple'
         CCOFunction:
           $ref: '#/components/schemas/CCOFunction-Single'
+        NTNFunction:
+          $ref: '#/components/schemas/NTNFunction-Single'
+        NRECMappingRule:
+          $ref: '#/components/schemas/NRECMappingRule-Multiple'
+        MWAB:
+          $ref: '#/components/schemas/MWAB-Multiple'
+        IAB:
+          $ref: '#/components/schemas/IAB-Multiple'
 
     ManagedElement-ncO-NrNrm:
       type: object
       properties:
-        GnbDuFunction:
-          $ref: '#/components/schemas/GnbDuFunction-Multiple'
-        GnbCuUpFunction:
-          $ref: '#/components/schemas/GnbCuUpFunction-Multiple'
-        GnbCuCpFunction:
-          $ref: '#/components/schemas/GnbCuCpFunction-Multiple'
+        GNBDUFunction:
+          $ref: '#/components/schemas/GNBDUFunction-Multiple'
+        GNBCUUPFunction:
+          $ref: '#/components/schemas/GNBCUUPFunction-Multiple'
+        GNBCUCPFunction:
+          $ref: '#/components/schemas/GNBCUCPFunction-Multiple'
         DESManagementFunction:
           $ref: '#/components/schemas/DESManagementFunction-Single'
         DRACHOptimizationFunction:
@@ -760,35 +895,28 @@ components:
           $ref: 'TS28541_5GcNrm.yaml#/components/schemas/Configurable5QISet-Multiple'
         Dynamic5QISet:
           $ref: 'TS28541_5GcNrm.yaml#/components/schemas/Dynamic5QISet-Multiple'
+        NTNFunction:
+          $ref: '#/components/schemas/NTNFunction-Single'
+        NRECMappingRule:
+          $ref: '#/components/schemas/NRECMappingRule-Multiple'
+        MWAB:
+          $ref: '#/components/schemas/MWAB-Multiple'
+        IAB:
+          $ref: '#/components/schemas/IAB-Multiple'
 
 #-------- Definition of abstract IOCs --------------------------------------------
 
-    RrmPolicy_-Attr:
+    RRMPolicy_-Attr:
       type: object
       properties:
         resourceType:
           $ref: '#/components/schemas/ResourceType'        
-        rRMPolicyMemberList:
-          $ref: '#/components/schemas/RrmPolicyMemberList'
+        RRMPolicyMemberList:
+          $ref: '#/components/schemas/RRMPolicyMemberList'
 
 #-------- Definition of concrete IOCs --------------------------------------------
 
-    MnS:
-      oneOf:
-        - type: object
-          properties:
-            SubNetwork:
-              type: array
-              items:
-                $ref: '#/components/schemas/SubNetwork-ncO-NrNrm'
-        - type: object
-          properties:
-            ManagedElement:
-              type: array
-              items:
-                $ref: '#/components/schemas/ManagedElement-ncO-NrNrm'
-
-    GnbDuFunction-Single:
+    GNBDUFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
@@ -806,23 +934,29 @@ components:
                       $ref: '#/components/schemas/GnbId'
                     gnbIdLength:
                       $ref: '#/components/schemas/GnbIdLength'
+                    isOnboardSatellite:
+                      type: boolean
+                    onboardSatelliteId:
+                      $ref: '#/components/schemas/SatelliteId'
                     rimRSReportConf:
                       $ref: '#/components/schemas/RimRSReportConf'
                     configurable5QISetRef:
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
                     dynamic5QISetRef:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
+                    iABRef:
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
         - type: object
           properties:
             RRMPolicyRatio:
               $ref: '#/components/schemas/RRMPolicyRatio-Multiple'
-            NrCellDu:
-              $ref: '#/components/schemas/NrCellDu-Multiple'
-            Bwp-Multiple:
-              $ref: '#/components/schemas/Bwp-Multiple'
-            NrSectorCarrier-Multiple:
-              $ref: '#/components/schemas/NrSectorCarrier-Multiple'
+            NRCellDU:
+              $ref: '#/components/schemas/NRCellDU-Multiple'
+            BWP-Multiple:
+              $ref: '#/components/schemas/BWP-Multiple'
+            NRSectorCarrier-Multiple:
+              $ref: '#/components/schemas/NRSectorCarrier-Multiple'
             EP_F1C:
               $ref: '#/components/schemas/EP_F1C-Single'
             EP_F1U:
@@ -830,15 +964,17 @@ components:
             DRACHOptimizationFunction:
               $ref: '#/components/schemas/DRACHOptimizationFunction-Single'
             OperatorDU:
-              $ref: '#/components/schemas/OperatorDu-Multiple'   
+              $ref: '#/components/schemas/OperatorDU-Multiple'
             BWPSet:
               $ref: '#/components/schemas/BWPSet-Multiple'   
             Configurable5QISet:
               $ref: 'TS28541_5GcNrm.yaml#/components/schemas/Configurable5QISet-Multiple'
             Dynamic5QISet:
               $ref: 'TS28541_5GcNrm.yaml#/components/schemas/Dynamic5QISet-Multiple'
+            AIOTReader:
+              $ref: '#/components/schemas/AIOTReader-Multiple'
 
-    OperatorDu-Single:
+    OperatorDU-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
@@ -858,10 +994,10 @@ components:
               $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
             dynamic5QISetRef:
               description: This attribute is condition optional. The condition is NG-RAN Multi-Operator Core Network (NG-RAN MOCN) network sharing with operator specific 5QI is supported.            
-              $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
-            NrOperatorCellDu:
-              $ref: '#/components/schemas/NrOperatorCellDu-Multiple'              
-    GnbCuUpFunction-Single:
+              $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
+            NROperatorCellDU:
+              $ref: '#/components/schemas/NROperatorCellDU-Multiple'
+    GNBCUUPFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
@@ -877,12 +1013,16 @@ components:
                       $ref: '#/components/schemas/GnbIdLength'
                     gnbCuUpId:
                       $ref: '#/components/schemas/GnbCuUpId'
-                    plmnInfoList:
+                    isOnboardSatellite:
+                      type: boolean
+                    onboardSatelliteId:
+                      $ref: '#/components/schemas/SatelliteId'
+                    PlmnInfoList:
                       $ref: '#/components/schemas/PlmnInfoList'
                     configurable5QISetRef:
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
                     dynamic5QISetRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
         - type: object
           properties:
@@ -905,7 +1045,7 @@ components:
             Dynamic5QISet:
               $ref: 'TS28541_5GcNrm.yaml#/components/schemas/Dynamic5QISet-Multiple'
 
-    GnbCuCpFunction-Single:
+    GNBCUCPFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
@@ -924,38 +1064,56 @@ components:
                     plmnId:
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
                     x2BlockList:
-                      $ref: '#/components/schemas/GGnbIdList'
+                      $ref: '#/components/schemas/GgNBIdList'
                     xnBlockList:
-                      $ref: '#/components/schemas/GGnbIdList'
+                      $ref: '#/components/schemas/GgNBIdList'
                     x2AllowList:
-                      $ref: '#/components/schemas/GGnbIdList'
+                      $ref: '#/components/schemas/GgNBIdList'
                     xnAllowList:
-                      $ref: '#/components/schemas/GGnbIdList'
+                      $ref: '#/components/schemas/GgNBIdList'
                     x2HOBlockList:
-                      $ref: '#/components/schemas/GEnbIdList'
-                    xnHOBlackList:
-                      $ref: '#/components/schemas/GGnbIdList'
-                    mappingSetIDBackhaulAddress:
-                      $ref: '#/components/schemas/MappingSetIDBackhaulAddress'
-                    tceMappingInfoList:
-                      $ref: '#/components/schemas/TceMappingInfoList'
+                      $ref: '#/components/schemas/GeNBIdList'
+                    xnHOBlockList:
+                      $ref: '#/components/schemas/GgNBIdList'
+                    mappingSetIDBackhaulAddressList:
+                      type: array
+                      uniqueItems: true
+                      items:
+                        $ref: '#/components/schemas/MappingSetIDBackhaulAddress'
+                      minItems: 1
+                    isOnboardSatellite:
+                      type: boolean
+                    onboardSatelliteId:
+                      $ref: '#/components/schemas/SatelliteId'
+                    tceIDMappingInfoList:
+                      $ref: '#/components/schemas/TceIDMappingInfoList'
                     configurable5QISetRef:
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
                     dynamic5QISetRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
                     ephemerisInfoSetRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
                     dCHOControl:
                       type: boolean
                     dDAPSHOControl:
                       type: boolean
+                    mappedCellIdInfoList:
+                      $ref: '#/components/schemas/MappedCellIdInfoList'
+                    qceIdMappingInfoList:
+                      $ref: '#/components/schemas/QceIdMappingInfoList'
+                    mdtUserConsentReqList:
+                      $ref: '#/components/schemas/MdtUserConsentReqList'
+                    mWABRef:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                    nRECMappingRuleRef:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
         - type: object
           properties:
             RRMPolicyRatio:
               $ref: '#/components/schemas/RRMPolicyRatio-Multiple'
-            NrCellCu:
-              $ref: '#/components/schemas/NrCellCu-Multiple'
+            NRCellCU:
+              $ref: '#/components/schemas/NRCellCU-Multiple'
             EP_XnC:
               $ref: '#/components/schemas/EP_XnC-Multiple'
             EP_E1:
@@ -978,8 +1136,12 @@ components:
               $ref: 'TS28541_5GcNrm.yaml#/components/schemas/Configurable5QISet-Multiple'
             Dynamic5QISet:
               $ref: 'TS28541_5GcNrm.yaml#/components/schemas/Dynamic5QISet-Multiple'
+            NRNetwork:
+              $ref: '#/components/schemas/NRNetwork-Single'
+            EUtranNetwork:  
+              $ref: '#/components/schemas/EUtraNetwork-Single'
 
-    NrCellCu-Single:
+    NRCellCU-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
@@ -994,7 +1156,7 @@ components:
                     plmnInfoList:
                       $ref: '#/components/schemas/PlmnInfoList'
                     nRFrequencyRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
         - type: object
           properties:
@@ -1019,7 +1181,7 @@ components:
             DPCIConfigurationFunction:
               $ref: '#/components/schemas/DPCIConfigurationFunction-Single'
 
-    NrCellDu-Single:
+    NRCellDU-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
@@ -1037,14 +1199,21 @@ components:
                       type: integer
                     cellState:
                       $ref: '#/components/schemas/CellState'
-                    plmnInfoList:
+                    plmnInfoInfoList:
                       $ref: '#/components/schemas/PlmnInfoList'
-                    npnIdentityList:
-                      $ref: '#/components/schemas/NpnIdentityList'
+                    nPNIdentityList:
+                      $ref: '#/components/schemas/NPNIdentityList'
                     nrPci:
                       $ref: '#/components/schemas/NrPci'
-                    nrTac:
+                    nRTAC:
                       $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Tac'
+                    nTNTAClist:
+                      type: array
+                      uniqueItems: true
+                      items:
+                        $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Tac'
+                      minItems: 1
+                      maxItems: 12 
                     arfcnDL:
                       type: integer
                     arfcnUL:
@@ -1071,22 +1240,36 @@ components:
                       maximum: 159
                     ssbDuration:
                       $ref: '#/components/schemas/SsbDuration'
-                    nrSectorCarrierRef:
+                    uECellBarredAccess:
                       type: array
+                      uniqueItems: true
+                      items:
+                        type: string
+                        enum:
+                          - REDCAP_1RX
+                          - REDCAP_2RX
+                          - EREDCAP_1RX
+                          - EREDCAP_2RX
+                    nRSectorCarrierRef:
+                      type: array
+                      uniqueItems: true
                       items:
                         $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
-                    bwpRef:
+                    bWPRef:
                       description: "Condition is BWP sets are not supported"                      
                       type: array
+                      uniqueItems: true
                       items:
                         $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
-                    bwpSetRef:
+                    bWPSetRef:
                       description: "Condition is BWP sets are supported"
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'                    
                     rimRSMonitoringStartTime:
-                      type: string
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTime'
+                    redCapAccessCriteriaRef:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
                     rimRSMonitoringStopTime:
-                      type: string
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTime'
                     rimRSMonitoringWindowDuration:
                       type: integer
                     rimRSMonitoringWindowStartingOffset:
@@ -1118,14 +1301,15 @@ components:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
           properties:
-            bWPlist:
+            bWPList:
               type: array
+              uniqueItems: true
               items:
                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
               maxItems: 12      
 
 
-    NrOperatorCellDu-Single:
+    NROperatorCellDU-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
@@ -1136,7 +1320,7 @@ components:
               $ref: 'TS28623_ComDefs.yaml#/components/schemas/AdministrativeState'
             plmnInfoList:
               $ref: '#/components/schemas/PlmnInfoList'
-            nrTac:
+            nRTAC:
               $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Tac'
 
     NRFrequency-Single:
@@ -1157,6 +1341,7 @@ components:
                     type: integer
                     minimum: 1
                     maximum: 256
+                    readOnly: true
     EUtranFrequency-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -1174,7 +1359,7 @@ components:
                   minimum: 1
                   maximum: 256
 
-    NrSectorCarrier-Single:
+    NRSectorCarrier-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
@@ -1203,7 +1388,7 @@ components:
           properties:
             CommonBeamformingFunction:
               $ref: '#/components/schemas/CommonBeamformingFunction-Single'
-    Bwp-Single:
+    BWP-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
@@ -1240,11 +1425,18 @@ components:
                     digitalAzimuth:
                       $ref: '#/components/schemas/DigitalAzimuth'
                     digitalTilt:
-                      $ref: '#/components/schemas/DigitalTilt'
+                      $ref: '#/components/schemas/DigitalTilt'                     
         - type: object
           properties:
             Beam:
               $ref: '#/components/schemas/Beam-Multiple'
+            CCOWeakCoverageParameters:
+              $ref: '#/components/schemas/CCOWeakCoverageParameters-Single'
+            CCOPilotPollutionParameters:
+              $ref: '#/components/schemas/CCOWeakCoverageParameters-Single'
+            CCOOvershootCoverageParameters:
+              $ref: '#/components/schemas/CCOOvershootCoverageParameters-Single'              
+                                       
     Beam-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -1256,24 +1448,30 @@ components:
                   properties:
                     beamIndex:
                       type: integer
+                      readOnly: true  
                     beamType:
                       type: string
+                      readOnly: true
                       enum:
-                        - SSB_BEAM
+                        - SSB_BEAM  
                     beamAzimuth:
                       type: integer
+                      readOnly: true
                       minimum: -1800
                       maximum: 1800
                     beamTilt:
                       type: integer
+                      readOnly: true
                       minimum: -900
                       maximum: 900
                     beamHorizWidth:
                       type: integer
+                      readOnly: true
                       minimum: 0
                       maximum: 3599
                     beamVertWidth:
                       type: integer
+                      readOnly: true
                       minimum: 0
                       maximum: 1800
     RRMPolicyRatio-Single:
@@ -1283,7 +1481,7 @@ components:
           properties:
             attributes:
               allOf:
-                - $ref: '#/components/schemas/RrmPolicy_-Attr'
+                - $ref: '#/components/schemas/RRMPolicy_-Attr'
                 - type: object
                   properties:
                     rRMPolicyMaxRatio:
@@ -1313,7 +1511,11 @@ components:
                     nRTCI:
                       type: integer
                     cellIndividualOffset:
-                      $ref: '#/components/schemas/CellIndividualOffset'
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/QOffsetRange'
+                      minItems: 6
+                      maxItems: 6 
                     adjacentNRCellRef:
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
                     nRFreqRelationRef:
@@ -1350,15 +1552,27 @@ components:
                   type: object
                   properties:
                     offsetMO:
-                      $ref: '#/components/schemas/QOffsetRangeList'
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/QOffsetRange'
+                      minItems: 6
+                      maxItems: 6 
                     blockListEntry:
                       type: array
+                      uniqueItems: true
+                      items:
+                        type: integer
+                        minimum: 0
+                        maximum: 503
+                      maxItems: 16
+                    blockListEntryIdleMode:
+                      type: array
+                      uniqueItems: true
                       items:
                         type: integer
                         minimum: 0
                         maximum: 1007
-                    blockListEntryIdleMode:
-                      type: integer
+                      maxItems: 16
                     cellReselectionPriority:
                       type: integer
                     cellReselectionSubPriority:
@@ -1366,6 +1580,38 @@ components:
                       minimum: 0.2
                       maximum: 0.8
                       multipleOf: 0.2
+                    CellReselectionRedcap:
+                      type: object
+                      properties:                      
+                        sSearchDeltaPStationary:
+                          type: integer
+                          enum:
+                            - 2
+                            - 3
+                            - 6
+                            - 9
+                            - 12
+                            - 5                            
+                        tSearchDeltaPStationary:
+                          type: integer
+                          enum:
+                            - 5
+                            - 10
+                            - 20
+                            - 30
+                            - 60
+                            - 120
+                            - 180
+                            - 240  
+                            - 300                        
+                        sSearchThresholdP2:
+                          type: integer
+                          minimum: 0
+                          maximum: 31 
+                        sSearchThresholdQ2:
+                          type: integer
+                          minimum: 0
+                          maximum: 31                          
                     pMax:
                       type: integer
                       minimum: -30
@@ -1413,17 +1659,30 @@ components:
               type: object
               properties:
                     cellIndividualOffset:
-                      $ref: '#/components/schemas/CellIndividualOffset'
-                    blackListEntry:
                       type: array
+                      items:
+                        $ref: '#/components/schemas/QOffsetRange'
+                      minItems: 6
+                      maxItems: 6 
+                    blockListEntry:
+                      type: array
+                      uniqueItems: true
+                      items:
+                        type: integer
+                        minimum: 0
+                        maximum: 503
+                      maxItems: 16
+                    blockListEntryIdleMode:
+                      type: array
+                      uniqueItems: true
                       items:
                         type: integer
                         minimum: 0
                         maximum: 1007
-                    blackListEntryIdleMode:
-                      type: integer
+                      maxItems: 16
                     cellReselectionPriority:
                       type: integer
+                      default: 0                      
                     cellReselectionSubPriority:
                       type: number
                       minimum: 0.2
@@ -1506,18 +1765,20 @@ components:
                       $ref: "#/components/schemas/InterRatEsDeactivationCandidateCellParameters"
                     isProbingCapable:
                       type: string
+                      readOnly: true
                       enum:
                          - YES
                          - NO
                     energySavingState:
                       type: string
+                      readOnly: true
                       enum:
                          - IS_NOT_ENERGY_SAVING
                          - IS_ENERGY_SAVING
-                    mLEntityRef:
-                      $ref: "#'TS28623_ComDefs.yaml#/components/schemas/Dn'"
-                    aIMLInferenceFunctionRef:
-                      $ref: "#'TS28623_ComDefs.yaml#/components/schemas/Dn'"                        
+                    mLModelRefList:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
+                    aIMLInferenceFunctionRefList:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'                        
     DRACHOptimizationFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -1551,10 +1812,10 @@ components:
                       $ref: '#/components/schemas/MinimumTimeBetweenHoTriggerChange'
                     tstoreUEcntxt:
                       $ref: '#/components/schemas/TstoreUEcntxt'
-                    mLEntityRef:
-                      $ref: "#'TS28623_ComDefs.yaml#/components/schemas/Dn'"
-                    aIMLInferenceFunctionRef:
-                      $ref: "#'TS28623_ComDefs.yaml#/components/schemas/Dn'"                       
+                    mLModelRefList:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
+                    aIMLInferenceFunctionRefList:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'                       
     DLBOFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -1569,10 +1830,10 @@ components:
                           $ref: '#/components/schemas/MaximumDeviationHoTrigger'
                     minimumTimeBetweenHoTriggerChange:
                           $ref: '#/components/schemas/MinimumTimeBetweenHoTriggerChange'
-                    mLEntityRef:
-                      $ref: "#'TS28623_ComDefs.yaml#/components/schemas/Dn'"
-                    aIMLInferenceFunctionRef:
-                      $ref: "#'TS28623_ComDefs.yaml#/components/schemas/Dn'"                        
+                    mLModelRefList:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
+                    aIMLInferenceFunctionRefList:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'                        
     DPCIConfigurationFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -1650,7 +1911,18 @@ components:
                   $ref: '#/components/schemas/TimeDomainPara'
             RimRSSet:
               $ref: '#/components/schemas/RimRSSet-Multiple'
-
+    RedCapAccessCriteria-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            attributes:
+              type: object
+              properties:
+                nRCellDURef:
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                criteriaConditonRef:
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
     RimRSSet-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -1664,9 +1936,9 @@ components:
                 setType:
                   $ref: '#/components/schemas/RSSetType'
                 nRCellDURefs:
-                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
 
-    ExternalGnbDuFunction-Single:
+    ExternalGNBDUFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
@@ -1687,7 +1959,22 @@ components:
               $ref: '#/components/schemas/EP_F1C-Multiple'
             EP_F1U:
               $ref: '#/components/schemas/EP_F1U-Multiple'
-    ExternalGnbCuUpFunction-Single:
+    NRNetwork-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            NRFrequency:
+              $ref: '#/components/schemas/NRFrequency-Multiple'
+            ExternalGNBCUCPFunction:
+              $ref: '#/components/schemas/ExternalGNBCUCPFunction-Multiple'
+            ExternalGNBCUUPFunction:
+              $ref: '#/components/schemas/ExternalGNBCUUPFunction-Multiple'
+            ExternalGNBDUFunction:
+              $ref: '#/components/schemas/ExternalGNBDUFunction-Multiple'
+
+
+    ExternalGNBCUUPFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
@@ -1710,7 +1997,7 @@ components:
               $ref: '#/components/schemas/EP_F1U-Multiple'
             EP_XnU:
               $ref: '#/components/schemas/EP_XnU-Multiple'
-    ExternalGnbCuCpFunction-Single:
+    ExternalGNBCUCPFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
@@ -1730,15 +2017,15 @@ components:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
         - type: object
           properties:
-            ExternalNrCellCu:
-              $ref: '#/components/schemas/ExternalNrCellCu-Multiple'
+            ExternalNRCellCU:
+              $ref: '#/components/schemas/ExternalNRCellCU-Multiple'
             EP_XnC:
               $ref: '#/components/schemas/EP_XnC-Multiple'
             EP_E1:
               $ref: '#/components/schemas/EP_E1-Multiple'
             EP_F1C:
               $ref: '#/components/schemas/EP_F1C-Multiple'
-    ExternalNrCellCu-Single:
+    ExternalNRCellCU-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
@@ -1752,11 +2039,26 @@ components:
                       type: integer
                     nrPci:
                       $ref: '#/components/schemas/NrPci'
-                    plmnIdList:
-                      $ref: '#/components/schemas/PlmnIdList'
+                    plMNIdList:
+                      type: array
+                      uniqueItems: true
+                      items: 
+                        $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
+                      minItems: 1
+                      maxItems: 12
                     nRFrequencyRef:
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
+    EUtraNetwork-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            EUtranFrequency:
+              $ref: '#/components/schemas/EUtranFrequency-Multiple'
+            ExternalENBFunction:
+              $ref: '#/components/schemas/ExternalENBFunction-Multiple'
+
     ExternalENBFunction-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -1887,7 +2189,7 @@ components:
                     remoteAddress:
                       $ref: '#/components/schemas/RemoteAddress'
                     epTransportRefs:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
 
     EP_NgU-Single:
       allOf:
@@ -1904,7 +2206,7 @@ components:
                     remoteAddress:
                       $ref: '#/components/schemas/RemoteAddress'
                     epTransportRefs:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
 
     EP_X2U-Single:
       allOf:
@@ -1944,11 +2246,11 @@ components:
               properties:
                 cCOControl:
                   type: boolean
-                cCOWeakCoverageParameters:
+                CCOWeakCoverageParameters:
                   $ref: '#/components/schemas/CCOWeakCoverageParameters-Single'
-                cCOPilotPollutionParameters:
+                CCOPilotPollutionParameters:
                   $ref: '#/components/schemas/CCOPilotPollutionParameters-Single'  
-                cCOOvershootCoverageParameters-Single:
+                CCOOvershootCoverageParameters-Single:
                   $ref: '#/components/schemas/CCOOvershootCoverageParameters-Single'  
     CCOParameters-Attr:
       allOf:
@@ -1959,7 +2261,9 @@ components:
               type: object
               properties:
                 coverageShapeList:
-                  type: integer
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/CoverageShape'
                 downlinkTransmitPowerRange:
                   $ref: '#/components/schemas/ParameterRange'
                 antennaTiltRange:
@@ -1972,19 +2276,13 @@ components:
                   $ref: '#/components/schemas/ParameterRange'
 
     CCOWeakCoverageParameters-Single:
-      allOf:
-        - $ref: '#/components/schemas/CCOParameters-Attr'
-        - type: object
+      $ref: '#/components/schemas/CCOParameters-Attr'
 
     CCOPilotPollutionParameters-Single:
-      allOf:
-        - $ref: '#/components/schemas/CCOParameters-Attr'
-        - type: object
+      $ref: '#/components/schemas/CCOParameters-Attr'
     
     CCOOvershootCoverageParameters-Single:
-      allOf:
-        - $ref: '#/components/schemas/CCOParameters-Attr'
-        - type: object
+      $ref: '#/components/schemas/CCOParameters-Attr'
     
     NTNFunction-Single:
       allOf:
@@ -1997,9 +2295,11 @@ components:
                 nTNpLMNInfoList:
                   $ref: '#/components/schemas/PlmnInfoList'
                 nTNTAClist:
-                  $ref: '#/components/schemas/NrTacList'
-            ephemerisInfoSet:
+                  $ref: '#/components/schemas/NRTACList'
+            EphemerisInfoSet:
               $ref: '#/components/schemas/EphemerisInfoSet-Multiple'
+            nTNTimeBasedConfig:
+              $ref: '#/components/schemas/NTNTimeBasedConfig-Multiple'
 
     EphemerisInfoSet-Single:
       allOf:
@@ -2012,44 +2312,153 @@ components:
                   properties:
                     ephemerisInfos:
                       $ref: '#/components/schemas/EphemerisInfos'
+    MWAB-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            attributes:
+              type: object
+              properties:
+                mnrOamIPConfig:
+                  $ref: '#/components/schemas/MnrOamIPConfig'
+                administrativeState:
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/AdministrativeState'
+                operationalState:
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/OperationalState'     
+                allowedArea:
+                  type: array
+                  uniqueItems: true
+                  items:
+                    $ref: 'TS28623_ComDefs.yaml#/components/schemas/GeoArea'
+                allowedTime:
+                  type: array
+                  uniqueItems: true
+                  items:
+                    $ref: 'TS28623_ComDefs.yaml#/components/schemas/TimeWindow'
+                currentLocation:
+                  $ref: '#/components/schemas/LocationInfo'
+                   
+    NRECMappingRule-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            attributes:
+              allOf:
+                - type: object
+                  properties:
+                    ecMRInputMinimumValue:
+                      type: integer
+                    ecMRInputMaximumValue:
+                      type: integer
+                    ecTimeInterval:
+                      type: integer
+    
+    NTNTimeBasedConfig-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            attributes:
+              allOf:
+                - type: object
+                  properties:
+                    timeWindow:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/TimeWindow'
+                    nTNEntityConfigList:
+                      type: array
+                      uniqueItems: true
+                      items:
+                        $ref: '#/components/schemas/NTNEntityConf'
+                      minItems: 1
+    AIOTReader-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            attributes:
+              allOf:
+                - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-Attr'
+                - type: object
+                  properties:
+                    readerId:
+                      type: integer
+                    administrativeState:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/AdministrativeState'
+                    supportedAIOTServices:
+                        type: array
+                        uniqueItems: true
+                        items:
+                          type: string
+                          enum:
+                            - INVENTORY
+                            - COMMAND
+                    plmnId:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
+                    servedAIOTAreas:
+                      type: array
+                      uniqueItems: true
+                      items:
+                        $ref: '#/components/schemas/ServedAIOTAreaID'
+                    readerLocation:
+                      type: string
+                    nRSectorCarrierRef:
+                      type: array
+                      uniqueItems: true
+                      items:
+                        $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+    IAB-Single:
+      allOf:
+        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
+        - type: object
+          properties:
+            attributes:
+              type: object
+              properties:
+                mrnOamIPConfig:
+                  $ref: '#/components/schemas/MnrOamIPConfig'
+                currentLocation:
+                  $ref: '#/components/schemas/LocationInfo'
+                     
 
 #-------- Definition of JSON arrays for name-contained IOCs ----------------------
 
-    GnbDuFunction-Multiple:
+    GNBDUFunction-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/GnbDuFunction-Single'
-    OperatorDu-Multiple:
+        $ref: '#/components/schemas/GNBDUFunction-Single'
+    OperatorDU-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/OperatorDu-Single'    
-    GnbCuUpFunction-Multiple:
+        $ref: '#/components/schemas/OperatorDU-Single'    
+    GNBCUUPFunction-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/GnbCuUpFunction-Single'
-    GnbCuCpFunction-Multiple:
+        $ref: '#/components/schemas/GNBCUUPFunction-Single'
+    GNBCUCPFunction-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/GnbCuCpFunction-Single'
+        $ref: '#/components/schemas/GNBCUCPFunction-Single'
     BWPSet-Multiple:
       type: array
       items:
         $ref: '#/components/schemas/BWPSet-Single'
 
-    NrCellDu-Multiple:
+    NRCellDU-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/NrCellDu-Single'
+        $ref: '#/components/schemas/NRCellDU-Single'
     
-    NrOperatorCellDu-Multiple:
+    NROperatorCellDU-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/NrOperatorCellDu-Single'    
+        $ref: '#/components/schemas/NROperatorCellDU-Single'
         
-    NrCellCu-Multiple:
+    NRCellCU-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/NrCellCu-Single'
+        $ref: '#/components/schemas/NRCellCU-Single'
 
     NRFrequency-Multiple:
       type: array
@@ -2062,14 +2471,14 @@ components:
       items:
         $ref: '#/components/schemas/EUtranFrequency-Single'
 
-    NrSectorCarrier-Multiple:
+    NRSectorCarrier-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/NrSectorCarrier-Single'
-    Bwp-Multiple:
+        $ref: '#/components/schemas/NRSectorCarrier-Single'
+    BWP-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/Bwp-Single'
+        $ref: '#/components/schemas/BWP-Single'
     Beam-Multiple:
       type: array
       items:
@@ -2101,22 +2510,22 @@ components:
       items:
         $ref: '#/components/schemas/RimRSSet-Single'
 
-    ExternalGnbDuFunction-Multiple:
+    ExternalGNBDUFunction-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/ExternalGnbDuFunction-Single'
-    ExternalGnbCuUpFunction-Multiple:
+        $ref: '#/components/schemas/ExternalGNBDUFunction-Single'
+    ExternalGNBCUUPFunction-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/ExternalGnbCuUpFunction-Single'
-    ExternalGnbCuCpFunction-Multiple:
+        $ref: '#/components/schemas/ExternalGNBCUUPFunction-Single'
+    ExternalGNBCUCPFunction-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/ExternalGnbCuCpFunction-Single'
-    ExternalNrCellCu-Multiple:
+        $ref: '#/components/schemas/ExternalGNBCUCPFunction-Single'
+    ExternalNRCellCU-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/ExternalNrCellCu-Single'
+        $ref: '#/components/schemas/ExternalNRCellCU-Single'
     
     ExternalENBFunction-Multiple:
       type: array
@@ -2139,6 +2548,10 @@ components:
       type: array
       items:
         $ref: '#/components/schemas/EP_F1C-Single'
+    RedCapAccessCriteria-Multiple:
+      type: array
+      items:
+        $ref: '#/components/schemas/RedCapAccessCriteria-Single'
     EP_NgC-Multiple:
       type: array
       items:
@@ -2171,27 +2584,49 @@ components:
       type: array
       items:
         $ref: '#/components/schemas/EphemerisInfoSet-Single'
+    NRECMappingRule-Multiple:
+      type: array
+      items:
+        $ref: '#/components/schemas/NRECMappingRule-Single'
+    NTNTimeBasedConfig-Multiple:
+      type: array
+      items:
+        $ref: '#/components/schemas/NTNTimeBasedConfig-Single'
+    MWAB-Multiple:
+      type: array
+      items:
+        $ref: '#/components/schemas/MWAB-Single'
+    AIOTReader-Multiple:
+      type: array
+      items:
+        $ref: '#/components/schemas/AIOTReader-Single'
+
+    IAB-Multiple:
+      type: array
+      items:
+        $ref: '#/components/schemas/IAB-Single'
 
 #-------- Definitions in TS 28.541 for TS 28.532 ---------------------------------
 
     resources-nrNrm:
       oneOf:
-        - $ref: '#/components/schemas/MnS'
+        - $ref: '#/components/schemas/GNBDUFunction-Single'
+        - $ref: '#/components/schemas/GNBCUUPFunction-Single'
+        - $ref: '#/components/schemas/GNBCUCPFunction-Single'
+        - $ref: '#/components/schemas/OperatorDU-Single'
 
-        - $ref: '#/components/schemas/GnbDuFunction-Single'
-        - $ref: '#/components/schemas/GnbCuUpFunction-Single'
-        - $ref: '#/components/schemas/GnbCuCpFunction-Single'
-        - $ref: '#/components/schemas/OperatorDu-Single'
+        - $ref: '#/components/schemas/NRCellCU-Single'
+        - $ref: '#/components/schemas/NRCellDU-Single'
+        - $ref: '#/components/schemas/NROperatorCellDU-Single'
 
-        - $ref: '#/components/schemas/NrCellCu-Single'
-        - $ref: '#/components/schemas/NrCellDu-Single'
-        - $ref: '#/components/schemas/NrOperatorCellDu-Single'
+        - $ref: '#/components/schemas/NRNetwork-Single'
+        - $ref: '#/components/schemas/EUtraNetwork-Single'
 
         - $ref: '#/components/schemas/NRFrequency-Single'
         - $ref: '#/components/schemas/EUtranFrequency-Single'
 
-        - $ref: '#/components/schemas/NrSectorCarrier-Single'
-        - $ref: '#/components/schemas/Bwp-Single'
+        - $ref: '#/components/schemas/NRSectorCarrier-Single'
+        - $ref: '#/components/schemas/BWP-Single'
         - $ref: '#/components/schemas/BWPSet-Single'        
         - $ref: '#/components/schemas/CommonBeamformingFunction-Single'
         - $ref: '#/components/schemas/Beam-Single'
@@ -2214,10 +2649,10 @@ components:
         - $ref: '#/components/schemas/RimRSGlobal-Single'
         - $ref: '#/components/schemas/RimRSSet-Single'
         
-        - $ref: '#/components/schemas/ExternalGnbDuFunction-Single'
-        - $ref: '#/components/schemas/ExternalGnbCuUpFunction-Single'
-        - $ref: '#/components/schemas/ExternalGnbCuCpFunction-Single'
-        - $ref: '#/components/schemas/ExternalNrCellCu-Single'
+        - $ref: '#/components/schemas/ExternalGNBDUFunction-Single'
+        - $ref: '#/components/schemas/ExternalGNBCUUPFunction-Single'
+        - $ref: '#/components/schemas/ExternalGNBCUCPFunction-Single'
+        - $ref: '#/components/schemas/ExternalNRCellCU-Single'
         - $ref: '#/components/schemas/ExternalENBFunction-Single'
         - $ref: '#/components/schemas/ExternalEUTranCell-Single'
 
@@ -2237,4 +2672,10 @@ components:
         - $ref: '#/components/schemas/CCOOvershootCoverageParameters-Single'
         - $ref: '#/components/schemas/NTNFunction-Single'
         - $ref: '#/components/schemas/EphemerisInfoSet-Single'
+        - $ref: '#/components/schemas/MWAB-Single'
+        - $ref: '#/components/schemas/NRECMappingRule-Single'
+        - $ref: '#/components/schemas/NTNTimeBasedConfig-Single'
+        - $ref: '#/components/schemas/RedCapAccessCriteria-Single'
+        - $ref: '#/components/schemas/AIOTReader-Single'
+        - $ref: '#/components/schemas/IAB-Single'
 

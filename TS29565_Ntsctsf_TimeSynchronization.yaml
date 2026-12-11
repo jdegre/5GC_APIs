@@ -2,15 +2,15 @@ openapi: 3.0.0
 
 info:
   title: Ntsctsf_TimeSynchronization Service API
-  version: 1.1.0-alpha.6
+  version: 1.2.0
   description: |
     TSCTSF Time Synchronization Service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
   description: >
-    3GPP TS 29.565 V18.5.0; 5G System; Time Sensitive Communication and Time Synchronization Function 
+    3GPP TS 29.565 V19.5.0; 5G System; Time Sensitive Communication and Time Synchronization Function 
     Services; Stage 3.
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.565/'
 servers:
@@ -51,7 +51,7 @@ paths:
               description: >
                 Contains the URI of the created individual time synchronization exposure
                 subscription resource, according to the structure
-                {apiRoot}/ntsctsf-time-sync/{apiVersion}/subscriptions/{subscriptionId}
+                {apiRoot}/ntsctsf-time-sync/<apiVersion>/subscriptions/{subscriptionId}
               required: true
               schema:
                 type: string
@@ -176,7 +176,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: 'TS29522_TimeSyncExposure.yaml#/components/schemas/TimeSyncExposureSubsc'
+              $ref: '#/components/schemas/TimeSyncExposureSubsc'
       parameters:
         - name: subscriptionId
           description: String identifying an Individual Time Synchronization Exposure Subscription.
@@ -261,7 +261,7 @@ paths:
 
   /subscriptions/{subscriptionId}/configurations:
     post:
-      summary: "Craete a new Individual Time Synchronization Exposure Configuration"
+      summary: "Create a new Individual Time Synchronization Exposure Configuration"
       operationId: CreateIndividualTimeSynchronizationExposureConfiguration
       tags:
         - Individual Time Synchronization Exposure Configuration (Document)
@@ -278,7 +278,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: 'TS29522_TimeSyncExposure.yaml#/components/schemas/TimeSyncExposureConfig'
+              $ref: '#/components/schemas/TimeSyncExposureConfig'
       responses:
         '201':
           description: Successful creation of the resource.
@@ -291,7 +291,7 @@ paths:
               description: >
                 Contains the URI of the created individual time synchronization exposure
                 configuration resource, according to the structure
-                {apiRoot}/ntsctsf-time-sync/{apiVersion}/subscriptions/{subscriptionId}
+                {apiRoot}/ntsctsf-time-sync/<apiVersion>/subscriptions/{subscriptionId}
                 /configurations/{configurationId}
               required: true
               schema:
@@ -427,7 +427,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: 'TS29522_TimeSyncExposure.yaml#/components/schemas/TimeSyncExposureConfig'
+              $ref: '#/components/schemas/TimeSyncExposureConfig'
       parameters:
         - name: subscriptionId
           description: String identifying an Individual Time Synchronization Exposure Subscription.
@@ -531,7 +531,7 @@ components:
         clientCredentials:
           tokenUrl: '{nrfApiRoot}/oauth2/token'
           scopes:
-            ntsctsf-timesynchronization: Access to the Ntsctsf_TimeSynchronization API
+            ntsctsf-time-sync: Access to the Ntsctsf_TimeSynchronization API
 
   schemas:
     TimeSyncExposureSubsc:
@@ -557,8 +557,8 @@ components:
         anyUeInd:
           type: boolean
           description: >
-            Identifies whether the request applies to any UE. This attribute shall set to "true" if 
-            applicable for any UE, otherwise, set to "false".
+            Identifies whether the request applies to any UE. This attribute shall set to true if 
+            applicable for any UE, otherwise, set to false.
         notifMethod:
           $ref: 'TS29508_Nsmf_EventExposure.yaml#/components/schemas/NotificationMethod'
         dnn:
@@ -675,7 +675,7 @@ components:
         ptpCaps:
           type: array
           items:
-            $ref: 'TS29522_TimeSyncExposure.yaml#/components/schemas/EventFilter'
+            $ref: 'TS29522_TimeSyncExposure.yaml#/components/schemas/ReportedCapability'
           minItems: 1
       required:
         - ptpCaps
@@ -736,7 +736,7 @@ components:
             When the PTP port state is Leader, Follower or Passive, it is included and set to true
             to indicate the state of configuration for DS-TT port is active; when PTP port state is
             in any other case, it is included and set to false to indicate the state of
-            configuration for DS-TT port is inactive. Default value is false.
+            configuration for DS-TT port is inactive.
         clkQltIndOfDstt:
             $ref: 'TS29522_TimeSyncExposure.yaml#/components/schemas/AcceptanceCriteriaResultIndication'
       required:
@@ -820,6 +820,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Gpsi'
         n6Ind:
           type: boolean
+          enum:
+            - true
         ptpEnable:
           type: boolean
         logSyncInter:

@@ -1,10 +1,10 @@
 openapi: 3.0.1
 info:
   title: Slice NRM
-  version: 18.7.0
+  version: 19.4.0
   description: >-
     OAS 3.0.1 specification of the Slice NRM
-    @ 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+    @ 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
     All rights reserved.
 externalDocs:
   description: 3GPP TS 28.541; 5G NRM, Slice NRM
@@ -31,8 +31,10 @@ components:
         - NOT_SUPPORTED
         - BETWEEN_BS_AND_UE
         - BETWEEN_BS_AND_UE_AND_UE_AND_UE
+      readOnly: true  
     PositioningAvailability:
       type: array
+      uniqueItems: true
       items:
         type: string
         enum:
@@ -42,6 +44,9 @@ components:
           - AECID
           - HYBRID_POSITIONING
           - NET_RTK
+        readOnly: true
+      minItems: 1
+      maxItems: 6
     PredictionFrequency:
       type: string
       enum:
@@ -69,14 +74,20 @@ components:
       enum:
         - CHARACTER
         - SCALABILITY
+      readOnly: true  
     Tagging:
       type: array
+      readOnly: true
+      uniqueItems: true
       items:
         type: string
         enum:
           - PERFORMANCE
           - FUNCTION
           - OPERATION
+        minItems: 1
+        maxItems: 3
+        readOnly: true
     Exposure:
       type: string
       enum:
@@ -96,6 +107,7 @@ components:
       enum:
         - NOT_SUPPORTED
         - SUPPORTED
+      readOnly: true  
     DelayTolerance:
       type: object
       properties:
@@ -119,17 +131,19 @@ components:
           $ref: '#/components/schemas/Support'
         periodicityList:
           type: array
+          uniqueItems: true
           items:
             type: integer
+          minItems: 1
     XLThpt:
       type: object
       properties:
         servAttrCom:
           $ref: '#/components/schemas/ServAttrCom'
         guaThpt:
-          $ref: '#/components/schemas/Float'
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/Float'
         maxThpt:
-          $ref: '#/components/schemas/Float'
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/Float'
     MaxPktSize:
       type: object
       properties:
@@ -144,6 +158,15 @@ components:
           $ref: '#/components/schemas/ServAttrCom'
         nOofPDUSessions:
           type: integer
+    MaxNumberofUEs:
+      type: object
+      properties:
+        servAttrCom:
+          $ref: '#/components/schemas/ServAttrCom'
+        3GPPNoOfUEs:
+          type: integer
+        non3GPPNoOfUEs:
+          type: integer
     KPIMonitoring:
       type: object
       properties:
@@ -151,8 +174,10 @@ components:
           $ref: '#/components/schemas/ServAttrCom'
         kPIList:
           type: array
+          uniqueItems: true
           items:
             type: string
+          readOnly: true  
     NBIoT:
       type: object
       properties:
@@ -167,6 +192,7 @@ components:
           $ref: '#/components/schemas/ServAttrCom'
         nROperatingBands:
           type: array
+          uniqueItems: true
           items: 
             type: string
     Synchronicity:
@@ -215,8 +241,10 @@ components:
       properties:
         nsInstanceId:
           type: string
+          readOnly: true
         nsName:
           type: string
+          readOnly: true
         description:
           type: string
     EmbbEEPerfReq:
@@ -273,12 +301,15 @@ components:
       properties:
         secFunId:
           type: string
+          readOnly: true
         secFunType:
           type: string
         secRules:
           type: array
+          uniqueItems: true
           items:
             type: string
+          readOnly: true  
     N6Protection:
       type: object
       properties:
@@ -286,8 +317,10 @@ components:
           $ref: '#/components/schemas/ServAttrCom'
         secFuncList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/SecFunc'
+          minItems: 1
     DataNetwork:
       type: object
       properties:
@@ -295,6 +328,7 @@ components:
           $ref: '#/components/schemas/ServAttrCom'
         dnnList:
           type: array
+          uniqueItems: true
           items: 
             type: string
     DataAccess:
@@ -340,14 +374,17 @@ components:
           $ref: '#/components/schemas/ServAttrCom'
         dataAccessList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/DataAccess'
         tunnellingMechanismList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/TunnellingMechanism'
         localBreakoutAllowedList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/LboAllowed'
 
@@ -355,7 +392,7 @@ components:
       type: object
       properties:
         maxNumberofUEs:
-          type: integer
+          $ref: '#/components/schemas/MaxNumberofUEs'
         dLLatency:
           type: number
         uLLatency:
@@ -415,7 +452,14 @@ components:
         uLPktDelayVariation:
           $ref: '#/components/schemas/Float'
         sliceSubnetAvailability:
-          $ref: 'TS28623_GenericNrm.yaml#/components/schemas/SchedulingTime'
+          type: array
+          uniqueItems: true
+          items:
+            $ref: 'TS28623_GenericNrm.yaml#/components/schemas/SchedulingTime'
+        renewableEnergyPct:
+          type: integer
+          minimum: 0
+          maximum: 100
 
     RANSliceSubnetProfile:
       type: object
@@ -431,7 +475,7 @@ components:
         resourceSharingLevel:
           $ref: '#/components/schemas/SharingLevel'
         maxNumberofUEs:
-          type: integer
+          $ref: '#/components/schemas/MaxNumberofUEs'
         activityFactor:
           type: integer
         dLThptPerSliceSubnet:
@@ -454,6 +498,7 @@ components:
           type: integer
         nROperatingBands:
           type: array
+          uniqueItems: true
           items: 
             type: string
         delayTolerance:
@@ -488,6 +533,10 @@ components:
           $ref: '#/components/schemas/Float'
         uLPktDelayVariation:
           $ref: '#/components/schemas/Float'
+        renewableEnergyPct:
+          type: integer
+          minimum: 0
+          maximum: 100
 
     TopSliceSubnetProfile:
       type: object
@@ -497,7 +546,7 @@ components:
         uLLatency:
           type: integer
         maxNumberofUEs:
-          type: integer
+          $ref: '#/components/schemas/MaxNumberofUEs'
         dLThptPerSliceSubnet:
           $ref: '#/components/schemas/XLThpt'
         dLThptPerUE:
@@ -514,6 +563,7 @@ components:
           type: integer
         nROperatingBands:
           type: array
+          uniqueItems: true
           items: 
             type: string
         sliceSimultaneousUse:
@@ -571,17 +621,25 @@ components:
         uLPktDelayVariation:
           $ref: '#/components/schemas/Float'
         sliceSubnetAvailability:
-          $ref: 'TS28623_GenericNrm.yaml#/components/schemas/SchedulingTime'
+          type: array
+          uniqueItems: true
+          items:
+            $ref: 'TS28623_GenericNrm.yaml#/components/schemas/SchedulingTime'
+        renewableEnergyPct:
+          type: integer
+          minimum: 0
+          maximum: 100
 
     ServiceProfile:
       type: object
       properties:
           serviceProfileId: 
             type: string
+            readOnly: true
           plmnInfoList:
             $ref: 'TS28541_NrNrm.yaml#/components/schemas/PlmnInfoList'
           maxNumberofUEs:
-            type: number
+            $ref: '#/components/schemas/MaxNumberofUEs'
           dLLatency:
             type: number
           uLLatency:
@@ -630,6 +688,7 @@ components:
             $ref: '#/components/schemas/V2XCommModels'
           coverageArea:
             type: array
+            uniqueItems: true
             items:
               $ref: 'TS28623_ComDefs.yaml#/components/schemas/GeoArea'
           termDensity:
@@ -667,13 +726,21 @@ components:
           uLPktDelayVariation:
             $ref: '#/components/schemas/Float'
           sliceAvailability:
-            $ref: 'TS28623_GenericNrm.yaml#/components/schemas/SchedulingTime'
+            type: array
+            uniqueItems: true
+            items:
+              $ref: 'TS28623_GenericNrm.yaml#/components/schemas/SchedulingTime'
+          renewableEnergyPct:
+            type: integer
+            minimum: 0
+            maximum: 100
 
     SliceProfile:
       type: object
       properties:
           sliceProfileId: 
             type: string
+            readOnly: true
           plmnInfoList:
             $ref: 'TS28541_NrNrm.yaml#/components/schemas/PlmnInfoList'
           cNSliceSubnetProfile:
@@ -682,11 +749,6 @@ components:
             $ref: '#/components/schemas/RANSliceSubnetProfile'
           topSliceSubnetProfile:
             $ref: '#/components/schemas/TopSliceSubnetProfile'
-
-    IpAddress:
-      oneOf:
-        - $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv4Addr'
-        - $ref: 'TS28623_ComDefs.yaml#/components/schemas/Ipv6Addr'
     
     LogicalInterfaceInfo:
       type: object
@@ -732,11 +794,13 @@ components:
 
     ServiceProfileList:
        type: array
+       uniqueItems: true
        items:
         $ref: '#/components/schemas/ServiceProfile'
             
     SliceProfileList:
       type: array
+      uniqueItems: true
       items:
         $ref: '#/components/schemas/SliceProfile'
     FeasibilityResult:
@@ -746,26 +810,31 @@ components:
       enum:
         - FEASIBLE
         - INFEASIBLE
+      readOnly: true  
     InFeasibleReason:
       description: >-
         An attribute that specifies the additional reason information if the feasibility check result is infeasible.The detailed ENUM value is FFS. 
       type: string
+      readOnly: true
     RecommendationRequest:
       description: >-
         An attribute represents MnS consumer's request for recommended network slice related requirements.
-      type: boolean    
+      type: boolean
+      default: false    
     RecommendedRequirements:
       description: >-
         An attribute that specifies the recommended network slicing related requirements (i.e. ServiceProfile and SliceProfile information) which can be supported by the MnS producer.. 
       type: string
+      readOnly: true
     ResourceReservation:
       description: >-
         An attribute represents MnS consumer's requirements for resource reservation.
       type: boolean
+      default: false
     RequestedReservationExpiration:
       description: >-
         An attribute which specifies MnS consuner's requirements for the validity period of the resource reservation.
-      type: string
+      $ref: 'TS28623_ComDefs.yaml#/components/schemas/TimeWindow'
     ResourceReservationStatus:
       description: >-
         An attribute which specifies the resource reservation result for the feasibility check job.
@@ -774,15 +843,16 @@ components:
         - RESERVED
         - UNRESERVED
         - USED
+      readOnly: true  
     ReservationExpiration:
       description: >-
         An attribute which specifies the actual validity period of the resource reservation..
-      type: string
+      $ref: 'TS28623_ComDefs.yaml#/components/schemas/TimeWindow'
     ReservationFailureReason:
       description: >-
         An attribute that specifies the additional reason information if the reservation is failed. 
       type: string
-
+      readOnly: true
     ResourceIsolationRule:
       type: object
       properties:
@@ -826,19 +896,6 @@ components:
 
 #------------ Definition of concrete IOCs ----------------------------------------
 
-    MnS:
-      oneOf:
-        - type: object
-          properties:
-            SubNetwork:
-              type: array
-              items:
-                $ref: '#/components/schemas/SubNetwork-ncO-SliceNrm'
-#        - type: object
-#          properties:
-#            ManagedElement:
-#              $ref: '#/components/schemas/ManagedElement-Multiple'
-
     NetworkSlice-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -849,7 +906,7 @@ components:
                 - type: object
                   properties:
                     networkSliceSubnetRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
                     operationalState:
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/OperationalState'
                     administrativeState:
@@ -857,7 +914,7 @@ components:
                     serviceProfileList:
                       $ref: '#/components/schemas/ServiceProfileList'
                     networkSliceControllerRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
                     isolationProfileRef:
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
 
@@ -871,9 +928,9 @@ components:
                 - type: object
                   properties:
                     managedFunctionRefList:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
                     networkSliceSubnetRefList:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
                     operationalState:
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/OperationalState'
                     administrativeState:
@@ -893,7 +950,7 @@ components:
                         - RAN_SLICESUBNET
                         - CN_SLICESUBNET
                     networkSliceSubnetControllerRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
                     isolationProfileRef:
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
 
@@ -906,14 +963,14 @@ components:
               type: object
               properties:
                 ipAddress:
-                  $ref: '#/components/schemas/IpAddress'
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/IpAddrRo'
                 localLogicalInterfaceInfo:
                   $ref: '#/components/schemas/LogicalInterfaceInfo'
                 qosProfile:
                   type: string 
                 epApplicationRefs:
                   $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
-                connectionPointRefList:
+                externalEndPointRefList:
                   type: array
                   items:
                     $ref: '#/components/schemas/ConnectionPointInfo'
@@ -928,14 +985,16 @@ components:
               properties:
                 dLlatency: 
                   type: integer
+                  readOnly: true
                 uLlatency:
                   type: integer
+                  readOnly: true
                 dLThptPerSliceSubnet:
                   $ref: '#/components/schemas/XLThpt'
                 uLThptPerSliceSubnet:
                   $ref: '#/components/schemas/XLThpt'
                 coverageAreaTAList:
-                  $ref: 'TS28541_NrNrm.yaml#/components/schemas/TaiList'
+                  $ref: 'TS28541_5GcNrm.yaml#/components/schemas/TaiList'
     FeasibilityCheckAndReservationJob-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'     
@@ -984,6 +1043,7 @@ components:
                   $ref: '#/components/schemas/ServiceProfile'
                 serviceProfileId: 
                   type: string
+                  readOnly: true
                 operationalState:
                   $ref: 'TS28623_ComDefs.yaml#/components/schemas/OperationalState'
                 administrativeState:
@@ -993,7 +1053,7 @@ components:
                 processMonitor:
                   $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ProcessMonitor'
                 networkSliceRef:
-                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
 
     NetworkSliceSubnetController-Single:
       allOf:
@@ -1016,7 +1076,7 @@ components:
                 processMonitor:
                   $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ProcessMonitor'
                 networkSliceSubnetRef:
-                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
 
     IsolationProfile-Single:
       allOf:
@@ -1031,12 +1091,13 @@ components:
                       $ref: '#/components/schemas/NetworkSlicingApplicability'
                     resourceIsolationRuleList:
                       type: array
+                      uniqueItems: true
                       items:
                         $ref: '#/components/schemas/ResourceIsolationRule'
                     networkSliceRefList:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
                     networkSliceSubnetRefList:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
 
 #-------- Definition of JSON arrays for name-contained IOCs ----------------------
 
@@ -1082,9 +1143,7 @@ components:
 #------------ Definitions in TS 28.541 for TS 28.532 -----------------------------
 
     resources-sliceNrm:
-      oneOf:
-       - $ref: '#/components/schemas/MnS'
-               
+      oneOf:             
        - $ref: '#/components/schemas/NetworkSlice-Single'
        - $ref: '#/components/schemas/NetworkSliceSubnet-Single'
        - $ref: '#/components/schemas/EP_Transport-Single'

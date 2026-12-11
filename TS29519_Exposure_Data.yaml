@@ -5,12 +5,12 @@ info:
   title: Unified Data Repository Service API file for structured data for exposure
   description: |
     The API version is defined in 3GPP TS 29.504  
-    © 2023, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
   description: >
-    3GPP TS 29.519 V18.1.0; 5G System; Usage of the Unified Data Repository Service for Policy Data,
+    3GPP TS 29.519 V19.7.0; 5G System; Usage of the Unified Data Repository Service for Policy Data,
     Application Data and Structured Data for Exposure.
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.519/'
 
@@ -394,6 +394,8 @@ paths:
           in: query
           description: attributes to be retrieved
           required: false
+          style: form
+          explode: false
           schema:
             type: array
             items:
@@ -712,6 +714,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
         accessType:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/AccessType'
+        accessTypeTs:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
         regStates:
           type: array
           items:
@@ -729,7 +733,7 @@ components:
         reachabilityStatusTs:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
         smsOverNasStatus:
-          $ref: 'TS29518_Namf_Communication.yaml#/components/schemas/SmsSupport'
+          $ref: '#/components/schemas/SmsSupport'
         smsOverNasStatusTs:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
         roamingStatus:
@@ -810,6 +814,8 @@ components:
       properties:
         notificationUri:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
+        notifId:
+          type: string
         monitoredResourceUris:
           type: array
           items:
@@ -857,6 +863,8 @@ components:
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
           minItems: 1
+        notifId:
+          type: string
 
     PduSessionStatus:
       anyOf:
@@ -874,3 +882,25 @@ components:
         Possible values are
         - "ACTIVE": the PDU session is active.
         - "RELEASED": the PDU session released.
+
+    SmsSupport:
+      anyOf:
+      - type: string
+        enum:
+          - 3GPP
+          - NON_3GPP
+          - BOTH
+          - NONE
+      - type: string
+        description: >
+          This string provides forward-compatibility with future
+          extensions to the enumeration but is not used to encode
+          content defined in the present version of this API.
+      description: |
+        Indicates the supported SMS delivery for a UE.  
+        Possible values are
+        - 3GPP: Indicates the support of SMS delivery over NAS via 3GPP access.
+        - NON_3GPP: Indicates the support of SMS delivery via non-3GPP access.
+        - BOTH: Indicates the support of SMS delivery over NAS (i.e., via 3GPP access) or via
+          non-3GPP access.
+        - NONE: Indicates to not support SMS delivery.

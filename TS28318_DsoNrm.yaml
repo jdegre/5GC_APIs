@@ -1,10 +1,10 @@
 openapi: 3.0.1
 info:
   title: 3GPP NRM
-  version: 18.5.0
+  version: 19.1.0
   description: >-
     OAS 3.0.1 specification of the OutageAndRecoveryInfo NRM
-    © 2024, 3GPP Organizational OutageAndRecoveryInfo Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+    © 2025, 3GPP Organizational OutageAndRecoveryInfo Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
     All rights reserved.
 externalDocs:
   description: 3GPP TS 28.318; OutageAndRecoveryInfo NRM
@@ -17,38 +17,21 @@ components:
     EnergyServiceLocation:
       type: object
       properties:
-        CGI:
-          type: string
+        outageArea:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/AreaOfInterest'
         energySupplyId:
           type: string
 
 
 
 #-------- Definition of concrete IOCs --------------------------------------------
-    MnS:
-      oneOf:
-        - type: object
-          properties:
-            SubNetwork:
-              $ref: '#/components/schemas/SubNetwork-Multiple'
-
-    SubNetwork-Single:
-      allOf:
-        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
-        - type: object
-          properties:
-            attributes:
-              allOf:
-                - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/SubNetwork-Attr'
-        - type: object
-          properties:
-            Subnetwork:
-              $ref: '#/components/schemas/SubNetwork-Multiple'
-            OutageAndRecoveryInfo:
-              $ref: '#/components/schemas/OutageAndRecoveryInfo-Multiple'
-            DsoThresholdMonitor:
-              $ref: '#/components/schemas/DsoThresholdMonitor-Multiple'
-        - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/SubNetwork-ncO'
+    SubNetwork-ncO-DsoNrm:
+      type: object
+      properties:
+        OutageAndRecoveryInfo:
+          $ref: '#/components/schemas/OutageAndRecoveryInfo-Multiple'
+        DsoThresholdMonitor:
+          $ref: '#/components/schemas/DsoThresholdMonitor-Multiple'
 
     OutageAndRecoveryInfo-Single:
       allOf:
@@ -64,11 +47,13 @@ components:
             dsoRapidInterventionDuration:
               type: integer
             mnoInterventionTime:
-              $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTime'
+              $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTimeRo'
             mnoInterventionDuration:
               type: integer
+              readOnly: true
             mnoMaxServiceDuration:
               type: integer
+              readOnly: true
             affectedArea:
               $ref: '#/components/schemas/EnergyServiceLocation'
             isAffectedAreaPriority:
@@ -87,10 +72,6 @@ components:
 
 #-------- Definition of JSON arrays for name-contained IOCs ----------------------                               
           
-    SubNetwork-Multiple:
-      type: array
-      items:
-        $ref: '#/components/schemas/SubNetwork-Single'
     OutageAndRecoveryInfo-Multiple:
       type: array
       items:
@@ -104,7 +85,5 @@ components:
 
     resources-DSORecovery:
       oneOf:
-        - $ref: '#/components/schemas/MnS'
-        - $ref: '#/components/schemas/SubNetwork-Single'
         - $ref: '#/components/schemas/OutageAndRecoveryInfo-Single'
         - $ref: '#/components/schemas/DsoThresholdMonitor-Single'        

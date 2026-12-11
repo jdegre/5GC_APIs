@@ -1,15 +1,15 @@
 openapi: 3.0.0
 
 info:
-  version: 1.3.0-alpha.6
+  version: 1.4.2
   title: Nnwdaf_EventsSubscription
   description: |
     Nnwdaf_EventsSubscription Service API.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
-  description: 3GPP TS 29.520 V18.5.0; 5G System; Network Data Analytics Services.
+  description: 3GPP TS 29.520 V19.7.0; 5G System; Network Data Analytics Services.
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.520/'
 
 security:
@@ -444,6 +444,12 @@ components:
           $ref: '#/components/schemas/PrevSubInfo'
         consNfInfo:
           $ref: '#/components/schemas/ConsumerNfInformation'
+        adrfNfId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+        adrfNfSetId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NfSetId'
+        storeHandl:
+          $ref: 'TS29574_Ndccf_DataManagement.yaml#/components/schemas/StorageHandlingInformation'
       required:
         - eventSubscriptions
 
@@ -479,6 +485,11 @@ components:
           $ref: '#/components/schemas/NwdafEvent'
         extraReportReq:
           $ref: '#/components/schemas/EventReportingRequirement'
+        fDescs:
+          type: array
+          items:
+            $ref: '#/components/schemas/IpEthFlowDescription'
+          minItems: 1
         ladnDnns:
           type: array
           items:
@@ -563,6 +574,11 @@ components:
           type: array
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+          minItems: 1
+        e2eDelayThds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketDelBudget'
           minItems: 1
         repetitionPeriod:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
@@ -704,6 +720,24 @@ components:
           minItems: 1
         feedback:
           $ref: '#/components/schemas/AnalyticsFeedbackInfo'
+        sigStormReqs:
+          type: array
+          items:
+            $ref: '#/components/schemas/SignalStormReq'
+          minItems: 1
+          description: Represents the signalling storm analytics requirements.
+        qosPolAssistReqs:
+          type: array
+          items:
+            $ref: '#/components/schemas/QosPolicyAssistReq'
+          minItems: 1
+          description: Represents the QoS and policy assistance analytics requirements.
+        lastUeLocs:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimestampedLocation'
+          minItems: 1
+          description: Contains the last known location of target UE(s).
       required:
         - event
       not:
@@ -887,6 +921,18 @@ components:
           items:
             $ref: '#/components/schemas/RelProxInfo'
           minItems: 1
+        signalStormInfos:
+          type: array
+          items:
+            $ref: '#/components/schemas/SignalStormInfo'
+          minItems: 1
+          description: The signalling storm information.
+        qosPolAssistInfos:
+          type: array
+          items:
+            $ref: '#/components/schemas/QosPolicyAssistInfo'
+          minItems: 1
+          description: The QoS and policy assistance information.
       required:
         - event
 
@@ -1329,7 +1375,8 @@ components:
             $ref: 'TS29522_AMPolicyAuthorization.yaml#/components/schemas/GeographicalArea'
           minItems: 1
           description: >
-            This attribute contains the geographical locations in a fine granularity.        startTs:
+            This attribute contains the geographical locations in a fine granularity.
+        startTs:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
         endTs:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
@@ -1337,6 +1384,8 @@ components:
           $ref: '#/components/schemas/RetainabilityThreshold'
         ranUeThrouThd:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        e2eDelayThd:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketDelBudget'
         snssai:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
         confidence:
@@ -1344,6 +1393,7 @@ components:
       oneOf:
         - required: [qosFlowRetThd]
         - required: [ranUeThrouThd]
+        - required: [e2eDelayThd]
 
     QosRequirement:
       description: Represents the QoS requirements.
@@ -1447,7 +1497,7 @@ components:
           - required: [nfMemoryUsage]
           - required: [nfStorageUsage]
           - required: [nfLoadLevelAverage]
-          - required: [nfLoadLevelPeak]
+          - required: [nfLoadLevelpeak]
 
     NfStatus:
       description: Contains the percentage of time spent on various NF states.
@@ -1687,6 +1737,25 @@ components:
           $ref: '#/components/schemas/OutputStrategy'
         accuracy:
           $ref: '#/components/schemas/Accuracy'
+        nfIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+          minItems: 1
+        nfSetIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NfSetId'
+          minItems: 1
+        procInstructs:
+          type: array
+          items:
+            $ref: 'TS29574_Ndccf_DataManagement.yaml#/components/schemas/ProcessingInstruction'
+          minItems: 1
+          description: >
+            Processing instructions applied on the data collected for the generation of the output
+            analytics.
+
     NumberAverage:
       description: Represents average and variance information.
       type: object
@@ -2432,10 +2501,6 @@ components:
       properties:
         appId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/ApplicationId'
-        snssai:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
-        dnn:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnn'
         suggPfdInfoList:
           type: array
           items:
@@ -2584,7 +2649,7 @@ components:
         repeatDataTrans:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
         tsIntervalDataTrans:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
         dataVolume:
           $ref: '#/components/schemas/DataVolume'
         maxNumberUes:
@@ -2659,6 +2724,14 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Gpsi'
         snssai:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
+        accessType:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/AccessType'
+        ratTypes:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/RatType'
+          minItems: 1
+          description: The RAT types.
         appId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/ApplicationId'
         ueLoc:
@@ -2841,6 +2914,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
         anaAccuInd:
           $ref: '#/components/schemas/AnalyticsAccuracyIndication'
+      required:
+        - accuracyVal
 
     MovBehavReq:
       description: Represents the Movement Behaviour analytics requirements.
@@ -2857,6 +2932,18 @@ components:
       properties:
         geoLoc:
           $ref: 'TS29572_Nlmf_Location.yaml#/components/schemas/GeographicalCoordinates'
+        altitude:
+          $ref: 'TS29572_Nlmf_Location.yaml#/components/schemas/Altitude'
+        supis:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Supi'
+          minItems: 1
+        gpsis:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Gpsi'
+          minItems: 1
         movBehavs:
           type: array
           items:
@@ -2897,6 +2984,8 @@ components:
       description: UEs information whose speed is faster than the speed threshold.
       type: object
       properties:
+        speedThr:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Float'
         numOfUe:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
         ratio:
@@ -2944,6 +3033,16 @@ components:
           minItems: 1
         ttcInfo:
           $ref: '#/components/schemas/TimeToCollisionInfo'
+        intGroupIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/GroupId'
+          minItems: 1
+        exterGroupIds:
+          type: array
+          items:
+            $ref: 'TS29122_CommonData.yaml#/components/schemas/ExternalGroupId'
+          minItems: 1
       required:
         - tsStart
         - tsDuration
@@ -2968,6 +3067,8 @@ components:
           minItems: 1
         ratio:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SamplingRatio'
+        confidence:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
 
     UeTrajectory:
       description: Represents timestamped UE positions.
@@ -2989,14 +3090,17 @@ components:
         - required: [gpsi]
 
     TimestampedLocation:
-      description: The timestamped locations of the trajectory of the UE.
+      description: Timestamped location of the UE.
       type: object
       properties:
         ts:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
         locInfo:
-          items:
-            $ref: '#/components/schemas/LocationInfo'
+          $ref: '#/components/schemas/LocationInfo'
+        supi:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Supi'
+        gpsi:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Gpsi'
       required:
         - ts
         - locInfo
@@ -3009,7 +3113,16 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
         accuracy:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+          deprecated: true
         confidence:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        collisionSpace:
+          $ref: 'TS29572_Nlmf_Location.yaml#/components/schemas/PointAltitudeUncertainty'
+        colSpcConfidence:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        colliDirection:
+          $ref: 'TS29572_Nlmf_Location.yaml#/components/schemas/RangeDirection'
+        colDirConfidence:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
 
     AnalyticsFeedbackInfo:
@@ -3059,6 +3172,349 @@ components:
           minItems: 1
           description: NF Set ID(s) of the NF Set(s) serving the roaming UE(s) in the VPLMN.
 
+    SignalStormReq:
+      description: The signalling storm analytics requirement information.
+      type: object
+      properties:
+        tgtNfInstanceIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+          minItems: 1
+        tgtNfSetIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NfSetId'
+          minItems: 1
+        intGroupIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/GroupId'
+          minItems: 1
+        exterGroupIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/ExternalGroupId'
+          minItems: 1
+        supis:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Supi'
+          minItems: 1
+        gpsis:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Gpsi'
+          minItems: 1
+        tgtCauseIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/TargetCauseId'
+          minItems: 1
+          description: Indicates the target cause ID(s).
+        thrPeriod:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
+        sigFreqThr:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        ueReqThr:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        ueNumThr:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+
+    SignalStormInfo:
+      description: The signalling storm analytics information.
+      type: object
+      properties:
+        tgtNfInstanceIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+          minItems: 1
+          description: The NF instance ID(s) of the target NFs impacted by the signalling storm.
+        tgtNfSetIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NfSetId'
+          minItems: 1
+          description: The NF set ID(s) of the target NFs impacted by the signalling storm.
+        srcIntGroupIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/GroupId'
+          minItems: 1
+        srcExterGroupIds:
+          type: array
+          items:
+            $ref: 'TS29122_CommonData.yaml#/components/schemas/ExternalGroupId'
+          minItems: 1
+        srcSupis:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Supi'
+          minItems: 1
+        srcGpsis:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Gpsi'
+          minItems: 1
+        sigStormCauses:
+          type: array
+          items:
+            $ref: '#/components/schemas/TargetCauseId'
+          minItems: 1
+          description: Represents the potential causes of the signalling storm.
+        srcNfInstanceIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+          minItems: 1
+          description: The NF instance ID(s) of the source NFs which cause the signalling storm.
+        srcNfSetIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NfSetId'
+          minItems: 1
+          description: The NF set ID(s) of the source NFs which cause the signalling storm.
+        sigInfo:
+          type: array
+          items:
+            $ref: '#/components/schemas/SignalInfo'
+          minItems: 1
+          description: Represents the signalling information.
+        timerInfo:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimerInfo'
+          minItems: 1
+          description: Represents the timer information.
+        priority:
+          type: integer
+        capacity:
+          type: integer
+        confidence:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        dnns:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnn'
+          minItems: 1
+          description: >
+            Represents the DNN(s) which corresponds to the source UE(s) causing the signalling
+            storm.
+        snssais:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
+          minItems: 1
+          description: >
+            Represents the network slice(s) which corresponds to the source UE(s) causing the
+            signalling storm.
+      required:
+        - sigStormCauses
+      oneOf:
+        - required: [tgtNfInstanceIds]
+        - required: [tgtNfSetIds]
+
+    SignalInfo:
+      description: Represents the signalling information.
+      type: object
+      properties:
+        impactRefPoints:
+          type: array
+          items:
+            type: string
+          minItems: 1
+          description: The impacted reference point(s).
+        impactSrvOps:
+          type: array
+          items:
+            type: string
+          minItems: 1
+          description: The impacted service operation(s).
+        sigAnalytics:
+          type: array
+          items:
+            $ref: '#/components/schemas/SignalAnalytics'
+          minItems: 1
+          description: Indicates the received signalling analytics.
+
+    SignalAnalytics:
+      description: The signalling storm analytics requirement information.
+      type: object
+      properties:
+        recvSigNum:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        sigGrowthRate:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        recvSigNumFromUe:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+
+    TimerInfo:
+      description: The signalling storm analytics requirement information.
+      type: object
+      properties:
+        timerType:
+          type: string
+        timerDur:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
+        dnn:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnn'
+        snssai:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
+
+    QosPolicyAssistReq:
+      description: The QoS and policy assistance analytics requirement information.
+      type: object
+      properties:
+        orderCriterion:
+          $ref: '#/components/schemas/QosPolOrderCriterion'
+        orderDirection:
+          $ref: '#/components/schemas/MatchingDirection'
+        freqs:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/ArfcnValueNR'
+          minItems: 1
+        ratTypes:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/RatType'
+          minItems: 1
+        qosParamSets:
+          type: array
+          items:
+            $ref: '#/components/schemas/QosPara'
+          minItems: 1
+        requestedQoe:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Float'
+      required:
+        - qosParamSets
+
+    QosPolicyAssistInfo:
+      description: The QoS and policy assistance analytics information.
+      type: object
+      properties:
+        qosPolAssistInfo:
+          type: array
+          items:
+            $ref: '#/components/schemas/QosPolicyAssistSetsPerTS'
+          minItems: 1
+          description: The QoS and policy assistance information.
+
+    QosPolicyAssistSet:
+      description: The QoS and policy assistance parameter set.
+      type: object
+      properties:
+        qosParamSet:
+          $ref: '#/components/schemas/QosPara'
+        dnn:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnn'
+        appId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/ApplicationId'
+        fDescs:
+          type: array
+          items:
+            $ref: '#/components/schemas/IpEthFlowDescription'
+          minItems: 1
+        appDuration:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
+        predictedAvgQoe:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Float'
+        predictedMaxQoe:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Float'
+        predictedMinQoe:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Float'
+        predQoeVariance:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Float'
+        qosPolTimeWin:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
+        freqs:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/ArfcnValueNR'
+          minItems: 1
+        ratTypes:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/RatType'
+          minItems: 1
+        validityPeriod:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
+        spatialValidity:
+          $ref: 'TS29554_Npcf_BDTPolicyControl.yaml#/components/schemas/NetworkAreaInfo'
+        maxQoSFlowUsgDur:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
+        minQoSFlowUsgDur:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
+        avgQoSFlowUsgDur:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
+        qosFlowUsgNumber:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+      anyOf:
+        - required: [predictedAvgQoe]
+        - required: [predictedMaxQoe]
+        - required: [predictedMinQoe]
+        - required: [predQoeVariance]
+      oneOf:
+        - required: [appId]
+        - required: [fDescs]
+
+    QosPolicyAssistSetsPerTS:
+      description: The QoS and policy assistance parameter sets per Time Slot.
+      type: object
+      properties:
+        tsStart:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
+        tsDuration:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
+        qosPolAssistSets:
+          type: array
+          items:
+            $ref: '#/components/schemas/QosPolicyAssistSet'
+          minItems: 1
+        confidence:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+      required:
+        - tsStart
+        - tsDuration
+        - qosPolAssistSets
+
+    QosPara:
+      description: The values of the QoS parameters.
+      type: object
+      properties:
+        qosParamSetId:
+          type: string
+          description: Identifies the QoS parameter set.
+        5qi:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/5Qi'
+        priorityLvl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/5QiPriorityLevel'
+        rscType:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/QosResourceType'
+        pdb:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketDelBudget'
+        per:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketErrRate'
+        gbrUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        gbrDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        mbrUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        mbrDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        maxPlrUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        maxPlrDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketLossRate'
+        avgWin:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/AverWindow'
+        maxDataBurstVol:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/MaxDataBurstVol'
+        extMaxDataBurstVol:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/ExtMaxDataBurstVol'
+
 #
 # ENUMERATIONS DATA TYPES
 #
@@ -3104,13 +3560,10 @@ components:
           - PDU_SESSION_TRAFFIC
           - E2E_DATA_VOL_TRANS_TIME
           - MOVEMENT_BEHAVIOUR
-          - NUM_OF_UE
-          - MOV_UE_RATIO
-          - AVR_SPEED
-          - SPEED_THRESHOLD
-          - MOV_UE_DIRECTION
           - LOC_ACCURACY
           - RELATIVE_PROXIMITY
+          - SIGNALLING_STORM
+          - QOS_POLICY_ASSIST
       - type: string
         description: >
           This string provides forward-compatibility with future
@@ -3151,6 +3604,9 @@ components:
         - LOC_ACCURACY: Indicates that the event subscribed is of location accuracy.
         - RELATIVE_PROXIMITY: Indicates that the event subscribed is the Relative Proximity
           information.
+        - SIGNALLING_STORM: Indicates that the event subscribed is the Signalling Storm information.
+        - QOS_POLICY_ASSIST: Indicates that the event subscribed is the QoS and Policy
+          Assistance information.
 
     Accuracy:
       anyOf:
@@ -3382,6 +3838,8 @@ components:
           - DATA_STAT_PROPS
           - STRATEGY
           - ACCURACY
+          - DATA_SOURCES
+          - USED_PROC_INSTRUCT
       - type: string
         description: >
           This string provides forward-compatibility with future
@@ -3396,6 +3854,9 @@ components:
           analytics.
         - STRATEGY: Output strategy used for the reporting of the analytics.
         - ACCURACY: Level of accuracy reached for the analytics.
+        - DATA_SOURCES: Data sources of the data used for the generation of the output analytics.
+        - USED_PROC_INSTRUCT: Processing instructions used when collecting data for the
+          generation of the output analytics.
 
     DatasetStatisticalProperty:
       anyOf:
@@ -3515,6 +3976,11 @@ components:
           - AVG_E2E_DL_PKT_LOSS_RATE
           - VAR_E2E_DL_PKT_LOSS_RATE
           - E2E_DATA_VOL_TRANS_TIME_FOR_UE_LIST
+          - NUM_OF_UE
+          - MOV_UE_RATIO
+          - AVR_SPEED
+          - SPEED_THRESHOLD
+          - MOV_UE_DIRECTION
           - IN_OUT_PERCENT
           - TIME_TO_COLLISION
       - type: string
@@ -3574,9 +4040,9 @@ components:
         - NUMBER_OF_UES: Number of UEs observed for the SSID. This value is only applicable to
           WLAN_PERFORMANCE event.
         - APP_LIST_FOR_UE_COMM: The analytics of the application list used by UE. This value is only
-          applicable to UE_COMM event.
+          applicable to UE_COMMUNICATION event.
         - N4_SESS_INACT_TIMER_FOR_UE_COMM: The N4 Session inactivity timer. This value is only
-          applicable to UE_COMM event.
+          applicable to UE_COMMUNICATION event.
         - AVG_TRAFFIC_RATE: Indicates average traffic rate. This value is only applicable to
           DN_PERFORMANCE event.
         - MAX_TRAFFIC_RATE: Indicates maximum traffic rate. This value is only applicable to
@@ -3667,7 +4133,7 @@ components:
           This value is only applicable to RELATIVE_PROXIMITY event prediction.
 
     DispersionType:
-      oneOf:
+      anyOf:
       - type: string
         enum:
           - DVDA
@@ -3686,7 +4152,7 @@ components:
           - DVDA_AND_TDA: Data Volume Dispersion Analytics and Transactions Dispersion Analytics.
 
     DispersionClass:
-      oneOf:
+      anyOf:
       - type: string
         enum:
           - FIXED
@@ -3935,6 +4401,7 @@ components:
           - TA_LEVEL
           - CELL_LEVEL
           - LON_AND_LAT_LEVEL
+          - LON_LAT_ALT_LEVEL
       - type: string
         description: >
           This string provides forward-compatibility with future extensions to the enumeration but
@@ -3945,6 +4412,8 @@ components:
           - TA_LEVEL: Indicates location granularity of TA level.
           - CELL_LEVEL: Indicates location granularity of Cell level.
           - LON_AND_LAT_LEVEL: Indicates location granularity of longitude and latitude level.
+          - LON_LAT_ALT_LEVEL: Indicates location granularity of longitude, latitude,
+            and/or if available, altitude level.
 
     TrafficDirection:
       anyOf:
@@ -3984,7 +4453,6 @@ components:
       anyOf:
       - type: string
         enum:
-          - TIME_SLOT_START
           - E2E_DATA_VOL_TRANS_TIME
       - type: string
         description: >
@@ -3993,7 +4461,6 @@ components:
       description: |
         Represents the ordering criterion for the list of E2E data volume transfer time.  
         Possible values are:  
-          - TIME_SLOT_START: Indicates the order of time slot start.
           - E2E_DATA_VOL_TRANS_TIME: The ordering criterion is the E2E data volume transfer time.
 
     AnalyticsAccuracyIndication:
@@ -4075,3 +4542,37 @@ components:
           - AVG_SPD: Average speed.
           - ORIENTATION: Orientation.
           - TRAJECTORY: Mobility trajectory.
+
+    TargetCauseId:
+      anyOf:
+      - type: string
+        enum:
+          - SIGNALLING_STORM_CAUSED_BY_UE
+          - SIGNALLING_STORM_CAUSED_BY_NF
+      - type: string
+        description: >
+          This string provides forward-compatibility with future extensions to the enumeration but
+          is not used to encode content defined in the present version of this API.
+      description: |
+        Possible values are:  
+          - SIGNALLING_STORM_CAUSED_BY_UE: The signalling storm is caused by UEs.
+          - SIGNALLING_STORM_CAUSED_BY_NF: The signalling storm is caused by NF.
+
+
+
+    QosPolOrderCriterion:
+      anyOf:
+      - type: string
+        enum:
+          - QOE
+          - USAGE_DURATION
+          - NUMBER_OF_USAGES
+      - type: string
+        description: >
+          This string provides forward-compatibility with future extensions to the enumeration but
+          is not used to encode content defined in the present version of this API.
+      description: |
+        Possible values are: 
+          - QOE: Indicates the order is the QoE.
+          - USAGE_DURATION: Indicates the order is the QoS Flow Usage Duration.
+          - NUMBER_OF_USAGES: Indicates the order is the number of usages of the QoS Flow.

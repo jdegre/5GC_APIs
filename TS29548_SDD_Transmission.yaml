@@ -2,15 +2,15 @@ openapi: 3.0.0
 
 info:
   title: SEALDD Server Data Transmission Service
-  version: 1.0.0-alpha.7
+  version: 1.1.1
   description: |
     SEALDD Server Data Transmission Service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
   description: >
-    3GPP TS 29.548 V18.0.0; Service Enabler Architecture Layer for Verticals (SEAL);
+    3GPP TS 29.548 V19.6.0; Service Enabler Architecture Layer for Verticals (SEAL);
     SEAL Data Delivery (SEALDD) Server Services; Stage 3.
   url: https://www.3gpp.org/ftp/Specs/archive/29_series/29.548/
 
@@ -37,7 +37,7 @@ paths:
           $ref: '#/components/schemas/TransType'
 
     post:
-      summary: Request SEALDD enabled Regular or URLLC Data Transmission.
+      summary: Request SEALDD enabled Data Transmission.
       operationId: RequestTrans
       tags:
         - Request SEALDD Data Transmission
@@ -50,7 +50,7 @@ paths:
       responses:
         '200':
           description: >
-            OK. The SEALDD enabled Regular or URLLC application data transmission service request
+            OK. The SEALDD enabled application data transmission service request
             was successfully received and processed.
           content:
             application/json:
@@ -374,7 +374,7 @@ components:
 
     TransReq:
       description: >
-        Represents the parameters to request the SEALDD enabled Regular or URLLC application data
+        Represents the parameters to request the SEALDD enabled application data
         transmission service.
       type: object
       properties:
@@ -384,30 +384,45 @@ components:
           $ref: 'TS29549_SS_UserProfileRetrieval.yaml#/components/schemas/ValTargetUe'
         valServerConnInfo:
           $ref: '#/components/schemas/ConnInfo'
+        multiModalId:
+          $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/MultiModalId'
+        multiModalFlows:
+          type: array
+          items:
+            $ref: '#/components/schemas/MultiModalFlowInfo'
+          minItems: 1
         qosInfo:
           $ref: '#/components/schemas/QosInfo'
         valServerBdw:
           $ref: '#/components/schemas/ValServBdw'
         valUsersBdw:
           $ref: '#/components/schemas/ValUsersBdw'
+        connStatusSubsc:
+          $ref: '#/components/schemas/SatConnStatusSubsc'
         suppFeat:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
-      required:
-        - valServerConnInfo
+      allOf:
+        - oneOf:
+          - required: [valServerConnInfo]
+          - required: [multiModalFlows]
+        - not:
+            required: [multiModalFlows, qosInfo]
 
     TransResp:
       description: >
-        Represents a SEALDD enabled Regular or URLLC application data transmission service response.
+        Represents a SEALDD enabled application data transmission service response.
       type: object
       properties:
         ddServerConnInfo:
           $ref: '#/components/schemas/ConnInfo'
+        connStatusSubsc:
+          $ref: '#/components/schemas/SatConnStatusSubsc'
         suppFeat:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
 
     ConnInfo:
       description: >
-        Represents SEALDD Data transmission connection information.
+        Represents SEALDD connection information.
       type: object
       properties:
         ipv4Addr:
@@ -499,10 +514,26 @@ components:
           $ref: 'TS29549_SS_UserProfileRetrieval.yaml#/components/schemas/ValTargetUe'
         valServerConnInfo:
           $ref: '#/components/schemas/ConnInfo'
+        immRep:
+          type: boolean
+          description: >
+            Represents a Connection Status Subscription.
+            true indicates that immediate reporting is requested.
+            false indicates that immediate reporting is not requested.
+            The default value is false when this attribute is omitted.
+        reports:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConnStatusReport'
+          minItems: 1
+        connStatusPer:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
         notifUri:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/Uri'
         expTime:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/DateTimeRo'
+        non3gppMeasInfo:
+          $ref: 'TS29548_SDD_PolicyConfiguration.yaml#/components/schemas/Non3gppAccessMeasPol'
         suppFeat:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
       required:
@@ -526,6 +557,8 @@ components:
           $ref: 'TS29549_SS_UserProfileRetrieval.yaml#/components/schemas/ValTargetUe'
         valServerConnInfo:
           $ref: '#/components/schemas/ConnInfo'
+        connStatusPer:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
         notifUri:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/Uri'
 
@@ -558,6 +591,16 @@ components:
           type: string
         connEstData:
           $ref: '#/components/schemas/ConnEstabData'
+        clientConnStat:
+          $ref: '#/components/schemas/ClientConnStatus'
+        congestLevel:
+          type: integer
+          minimum: 0
+          maximum: 100
+        dlDelInstrucs:
+          $ref: '#/components/schemas/DLDelInstructions'
+        timestamp:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DateTime'
       required:
         - event
         - valTgtUe
@@ -575,6 +618,79 @@ components:
       required:
         - ddServerConnInfo
 
+    ProtocolDesc:
+      description: >
+        Represents the protocol description information for Multi-modal application data
+        transmission.
+      type: object
+      properties:
+        dlDescInfo:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/ProtocolDescription'
+        ulDescInfo:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/ProtocolDescription'
+        packetizationInd:
+          type: boolean
+          default: false
+          description: >
+            Contains the packetization indication.
+            true indicates that packetization is requested.
+            false indicates that packetization is not requested.
+            The default value is false when this attribute is omitted.
+      anyOf:
+        - required: [dlDescInfo]
+        - required: [ulDescInfo]
+
+    SatConnStatusSubsc:
+      description: >
+        Represents a Connection Status Subscription relative to the S&F Satellite application data
+        transmission.
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConnStatusEvent'
+          minItems: 1
+          description: >
+            Represents the subscribed event(s).
+        valServiceId:
+          type: string
+        valTgtUe:
+          $ref: 'TS29549_SS_UserProfileRetrieval.yaml#/components/schemas/ValTargetUe'
+        valServerConnInfo:
+          $ref: '#/components/schemas/ConnInfo'
+        immRep:
+          type: boolean
+        reports:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConnStatusReport'
+          minItems: 1
+        connStatusPer:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
+        notifUri:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/Uri'
+        expTime:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DateTimeRo'
+      required:
+        - events
+        - valServerConnInfo
+        - notifUri
+
+    MultiModalFlowInfo:
+      description: >
+        Represents the multi-modal flow related application data transmission information.
+      type: object
+      properties:
+        valServerConnInfo:
+          $ref: '#/components/schemas/ConnInfo'
+        qosInfo:
+          $ref: '#/components/schemas/QosInfo'
+        protocolDesc:
+          $ref: '#/components/schemas/ProtocolDesc'
+      required:
+        - valServerConnInfo
+
 
 # SIMPLE DATA TYPES
 #
@@ -589,6 +705,9 @@ components:
         enum:
            - ESTABLISHED
            - RELEASED
+           - CLIENT_CONN_STATUS
+           - CONGESTION
+           - DL_DEL_INSTRUCTIONS
       - type: string
         description: >
           This string provides forward-compatibility with future extensions to the enumeration
@@ -596,8 +715,15 @@ components:
       description: |
         Represents Connection Status Events.  
         Possible values are:
-        - ESTABLISHED: Indicates that the SEALDD connection is established.
-        - RELEASED: Indicates that the SEALDD connection is released.
+        - ESTABLISHED: Indicates that the SEALDD connection status event is that the SEALDD
+          connection is established.
+        - RELEASED: Indicates that the SEALDD connection status event is that the SEALDD connection
+          is released.
+        - CLIENT_CONN_STATUS: Indicates that the SEALDD connection status event is the connection
+          status of the SEALDD Client.
+        - CONGESTION: Indicates that the SEALDD connection status event is congestion reporting.
+        - DL_DEL_INSTRUCTIONS: Indicates that the SEALDD connection status event is the the DL data
+          delivery instructions.
 
     TransType:
       anyOf:
@@ -605,6 +731,8 @@ components:
           enum:
           - regular
           - urllc
+          - mm
+          - satellite
         - type: string
           description: >
             This string provides forward-compatibility with future extensions to the enumeration
@@ -614,6 +742,46 @@ components:
         Possible values are:
         - regular: Indicates that the requested transmission type is Regular transmission.
         - urllc: Indicates that the requested transmission type is URLLC transmission.
+        - mm: Indicates that the requested transmission type is Multi-modal transmission.
+        - satellite: Indicates that the requested transmission type is S&F Satellite transmission.
+
+    ClientConnStatus:
+      anyOf:
+        - type: string
+          enum:
+          - REACHABLE
+          - UNREACHABLE
+          - SLEEPING
+        - type: string
+          description: >
+            This string provides forward-compatibility with future extensions to the enumeration
+            and is not used to encode content defined in the present version of this API.
+      description: |
+        Represents a SEALDD client connection status.  
+        Possible values are:
+        - REACHABLE: Indicates that the SEALDD Client connection status is reachable.
+        - UNREACHABLE: Indicates that the SEALDD Client connection status is unreachable.
+        - SLEEPING: Indicates that the SEALDD Client connection status is sleeping.
+
+    DLDelInstructions:
+      anyOf:
+        - type: string
+          enum:
+          - ADJUST
+          - PENDING_DL
+          - RESUMED_DL
+        - type: string
+          description: >
+            This string provides forward-compatibility with future extensions to the enumeration
+            and is not used to encode content defined in the present version of this API.
+      description: |
+        Represents the DL data delivery instructions.  
+        Possible values are:
+        - ADJUST: Indicates that the DL data delivery instructions are to adjust data delivery.
+        - PENDING_DL: Indicates that the DL data delivery instructions are to suspend data delivery
+          as there is pending data delivery (e.g., feeder link is not available).
+        - RESUMED_DL: Indicates that the DL data delivery instructions are to resume data delivery
+          (e.g., feeder link is available).
 
 
 # Data types describing alternative data types or combinations of data types:

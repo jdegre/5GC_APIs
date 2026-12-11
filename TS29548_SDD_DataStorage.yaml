@@ -2,15 +2,15 @@ openapi: 3.0.0
 
 info:
   title: SEALDD Server Data Storage Service
-  version: 1.0.0-alpha.5
+  version: 1.1.0
   description: |
     SEALDD Server Data Storage Service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
   description: >
-    3GPP TS 29.548 V18.0.0; Service Enabler Architecture Layer for Verticals (SEAL);
+    3GPP TS 29.548 V19.5.0; Service Enabler Architecture Layer for Verticals (SEAL);
     SEAL Data Delivery (SEALDD) Server Services; Stage 3.
   url: https://www.3gpp.org/ftp/Specs/archive/29_series/29.548/
 
@@ -41,6 +41,17 @@ paths:
             type: array
             items:
               type: string
+            minItems: 1
+        - name: app-data-ids
+          in: query
+          description: Contains the application-level identifier(s) of the targeted stored Data.
+          required: false
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/AppDataId'
             minItems: 1
         - name: supp-feats
           in: query
@@ -263,8 +274,12 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/403'
         '404':
           $ref: 'TS29122_CommonData.yaml#/components/responses/404'
-        '406':
-          $ref: 'TS29122_CommonData.yaml#/components/responses/406'
+        '411':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/411'
+        '413':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/413'
+        '415':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/415'
         '429':
           $ref: 'TS29122_CommonData.yaml#/components/responses/429'
         '500':
@@ -310,8 +325,12 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/403'
         '404':
           $ref: 'TS29122_CommonData.yaml#/components/responses/404'
-        '406':
-          $ref: 'TS29122_CommonData.yaml#/components/responses/406'
+        '411':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/411'
+        '413':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/413'
+        '415':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/415'
         '429':
           $ref: 'TS29122_CommonData.yaml#/components/responses/429'
         '500':
@@ -342,8 +361,6 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/403'
         '404':
           $ref: 'TS29122_CommonData.yaml#/components/responses/404'
-        '406':
-          $ref: 'TS29122_CommonData.yaml#/components/responses/406'
         '429':
           $ref: 'TS29122_CommonData.yaml#/components/responses/429'
         '500':
@@ -532,8 +549,12 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/403'
         '404':
           $ref: 'TS29122_CommonData.yaml#/components/responses/404'
-        '406':
-          $ref: 'TS29122_CommonData.yaml#/components/responses/406'
+        '411':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/411'
+        '413':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/413'
+        '415':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/415'
         '429':
           $ref: 'TS29122_CommonData.yaml#/components/responses/429'
         '500':
@@ -579,8 +600,12 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/403'
         '404':
           $ref: 'TS29122_CommonData.yaml#/components/responses/404'
-        '406':
-          $ref: 'TS29122_CommonData.yaml#/components/responses/406'
+        '411':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/411'
+        '413':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/413'
+        '415':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/415'
         '429':
           $ref: 'TS29122_CommonData.yaml#/components/responses/429'
         '500':
@@ -612,8 +637,6 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/403'
         '404':
           $ref: 'TS29122_CommonData.yaml#/components/responses/404'
-        '406':
-          $ref: 'TS29122_CommonData.yaml#/components/responses/406'
         '429':
           $ref: 'TS29122_CommonData.yaml#/components/responses/429'
         '500':
@@ -752,6 +775,8 @@ components:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/DateTime'
         mngtSubsc:
           $ref: '#/components/schemas/DataMngtSubsc'
+        appDataId:
+          $ref: '#/components/schemas/AppDataId'
         suppFeat:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
       required:
@@ -934,10 +959,14 @@ components:
         Represents a SEALDD Data Storage Delivery Notification.
       type: object
       properties:
+        subscriptionId:
+          type: string
         data:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/Bytes'
         storageId:
           type: string
+      required:
+        - subscriptionId
       oneOf:
         - required: [data]
         - required: [storageId]
@@ -973,7 +1002,10 @@ components:
         ddServerConnInfo:
           $ref: 'TS29548_SDD_Transmission.yaml#/components/schemas/ConnInfo'
         transProtoc:
-          $ref: 'TS29558_Eees_EASRegistration.yaml#/components/schemas/TransportProtocol'
+          type: array
+          items:
+            $ref: 'TS29558_Eees_EASRegistration.yaml#/components/schemas/TransportProtocol'
+          minItems: 1
         suppFeat:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
       required:
@@ -994,6 +1026,16 @@ components:
 
 # SIMPLE DATA TYPES
 #
+
+    AppDataId:
+      description: >
+        Represents identifier of a stored application data that uniquely identifies the stored
+        application data in different SEALDD Servers.
+        This identifier shall be generated either based on the identifier of the service consumer
+        that assigns it or using the Universally Unique Identifier (UUID) version 4 as described in
+        IETF RFC 9562.
+      type: string
+
 
 #
 # ENUMERATIONS

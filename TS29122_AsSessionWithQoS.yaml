@@ -2,14 +2,14 @@ openapi: 3.0.0
 
 info:
   title: 3gpp-as-session-with-qos
-  version: 1.3.0-alpha.5
+  version: 1.4.2
   description: |
     API for setting us an AS session with required QoS.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
-  description: 3GPP TS 29.122 V18.5.0 T8 reference point for Northbound APIs
+  description: 3GPP TS 29.122 V19.7.0 T8 reference point for Northbound APIs
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.122/'
 
 security:
@@ -65,6 +65,12 @@ paths:
             items:
               $ref: 'TS29571_CommonData.yaml#/components/schemas/MacAddr48'
             minItems: 1
+        - name: supp-feat
+          in: query
+          description: Contains the list of supported features.
+          required: false
+          schema:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
       responses:
         '200':
           description: OK.
@@ -118,7 +124,7 @@ paths:
               $ref: '#/components/schemas/AsSessionWithQoSSubscription'
       callbacks:
         notificationDestination:
-          '{request.body#/notificationDestination}':
+          '{$request.body#/notificationDestination}':
             post:
               requestBody:  # contents of the callback message
                 required: true
@@ -555,9 +561,9 @@ components:
         pdvMon:
           $ref: '#/components/schemas/QosMonitoringInformation'
         qosDuration:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
         qosInactInt:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
         directNotifInd:
           type: boolean
           description: >
@@ -601,13 +607,12 @@ components:
             Indicates the service data flow needs to meet the Round-Trip (RT) latency requirement of
             the service, when it is included and set to "true".
             The default value is "false" if omitted.
-
+        pdb:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketDelBudget'
         periodUl:
           $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/DurationMilliSec'
         periodDl:
           $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/DurationMilliSec'
-        rttMon:
-          $ref: '#/components/schemas/QosMonitoringInformation'
         qosMonDatRate:
           $ref: '#/components/schemas/QosMonitoringInformation'
         avrgWndw:
@@ -616,6 +621,15 @@ components:
           $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/ServAuthInfo'
         qosMonConReq:
           $ref: '#/components/schemas/QosMonitoringInformation'
+        avlBitRateMon:
+          $ref: '#/components/schemas/QosMonitoringInformation'
+        qosMonCapRepoTypes:
+          type: array
+          items:
+            $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/NotifCapType'
+          minItems: 1
+          description: >
+            Contains the type(s) of QoS Monitoring capability report is applied.
         listUeConsDtRt:
           type: array
           items:
@@ -623,6 +637,36 @@ components:
           minItems: 1
           description: >
             Identifies the list of UE addresses subject for Consolidated Data Rate monitoring.
+        datBurstSizeInd:
+          type: boolean
+          description: >
+            Indicates the Data Burst Size marking for the DL service data flow is supported, when 
+            it is included and set to "true". The default value is "false" if omitted.
+        timetoNextBurstInd:
+          type: boolean
+          description: >
+            Indicates the Time to Next Burst for the DL service data flow is supported, when it is
+            included and set to "true". The default value is "false" if omitted.
+        onPathN6SigInfo:
+          $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/OnPathN6SigInfo'
+        expTranInd:
+          type: boolean
+          description: >
+            Expedited Transfer Indication for the downlink traffic to enable expedited data transfer
+            with reflective QoS for the Non-GBR service data flow. "true": the expedited data
+            transfer of larger payload for XR application is enabled in the flow. "false": the
+            expedited data transfer of larger payload for XR application is not enabled in the flow.
+            The default value is "false" if omitted.
+        ulBrRecInd:
+          type: boolean
+          description: >
+            Indicates whether the RAN-Controlled UL Bitrate Recommendation for a media flow is
+            supported or not.
+            Set to "true" indicates that the RAN-controlled UL Bitrate Recommendation is
+            supported.
+            Set to "false" indicates that the RAN-controlled UL Bitrate Recommendation is not
+            supported.
+            The default value "false" is used if this attribute is omitted.
       required:
         - notificationDestination
 
@@ -727,30 +771,39 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSetQosParaRm'
         rTLatencyInd:
           type: boolean
+          nullable: true
           description: >
             Indicates the service data flow needs to meet the Round-Trip (RT) latency requirement of
             the service, when it is included and set to "true".
-            The default value is "false" if omitted.
+        pdb:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketDelBudgetRm'
         protoDescUl:
-            $ref: 'TS29571_CommonData.yaml#/components/schemas/ProtocolDescription'
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/ProtocolDescriptionRm'
         protoDescDl:
-            $ref: 'TS29571_CommonData.yaml#/components/schemas/ProtocolDescription'
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/ProtocolDescriptionRm'
         periodUl:
           $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/DurationMilliSecRm'
         periodDl:
           $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/DurationMilliSecRm'
         qosDuration:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSecRm'
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSecRm'
         qosInactInt:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSecRm'
-        rttMon:
-          $ref: '#/components/schemas/QosMonitoringInformationRm'
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSecRm'
         qosMonDatRate:
           $ref: '#/components/schemas/QosMonitoringInformationRm'
         avrgWndw:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/AverWindowRm'
         qosMonConReq:
           $ref: '#/components/schemas/QosMonitoringInformationRm'
+        avlBitRateMon:
+          $ref: '#/components/schemas/QosMonitoringInformationRm'
+        qosMonCapRepoTypes:
+          type: array
+          items:
+            $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/NotifCapType'
+          minItems: 1
+          description: >
+            Contains the type(s) of QoS Monitoring capability report is applied.
         listUeConsDtRt:
           type: array
           items:
@@ -758,6 +811,39 @@ components:
           minItems: 1
           description: >
             Identifies the list of UE addresses subject for Consolidated Data Rate monitoring.
+        datBurstSizeInd:
+          type: boolean
+          nullable: true
+          description: >
+            Indicates the Data Burst Size marking for the DL service data flow is supported, when
+            it is included and set to "true".
+        timetoNextBurstInd:
+          type: boolean
+          nullable: true
+          description: >
+            Indicates the Time to Next Burst for the DL service data flow is supported, when it is
+            included and set to "true".
+        onPathN6SigInfo:
+          $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/OnPathN6SigInfo'
+        expTranInd:
+          type: boolean
+          nullable: true
+          description: >
+            Expedited Transfer Indication for the downlink traffic to enable expedited data transfer
+            with reflective QoS for the Non-GBR service data flow. "true": the expedited data
+            transfer of larger payload for XR application is enabled in the flow. "false":
+            the expedited data transfer of larger payload for XR application is not enabled in the
+            flow.
+        ulBrRecInd:
+          type: boolean
+          nullable: true
+          description: >
+            Indicates whether the RAN-Controlled UL Bitrate Recommendation for a media flow is
+            supported or not.
+            Set to "true" indicates that the RAN-controlled UL Bitrate Recommendation is
+            supported.
+            Set to "false" indicates that the RAN-controlled UL Bitrate Recommendation is not
+            supported.
 
     QosMonitoringInformation:
       description: Represents QoS monitoring information.
@@ -784,9 +870,9 @@ components:
         conThreshUl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
         waitTime:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
         repPeriod:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
         repThreshDatRateDl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
         repThreshDatRateUl:
@@ -795,6 +881,18 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
         consDataRateThrUl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        avlBitrateUlThrs:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+          minItems: 1
+          description: Indicates a list of thresholds for uplink available bitrate reporting.
+        avlBitrateDlThrs:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+          minItems: 1
+          description: Indicates a list of thresholds for downlink available bitrate reporting.
       required:
         - reqQosMonParams
         - repFreqs
@@ -826,9 +924,9 @@ components:
         conThreshUl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/UintegerRm'
         waitTime:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSecRm'
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSecRm'
         repPeriod:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSecRm'
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSecRm'
         repThreshDatRateDl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRateRm'
         repThreshDatRateUl:
@@ -837,6 +935,19 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRateRm'
         consDataRateThrUl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRateRm'
+        avlBitrateUlThrs:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRateRm'
+          minItems: 1
+          description: Indicates a list of thresholds for uplink available bitrate reporting.
+        avlBitrateDlThrs:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRateRm'
+          minItems: 1
+          description: Indicates a list of thresholds for downlink available bitrate reporting.
+      nullable: true
 
     QosMonitoringReport:
       description: Represents a QoS monitoring report.
@@ -960,7 +1071,7 @@ components:
         aggrDataRateRpts:
           type: array
           items:
-            $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/QosMonitoringReport'
+            $ref: '#/components/schemas/QosMonitoringReport'
           minItems: 1
           description: >
             Contains QoS Monitoring for aggregated data rate information. It shall be present when
@@ -973,6 +1084,17 @@ components:
           description: >
             Contains QoS Monitoring for congestion information. It shall be present when the
             notified event is "QOS_MONITORING" and congestion measurements are available.
+        qosMonCapRepos:
+          type: object
+          additionalProperties:
+            $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/CapabilityReport'
+          minProperties: 1
+          description: >
+            QoS Monitoring notification can be performed or not. It shall be present when
+            the notified event is "QOS_MON_CAP_REPO".The key of of the map is the attribute
+            "capType".
+        rateLimitRepo:
+          $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/RateLimitRepo'
       required:
         - event
 
@@ -990,6 +1112,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
         maxTscBurstSize:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/ExtMaxDataBurstVol'
+        maxTscBurstSizeSmall:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/MaxDataBurstVol'
         req5Gsdelay:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketDelBudget'
         reqPer:
@@ -1007,6 +1131,9 @@ components:
           description: >
             Indicates the capability for AF to adjust the burst sending time, when it is supported
             and set to "true". The default value is "false" if omitted.
+      not: 
+        required: [maxTscBurstSize, maxTscBurstSizeSmall]
+
     TscQosRequirementRm:
       description: >
         Represents the same as the TscQosRequirement data type but with the nullable:true property.
@@ -1022,6 +1149,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRateRm'
         maxTscBurstSize:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/ExtMaxDataBurstVolRm'
+        maxTscBurstSizeSmall:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/MaxDataBurstVolRm'
         req5Gsdelay:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketDelBudgetRm'
         reqPer:
@@ -1040,6 +1169,8 @@ components:
             Indicates the capability for AF to adjust the burst sending time, when it is supported
             and set to "true". The default value is "false" if omitted.
           nullable: true
+      not: 
+        required: [maxTscBurstSize, maxTscBurstSizeSmall]
 
     AdditionInfoAsSessionWithQos:
       description: Describes additional error information specific for this API.
@@ -1083,6 +1214,8 @@ components:
           items:
             type: string
           minItems: 1
+          description: >
+            Contains alternative service requirements that include QoS references set
         altSerReqsData:
           type: array
           items:
@@ -1102,17 +1235,16 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
         mirBwUl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
-        tsnQos:
-          $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/TsnQosContainer'
-        tscaiInputDl:
-          $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/TscaiInputContainer'
-        tscaiInputUl:
-          $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/TscaiInputContainer'
-        tscaiTimeDom:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
-        rTLatencyReq:
+        rTLatencyInd:
           type: boolean
-          description: Round-Trip latency requirement of the service data flow.
+          description: >
+            Indicates the service data flow needs to meet the Round-Trip (RT) latency requirement of
+            the service, when it is included and set to "true".
+            The default value is "false" if omitted.
+        pdb:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketDelBudget'
+        rTLatencyIndCorreId:
+          $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/RttFlowReference'
         pduSetQosDl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSetQosPara'
         pduSetQosUl:
@@ -1129,6 +1261,36 @@ components:
           $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/DurationMilliSec'
         evSubsc:
           $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/EventsSubscReqData'
+        datBurstSizeInd:
+          type: boolean
+          description: >
+            Indicates the Data Burst Size marking for the DL service data flow is supported, when
+            it is included and set to "true". The default value is "false" if omitted.
+        timetoNextBurstInd:
+          type: boolean
+          description: >
+            Indicates the Time to Next Burst for the DL service data flow is supported, when it is
+            included and set to "true". The default value is "false" if omitted.
+        onPathN6SigInfo:
+          $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/OnPathN6SigInfo'
+        expTranInd:
+          type: boolean
+          description: >
+            Expedited Transfer Indication for the downlink traffic to enable expedited data transfer
+            with reflective QoS for the Non-GBR service data flow. "true": the expedited data
+            transfer of larger payload for XR application is enabled in the flow. "false": the
+            expedited data transfer of larger payload for XR application is not enabled in the flow.
+            The default value is "false" if omitted.
+        ulBrRecInd:
+          type: boolean
+          description: >
+            Indicates whether the RAN-Controlled UL Bitrate Recommendation for a media flow is
+            supported or not.
+            Set to "true" indicates that the RAN-controlled UL Bitrate Recommendation is
+            supported.
+            Set to "false" indicates that the RAN-controlled UL Bitrate Recommendation is not
+            supported.
+            The default value "false" is used if this attribute is omitted.
 
     AsSessionMediaComponentRm:
       description: >
@@ -1136,8 +1298,11 @@ components:
       type: object
       required:
         - medCompN
-      not: 
-        required: [altSerReqs,altSerReqsData]
+      allOf:
+        -  not: 
+            required: [altSerReqs,altSerReqsData]
+        -  not: 
+            required: [qosReference,altSerReqsData]
       properties:
         flowInfos:
           type: array
@@ -1155,6 +1320,8 @@ components:
           items:
             type: string
           minItems: 1
+          description: >
+            Contains removable alternative service requirements that include set of QoS references
           nullable: true
         altSerReqsData:
           type: array
@@ -1180,15 +1347,16 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRateRm'
         mirBwUl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRateRm'
-        tsnQos:
-          $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/TsnQosContainerRm'
-        tscaiInputDl:
-          $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/TscaiInputContainer'
-        tscaiInputUl:
-          $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/TscaiInputContainer'
-        rTLatencyReq:
+        rTLatencyInd:
           type: boolean
-          description: Round-Trip latency requirement of the service data flow.
+          nullable: true
+          description: >
+            Indicates the service data flow needs to meet the Round-Trip (RT) latency requirement of
+            the service, when it is included and set to "true".
+        pdb:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketDelBudgetRm'
+        rTLatencyIndCorreId:
+          $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/RttFlowReferenceRm'
         pduSetQosDl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSetQosParaRm'
         pduSetQosUl:
@@ -1196,15 +1364,48 @@ components:
         l4sInd:
           $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/UplinkDownlinkSupport'
         protoDescDl:
-            $ref: 'TS29571_CommonData.yaml#/components/schemas/ProtocolDescription'
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/ProtocolDescriptionRm'
         protoDescUl:
-            $ref: 'TS29571_CommonData.yaml#/components/schemas/ProtocolDescription'
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/ProtocolDescriptionRm'
         periodUl:
           $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/DurationMilliSecRm'
         periodDl:
           $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/DurationMilliSecRm'
         evSubsc:
           $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/EventsSubscReqDataRm'
+        datBurstSizeInd:
+          type: boolean
+          nullable: true
+          description: >
+            Indicates the Data Burst Size marking for the DL service data flow is supported, when 
+            it is included and set to "true".
+        timetoNextBurstInd:
+          type: boolean
+          nullable: true
+          description: >
+            Indicates the Time to Next Burst for the DL service data flow is supported, when it is
+            included and set to "true".
+        onPathN6SigInfo:
+          $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/OnPathN6SigInfo'
+        expTranInd:
+          type: boolean
+          nullable: true
+          description: >
+            Expedited Transfer Indication for the downlink traffic to enable expedited data transfer
+            with reflective QoS for the Non-GBR service data flow. "true": the expedited data
+            transfer of larger payload for XR application is enabled in the flow. "false":
+            the expedited data transfer of larger payload for XR application is not enabled in the
+            flow.
+        ulBrRecInd:
+          type: boolean
+          nullable: true
+          description: >
+            Indicates whether the RAN-Controlled UL Bitrate Recommendation for a media flow is
+            supported or not.
+            Set to "true" indicates that the RAN-controlled UL Bitrate Recommendation is
+            supported.
+            Set to "false" indicates that the RAN-controlled UL Bitrate Recommendation is not
+            supported.
       nullable: true
 
     MultiModalFlows:
@@ -1248,6 +1449,8 @@ components:
           - FAILED_RESOURCES_ALLOCATION
           - QOS_GUARANTEED
           - QOS_NOT_GUARANTEED
+          - QOS_NOT_GUARANTEED_DL
+          - QOS_NOT_GUARANTEED_UL
           - QOS_MONITORING
           - SUCCESSFUL_RESOURCES_ALLOCATION
           - ACCESS_TYPE_CHANGE
@@ -1257,6 +1460,8 @@ components:
           - BAT_OFFSET_INFO
           - RT_DELAY_TWO_QOS_FLOWS
           - PACK_DELAY_VAR
+          - QOS_MON_CAP_REPO
+          - RATE_LIMIT_INFO_REPO
       - type: string
         description: >
           This string provides forward-compatibility with future
@@ -1273,12 +1478,19 @@ components:
         - FAILED_RESOURCES_ALLOCATION: Indicates the resource allocation is failed.
         - QOS_GUARANTEED: The QoS targets of one or more SDFs are guaranteed again.
         - QOS_NOT_GUARANTEED: The QoS targets of one or more SDFs are not being guaranteed.
+        - QOS_NOT_GUARANTEED_DL: The QoS targets of one or more SDFs are not being guaranteed in DL
+          direction.
+        - QOS_NOT_GUARANTEED_UL: The QoS targets of one or more SDFs are not being guaranteed in UL
+          direction.
         - QOS_MONITORING: Indicates a QoS monitoring event.
         - SUCCESSFUL_RESOURCES_ALLOCATION: Indicates the resource allocation is successful.
         - ACCESS_TYPE_CHANGE: Indicates an Access type change.
         - PLMN_CHG: Indicates a PLMN change.
         - L4S_NOT_AVAILABLE: The ECN marking for L4S of one or more SDFs is not available.
         - L4S_AVAILABLE: The ECN marking for L4S of one or more SDFs is available again.
-        - BAT_OFFSET_INFO: Indicates the network provided BAT offset and the optionally adjusted periodicity.
+        - BAT_OFFSET_INFO: Indicates the network provided BAT offset and the optionally adjusted
+          periodicity.
         - RT_DELAY_TWO_QOS_FLOWS: Indicates round-trip delay on UL and DL flows over two QoS flows.
         - PACK_DELAY_VAR: Indicates Packet Delay Variation is enabled for the SDF.
+        - QOS_MON_CAP_REPO: Indicates whether the QoS Monitoring can be performed or not.
+        - RATE_LIMIT_INFO_REPO: Indicates whether support of reporting rate limitation information.

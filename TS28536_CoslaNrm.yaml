@@ -2,14 +2,14 @@ openapi: 3.0.1
 
 info:
   title: coslaNrm
-  version: 17.4.0
+  version: 19.1.0
   description: >-
     OAS 3.0.1 specification of the Cosla NRM
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
     All rights reserved.
 
 externalDocs:
-  description: 3GPP TS 28.536 V17.3.0; Cosla NRM
+  description: 3GPP TS 28.536; Cosla NRM
   url: http://www.3gpp.org/ftp/Specs/archive/28_series/28.536/
 
 paths: {}
@@ -33,30 +33,35 @@ components:
 
     AssuranceGoalStatusObserved:
       type: string
+      readOnly: true
       enum:
         - FULFILLED
         - NOT_FULFILLED
 
     AssuranceGoalStatusPredicted:
       type: string
+      readOnly: true
       enum:
         - FULFILLED
         - NOT_FULFILLED
 
     AssuranceTargetStatusObserved:
       type: string
+      readOnly: true
       enum:
         - FULFILLED
         - NOT_FULFILLED
 
     AssuranceTargetStatusPredicted:
       type: string
+      readOnly: true
       enum:
         - FULFILLED
         - NOT_FULFILLED
 
     AssuranceTargetName:
       type: string
+      readOnly: true
 
     AssuranceTarget:
       type: object
@@ -65,9 +70,12 @@ components:
           $ref: '#/components/schemas/AssuranceTargetName'
         assuranceTargetValue:
           type: string
+          readOnly: true
          
     AssuranceTargetList:
       type: array
+      uniqueItems: true
+      minItems: 1
       items:
         $ref: '#/components/schemas/AssuranceTarget'
 
@@ -76,17 +84,18 @@ components:
       properties:
         assuranceGoalStatusId:
           type: string
+          readOnly: true
         assuranceGoalId:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
         assuranceGoalStatusObserved:
           $ref: '#/components/schemas/AssuranceGoalStatusObserved'
         assuranceGoalStatusPredicted:
           $ref: '#/components/schemas/AssuranceGoalStatusPredicted'
-        assuranceGoalRef:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
 
     AssuranceGoalStatusList:
       type: array
+      uniqueItems: true
+      minItems: 1
       items:
         $ref: '#/components/schemas/AssuranceGoalStatus'
 
@@ -95,6 +104,7 @@ components:
       properties:
         assuranceTargetStatusId:
           type: string
+          readOnly: true
         assuranceTargetName:
           $ref: '#/components/schemas/AssuranceTargetName'
         assuranceTargetStatusObserved:
@@ -104,11 +114,14 @@ components:
          
     AssuranceTargetStatusList:
       type: array
+      uniqueItems: true
+      minItems: 1
       items:
          $ref: '#/components/schemas/AssuranceTargetStatus'
      
     AttributeNameList:
       type: array
+      uniqueItems: true
       items:
          type: string
           
@@ -140,21 +153,6 @@ components:
           $ref: '#/components/schemas/AssuranceClosedControlLoop-Multiple'
 
 #-------- Definition of concrete IOCs --------------------------------------------
-    MnS:
-      oneOf:
-        - type: object
-          properties:
-            SubNetwork:
-              type: array
-              items:
-                $ref: '#/components/schemas/SubNetwork-ncO-CoslaNrm'
-        - type: object
-          properties:
-            ManagedElement:
-              type: array
-              items:
-                $ref: '#/components/schemas/ManagedElement-ncO-CoslaNrm'
-
     AssuranceClosedControlLoop-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
@@ -170,13 +168,18 @@ components:
                     controlLoopLifeCyclePhase:
                       $ref: '#/components/schemas/ControlLoopLifeCyclePhase'
                     aCCLDisallowedList:
-                      $ref: '#/components/schemas/ACCLDisallowedAttributes'
+                      type: array
+                      uniqueItems: true
+                      items:
+                        $ref: '#/components/schemas/ACCLDisallowedAttributes'
+                    networkSliceRef:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                    networkSliceSubnetRef:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+            AssuranceReport:
+              $ref: '#/components/schemas/AssuranceReport-Single'
             AssuranceGoal:
               $ref: '#/components/schemas/AssuranceGoal-Multiple'
-              networkSliceRef:
-                $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
-              networkSliceSubnetRef:
-                $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
 
     AssuranceGoal-Single:
       allOf:
@@ -209,6 +212,8 @@ components:
                   properties:
                     assuranceGoalStatusList:
                       $ref: '#/components/schemas/AssuranceGoalStatusList'
+                    assuranceGoalRef:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'                      
 
 #-------- Definition of JSON arrays for name-contained IOCs ----------------------
                                
@@ -226,7 +231,6 @@ components:
 
     resources-coslaNrm:
       oneOf:
-       - $ref: '#/components/schemas/MnS'
        - $ref: '#/components/schemas/AssuranceClosedControlLoop-Single'
        - $ref: '#/components/schemas/AssuranceGoal-Single'    
        - $ref: '#/components/schemas/AssuranceReport-Single'

@@ -1,10 +1,10 @@
 openapi: 3.0.1
 info:
   title: Trace Control NRM
-  version: 18.6.0
+  version: 19.6.0
   description: >-
     OAS 3.0.1 definition of the Trace Control NRM fragment
-    © 2023, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
     All rights reserved.
 externalDocs:
   description: 3GPP TS 28.623; Generic NRM,Trace Control NRM
@@ -12,11 +12,48 @@ externalDocs:
 paths: {}
 components:
   schemas:
+  #-------- Definition of types for name-containments ------
+    SubNetwork-ncO-TraceControlNrm:
+      type: object
+      properties:
+        TraceJob:
+          $ref: '#/components/schemas/TraceJob-Multiple'
+    ManagedElement-ncO-TraceControlNrm:
+      type: object
+      properties:
+        TraceJob:
+          $ref: '#/components/schemas/TraceJob-Multiple' 
+   #-------Definition of generic IOCs ----------#   
+
 #-------- Definition of types used in Trace control NRM fragment------------------
                 
+    TraceTarget:
+      type: object
+      description: Trace target conveying both the type and value of the target ID. For additional details see 3GPP TS 32.422
+      properties:
+        traceTargetType:
+          type: string
+          enum:
+            - IMSI
+            - IMEI
+            - IMEISV
+            - PUBLIC_ID
+            - UTRAN_CELL
+            - EUTRAN_CELL
+            - NGRAN_CELL
+            - ENB
+            - RNC
+            - GNB
+            - SUPI
+            - N4_SESSION_ID
+        traceTargetValueList:
+          type: array
+          items:
+            type: string
+
     jobType-Type:
       type: string
-      description: Specifies whether the TraceJob represents only MDT, Logged MBSFN MDT, Trace or a combined Trace and MDT job. Applicable for Trace, MDT, RCEF and RLF reporting. See 3GPP TS 32.422 clause 5.9a for additional details.
+      description: Specifies whether the TraceJob represents only MDT, Logged MBSFN MDT, Trace or a combined Trace and MDT job, etc. Applicable for Trace, MDT, RCEF, RRC and RLF reporting. See 3GPP TS 32.422 clause 5.9a for additional details.
       enum:
         - IMMEDIATE_MDT_ONLY
         - LOGGED_MDT_ONLY
@@ -28,8 +65,10 @@ components:
         - 5GC_UE_LEVEL_MEASUREMENTS_ONLY
         - TRACE_AND_5GC_UE_LEVEL_MEASUREMENTS        
         - IMMEDIATE_MDT_AND_5GC_UE_LEVEL_MEASUREMENTS
-        - TRACE_AND_IMMEDIATE_MDT_AND_5GC_UE_LEVEL_MEASUREMENTS           
-
+        - TRACE_AND_IMMEDIATE_MDT_AND_5GC_UE_LEVEL_MEASUREMENTS
+        - RRC_REPORT
+        - IMMEDIATE_MDT_AND_ LOGGED_MDT          
+      default: TRACE_ONLY
     listOfInterfaces-Type:
       description: The interfaces to be recorded in the Network Element. See 3GPP TS 32.422 clause 5.5 for additional details.
       type: object
@@ -40,8 +79,8 @@ components:
             type: string
             enum:
               - A
-              - Iu-CS
-              - Mc
+              - IU-CS
+              - MC
               - MAP-G
               - MAP-B
               - MAP-E
@@ -54,33 +93,33 @@ components:
           items:
             type: string
             enum:
-              - Mc
-              - Nb-UP
-              - Iu-UP
+              - MC
+              - NB-UP
+              - IU-UP
         RNCInterfaces:
           type: array
           items:
             type: string
             enum:
-              - Iu-CS
-              - Iu-PS
-              - Iur
-              - Iub
-              - Uu
+              - IU-CS
+              - IU-PS
+              - IUR
+              - IUB
+              - UU
         SGSNInterfaces:
           type: array
           items:
             type: string
             enum:
-              - Gb
-              - Iu-PS
-              - Gn
-              - MAP-Gr
-              - MAP-Gd
-              - MAP-Gf
-              - Ge
-              - Gs
-              - S6d
+              - GB
+              - IU-PS
+              - GN
+              - MAP-GR
+              - MAP-GD
+              - MAP-GF
+              - GE
+              - GS
+              - S6D
               - S4
               - S3
               - S13
@@ -89,34 +128,34 @@ components:
           items:
             type: string
             enum:
-              - Gn
-              - Gi
-              - Gmb
+              - GN
+              - GI
+              - GMB
         S-CSCFInterfaces:
           type: array
           items:
             type: string
             enum:
-              - Mw
-              - Mg
-              - Mr
-              - Mi
+              - MW
+              - MG
+              - MR
+              - MI
         P-CSCFInterfaces:
           type: array
           items:
             type: string
             enum:
-              - Gm
-              - Mw
+              - GM
+              - MW
         I-CSCFInterfaces:
           type: array
           items:
             type: string
             enum:
-              - Cx
-              - Dx
-              - Mg
-              - Mw
+              - CX
+              - DX
+              - MG
+              - MW
         MRFCInterfaces:
           type: array
           items:
@@ -129,42 +168,42 @@ components:
           items:
             type: string
             enum:
-              - Mg
-              - Mj
-              - Mn
+              - MG
+              - MJ
+              - MN
         IBCFInterfaces:
           type: array
           items:
             type: string
             enum:
-              - Ix
-              - Mx
+              - IX
+              - MX
         E-CSCFInterfaces:
           type: array
           items:
             type: string
             enum:
-              - Mw
-              - Ml
-              - Mm
-              - Mi/Mg
+              - MW
+              - ML
+              - MM
+              - MI/MG
         BGCFInterfaces:
           type: array
           items:
             type: string
             enum:
-              - Mi
-              - Mj
-              - Mk
+              - MI
+              - MJ
+              - MK
         ASInterfaces:
           type: array
           items:
             type: string
             enum:
-              - Dh
-              - Sh
+              - DH
+              - SH
               - ISC
-              - Ut
+              - UT
         HSSInterfaces:
           type: array
           items:
@@ -172,12 +211,12 @@ components:
             enum:
               - MAP-C
               - MAP-D
-              - Gc
-              - Gr
-              - Cx
-              - S6d
-              - S6a
-              - Sh
+              - GC
+              - GR
+              - CX
+              - S6D
+              - S6A
+              - SH
               - N70
               - N71
               - NU1
@@ -188,13 +227,13 @@ components:
             enum:
               - MAP-F
               - S13
-              - MAP-Gf
+              - MAP-GF
         BM-SCInterfaces:
           type: array
           items:
             type: string
             enum:
-              - Gmb
+              - GMB
         MMEInterfaces:
           type: array
           items:
@@ -202,7 +241,7 @@ components:
             enum:
               - S1-MME
               - S3
-              - S6a
+              - S6A
               - S10
               - S11
               - S13
@@ -215,20 +254,20 @@ components:
               - S5
               - S8
               - S11
-              - Gxc
+              - GXC
         PDN_GWInterfaces:
           type: array
           items:
             type: string
             enum:
-              - S2a
-              - S2b
-              - S2c
+              - S2A
+              - S2B
+              - S2C
               - S5
-              - S6b
-              - Gx
+              - S6B
+              - GX
               - S8
-              - SGi
+              - SGI
         eNBInterfaces:
           type: array
           items:
@@ -243,7 +282,7 @@ components:
             enum:
               - S1-MME
               - X2
-              - Uu
+              - UU
               - F1-C
               - E1
         AMFInterfaces:
@@ -261,6 +300,8 @@ components:
               - N20
               - N22
               - N26
+              - N41
+              - N42
         AUSFInterfaces:
           type: array
           items:
@@ -297,6 +338,7 @@ components:
               - N5
               - N7
               - N15
+              - N28
         SMFInterfaces:
           type: array
           items:
@@ -307,6 +349,10 @@ components:
               - N10
               - N11
               - S5-C
+              - N16
+              - N16a
+              - N38
+              - N40
         SMSFInterfaces:
           type: array
           items:
@@ -336,16 +382,16 @@ components:
             type: string
             enum:
               - NG-C
-              - Xn-C
-              - Uu
+              - XN-C
+              - UU
         gNB-CU-CPInterfaces:
           type: array
           items:
             type: string
             enum:
               - NG-C
-              - Xn-C
-              - Uu
+              - XN-C
+              - UU
               - F1-C
               - E1
               - X2-C
@@ -365,6 +411,7 @@ components:
     listOfNeTypes-Type:
       description: The Network Element types where Trace Session activation is needed. See 3GPP TS 32.422 clause 5.4 for additional details.
       type: array
+      uniqueItems: true
       items:
         type: string
         enum:
@@ -399,9 +446,13 @@ components:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/Mcc'
         mnc:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/Mnc'
-      required:
-        - mcc
-        - mnc
+
+    listOfTraceMetrics:
+      description: The trace metrics to be reported. See 3GPP TS 32.422 clause 10 for additional details.
+      type: array
+      uniqueItems: true
+      items:
+        type: string 
 
     traceDepth-Type:
       description: Specifies how detailed information should be recorded in the Network Element. The Trace Depth is a paremeter for Trace Session level, i.e., the Trace Depth is the same for all of the NEs to be traced in the same Trace Session. See 3GPP TS 32.422 clause 5.3 for additional details.
@@ -413,6 +464,7 @@ components:
         - VENDORMINIMUM
         - VENDORMEDIUM
         - VENDORMAXIMUM
+      default: MAXIMUM   
 
     traceReference-Type:
       type: object
@@ -424,45 +476,18 @@ components:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/Mnc'
         traceId:
           type: string
-      required:
-        - mcc
-        - mnc
-        - traceId
 
     traceReportingFormat-Type:
       type: string
       description: Specifies whether file-based or streaming reporting shall be used for this Trace Session. See 3GPP TS 32.422 clause 5.11 for additional details.
       enum:
-        - FILE-BASED
+        - FILE_BASED
         - STREAMING
-
-    traceTarget-Type:
-      type: object
-      description: Trace target conveying both the type and value of the target ID. For additional details see 3GPP TS 32.422
-      properties:
-        TargetIdType:
-          type: string
-          enum:
-            - IMSI
-            - IMEI
-            - IMEISV
-            - PUBLIC_ID
-            - UTRAN_CELL
-            - E-UTRAN_CELL
-            - NG-RAN_CELL
-            - eNB
-            - RNC
-            - gNB
-            - SUPI
-        TargetIdValue:
-          type: string
-      required:
-        - TargetIdType
-        - TargetIdValue
+      default: FILE_BASED
     
     triggeringEvents-Type:
       type: object
-      description: Specifies when to start a Trace Recording Session and which message shall be recorded first, when to stop a Trace Recording Session and which message shall be recorded last respectively. See 3GPP TS 32.422 clause 5.1 for additional detials.
+      description: Specifies when to start a Trace Recording Session and which message shall be recorded first, when to stop a Trace Recording Session and which message shall be recorded last respectively. See 3GPP TS 32.422 clause 5.1 for additional details.
       properties:
         MSC_SERVER:
           type: array
@@ -471,7 +496,7 @@ components:
             enum:
               - MO_MT_CALLS
               - MO_MT_SMS
-              - LU_IMSIattach_IMSIdetach
+              - LU_IMSIATTACH_IMSIDETACH
               - HANDOVER
               - SS
         SGSN:
@@ -479,10 +504,10 @@ components:
           items:
             type: string
             enum:
-              - PDPcontext
+              - PDPCONTEXT
               - MO_MT_SMS
-              - RAU_GPRSattach_GPRSdetach
-              - MBMScontext
+              - RAU_GPRSATTACH_GPRSDETACH
+              - MBMSCONTEXT
         MGW:
           type: array
           items:
@@ -494,129 +519,134 @@ components:
           items:
             type: string
             enum:
-              - PDPcontext
-              - MBMScontext
+              - PDPCONTEXT
+              - MBMSCONTEXT
         IMS:
           type: array
           items:
             type: string
             enum:
-              - SIPsession_StandaloneTransaction
+              - SIPSESSION_STANDALONETRANSACTION
         BM_SC:
           type: array
           items:
             type: string
             enum:
-              - MBMSactivation
+              - MBMSACTIVATION
         MME:
           type: array
           items:
             type: string
             enum:
-              - UEinitiatedPDNconnectivityRequest
-              - ServiceRequest
-              - InitialAttach_TAU_Detach
-              - UEinitiatedPDNdisconnection
-              - BearerActivationModificationDeletion
-              - Handover
+              - UE_INITIATEDPDN_CONNECTIVITY_REQUEST
+              - SERVICE_REQUEST
+              - INITIALATTACH_TAU_DETACH
+              - UE_INITIATEDPDN_DISCONNECTION
+              - BEAR_ACTIVIATION_MODIFICATION_DELETION
+              - HANDOVER
         SGW:
           type: array
           items:
             type: string
             enum:
-              - PDNconnectionCreation
-              - PDNconnectionTermination
-              - BearerActivationModificationDeletion
+              - PDN_CONNECTION_CREATION
+              - PDN_CONNECTION_TERMINATION
+              - BEAR_ACTIVATION_MODIFICATION_DELETION
         PGW:
           type: array
           items:
             type: string
             enum:
-              - PDNconnectionCreation
-              - PDNconnectionTermination
-              - BearerActivationModificationDeletion
+              - PDN_CONNECTION_CREATION
+              - PDN_CONNECTION_TERMINATION
+              - BEAR_ACTIVATION_MODIFICATION_DELETION
         AMF:
           type: array
           items:
             type: string
             enum:
-              - Registration
-              - ServiceRequest
-              - Handover
-              - UEderegistration
-              - NetworkDeregistration
-              - UEMobilityFromEPC
-              - UEMobilityToEPC
+              - REGISTRATION
+              - SERVICE_REQUEST
+              - HANDOVER
+              - UE_DEREGISTRATION
+              - NETWORK_DEREGISTRATION
+              - UE_MOBILITY_FROM_EPC
+              - UE_MOBILITY_TO_EPC
+              - CONVERGED_CHARGING_SERVICE
         SMF:
           type: array
           items:
             type: string
             enum:
-              - PDUsessionEstablishment
-              - PDUsessionModification
-              - PDUsessionRelease
-              - PDUsessionUPactivationDeactivation
-              - MobilityBtw3gppAndN3gppTo5GC
-              - MobilityFromEpc
+              - PDU_SESSION_ESTABLISHMENT
+              - PDU_SESSION_MODIFICATION
+              - PDU_SESSIOON_RELEASE
+              - PDU_SESSION_UP_ACTIVATION_DEACTIVATION
+              - MOBILITY_BTW_3GPP_AND_N3GPP_TO_5GC
+              - MOBILITY_FROM_EPC
+              - MOBILITY_BTW_ISMF_OR_VSMF
+              - CONVERGED_CHARGING_SERVICE
+              - OFFLINE_ONLY_CHARGING
         PCF:
           type: array
           items:
             type: string
             enum:
-              - AMpolicy
-              - SMpolicy
-              - Authorization
-              - BDTpolicy
+              - AM_POLICY
+              - SM_POLICY
+              - AUTHORIZATION
+              - BDT_POLICY
+              - SPENDING_LIMIT_CONTROL
         UPF:
           type: array
           items:
             type: string
             enum:
-              - N4Session
+              - N4SESSION
         AUSF:
           type: array
           items:
             type: string
             enum:
-              - UEauthentication
+              - UE_AUTHENTICATION
         NEF:
           type: array
           items:
             type: string
             enum:
-              - EventExposure
-              - PFDmanagement
-              - ParameterProvision
-              - Trigger
+              - EVENT_EXPOSURE
+              - PFD_MANAGEMENT
+              - PARAMETER_PROVISION
+              - TRIGGER
         NRF:
           type: array
           items:
             type: string
             enum:
-              - NFmanagement
-              - NFdiscovery
+              - NF_MANAGEMEENT
+              - NF_DISCOVERY
         NSSF:
           type: array
           items:
             type: string
             enum:
-              - NSSelection
+              - NS_SELECTION
               - NSSAI
         SMSF:
           type: array
           items:
             type: string
             enum:
-              - SMservice
+              - SMSERVICE
         UDM:
           type: array
           items:
             type: string
             enum:
-              - UEcontext
-              - SubscriberData
-              - UEauthentication
-              - EventExposure
+              - UE_CONTEXT
+              - SUBSCRIBER_DATA
+              - UE_AUTHENTICATION
+              - EVENT_EXPOSURE
     
     anonymizationOfMdtData-Type:
       description: Specifies level of MDT anonymization. For additional details see 3GPP TS 32.422 clause 5.10.12.
@@ -624,12 +654,13 @@ components:
       enum:
         - NO_IDENTITY
         - TAC_OF_IMEI
+      default: NO_IDENTITY  
     
     beamLevelMeasurement-Type:
       description: Determines whether beam level measurements shall be included in case of immediate MDT M1 measurement in NR. For additional details see 3GPP TS 32.422 clause 5.10.40.
       type: boolean
     
-    collectionPeriodRrmLte-Type:
+    collectionPeriodRRMLTE-Type:
       description: See details in 3GPP TS 32.422 clause 5.10.20.
       type: string
       enum:
@@ -644,7 +675,7 @@ components:
         - 10240ms
         - 60000ms
 
-    collectionPeriodM6Lte-Type:
+    collectionPeriodM6LTE-Type:
       description: See details in 3GPP TS 32.422 clause 5.10.32.
       type: string
       enum:
@@ -653,13 +684,13 @@ components:
         - 5120ms
         - 10240ms
 
-    collectionPeriodM7Lte-Type:
+    collectionPeriodM7LTE-Type:
       description: See details in 3GPP TS 32.422 clause 5.10.33.
       type: integer
       minimum: 1
       maximum: 60
 
-    collectionPeriodRrmUmts-Type:
+    collectionPeriodRRMUMTS-Type:
       description: See details in 3GPP TS 32.422 clause 5.10.21.
       type: string
       enum:
@@ -672,7 +703,7 @@ components:
         - 4000ms
         - 6000ms
     
-    collectionPeriodRrmNr-Type:
+    collectionPeriodRRMNR-Type:
       description: See details in 3GPP TS 32.422 clause 5.10.30.
       type: string
       enum:
@@ -682,7 +713,7 @@ components:
         - 10240ms
         - 60000ms
 
-    collectionPeriodM6Nr-Type:
+    collectionPeriodM6NR-Type:
       description: See details in 3GPP TS 32.422 clause 5.10.34.
       type: string
       enum:
@@ -701,7 +732,7 @@ components:
         - 12min
         - 30min
 
-    collectionPeriodM7Nr-Type:
+    collectionPeriodM7NR-Type:
       description: See details in 3GPP TS 32.422 clause 5.10.35.
       type: integer
       minimum: 1
@@ -715,7 +746,7 @@ components:
         - A2_EVENT
 
     eventThreshold-Type:
-      description: See details in 3GPP TS 32.422 clause 5.10.7, 5.10.7a, 5.10.13 and 5.10.14.
+      description: See details in 3GPP TS 32.422 clause 5.10.7 (LTE/NR Event A2 RSRP, RSRQ, SINR), 5.10.13 (UMTS Event 1f) and 5.10.14 (UMTS Event 1i).
       type: object
       properties:
         EventThresholdRSRP:
@@ -734,6 +765,10 @@ components:
           - type: integer
             minimum: 0
             maximum: 127
+        EventThresholdSINR:
+          type: integer
+          minimum: 0
+          maximum: 127
         EventThreshold1F:
           type: object
           properties:
@@ -792,16 +827,20 @@ components:
           items:
             type: string
             enum:
-              - M1
-              - M2
-              - M3
-              - M4
-              - M5
-              - M6
-              - M7
+              - M1_DL
+              - M2_DL
+              - M4_DL
+              - M4_UL
+              - M5_DL
+              - M5_UL
+              - M6_DL
+              - M6_UL
+              - M7_DL
+              - M7_UL
               - M1_EVENT_TRIGGERED
               - M8
               - M9
+              - M10
 
     loggingDuration-Type:
       description: See details in 3GPP TS 32.422 clause 5.10.9.
@@ -862,7 +901,7 @@ components:
               - INFINITY
 
     eventThresholdL1-Type:
-      description: See details in 3GPP TS 32.422 clause 5.10.X.
+      description: See details in 3GPP TS 32.422 clause 5.10.36.
       type: object
       properties:
             RSRP:
@@ -875,13 +914,13 @@ components:
               maximum: 127
     
     hysteresisL1-Type:
-      description: See details in 3GPP TS 32.422 clause 5.10.Y.
+      description: See details in 3GPP TS 32.422 clause 5.10.37.
       type: integer
       minimum: 0
       maximum: 30
     
     timeToTriggerL1-Type:
-      description: See details in 3GPP TS 32.422 clause 5.10.Z.
+      description: See details in 3GPP TS 32.422 clause 5.10.38.
       type: string
       enum:
         - 0ms
@@ -901,7 +940,7 @@ components:
         - 2560ms
         - 5120ms
 
-    measurementPeriodLte-Type:
+    measurementPeriodLTE-Type:
       description: See details in 3GPP TS 32.422 clause 5.10.23.
       type: string
       enum:
@@ -911,7 +950,7 @@ components:
         - 10240ms
         - 1min
 
-    measurementPeriodUmts-Type:
+    measurementPeriodUMTS-Type:
       description: See details in 3GPP TS 32.422 clause 5.10.22.
       type: string
       enum:
@@ -933,12 +972,11 @@ components:
       description: See details in 3GPP TS 32.422 clause 5.10.15.
       type: string
       enum:
-        - CPICH_EcNo
+        - CPICH_ECNO
         - CPICH_RSCP
-        - PathLoss
-
-    eventThresholdUphUmts-Type:
-      description: See details in 3GPP TS 32.422 clause 5.10.A.
+        - PATHLOSS
+    eventThresholdUphUMTS-Type:
+      description: See details in 3GPP TS 32.422 clause 5.10.39.
       type: integer
       minimum: 0
       maximum: 31
@@ -946,6 +984,7 @@ components:
     plmnList-Type:
       description: See details in 3GPP TS 32.422 clause 5.10.24.
       type: array
+      uniqueItems: true
       items:
         type: object
         properties:
@@ -953,9 +992,6 @@ components:
             $ref: 'TS28623_ComDefs.yaml#/components/schemas/Mcc'
           mnc:
             $ref: 'TS28623_ComDefs.yaml#/components/schemas/Mnc'
-        required:
-          - mcc
-          - mnc
       maxItems: 16
 
     positioningMethod-Type:
@@ -1194,6 +1230,7 @@ components:
     sensorInformation-Type:
       description: See details in 3GPP TS 32.422 clause 5.10.29.
       type: array
+      uniqueItems: true
       items:
         type: string
         enum:
@@ -1237,10 +1274,20 @@ components:
     excessPacketDelayThresholds-Type:
       description: Array of type excessPacketDelayThreshold-Type.
       type: array
+      uniqueItems: true
       items:
         $ref: '#/components/schemas/excessPacketDelayThreshold-Type'
       minItems: 0
       maxItems: 255
+
+    layerOneRsrpPeriodicity-Type:
+      description: Periodicity that the UE shall use for the logging of the M10 measurements. See details in 3GPP TS 32.422 clause 5.10.X.
+      type: integer
+      enum:
+        - 2
+        - 3
+        - 4
+        - 5
 
     traceConfig-Type:
       description: Trace configuration parameters for NR. See details in 3GPP TS 28.622 clause 4.3.30.
@@ -1289,26 +1336,26 @@ components:
           $ref: '#/components/schemas/reportInterval-Type'
         eventThreshold:
           $ref: '#/components/schemas/eventThreshold-Type'
-        collectionPeriodRrmLte:
-          $ref: '#/components/schemas/collectionPeriodRrmLte-Type'
-        collectionPeriodM6Lte:
-          $ref: '#/components/schemas/collectionPeriodM6Lte-Type'
-        collectionPeriodM7Lte:
-          $ref: '#/components/schemas/collectionPeriodM7Lte-Type'
-        collectionPeriodRrmUmts:
-          $ref: '#/components/schemas/collectionPeriodRrmUmts-Type'
-        collectionPeriodRrmNr:
-          $ref: '#/components/schemas/collectionPeriodRrmNr-Type'
-        collectionPeriodM6Nr:
-          $ref: '#/components/schemas/collectionPeriodM6Nr-Type'
-        collectionPeriodM7Nr:
-          $ref: '#/components/schemas/collectionPeriodM7Nr-Type'
-        eventThresholdUphUmts:
-          $ref: '#/components/schemas/eventThresholdUphUmts-Type'
-        measurementPeriodUmts:
-          $ref: '#/components/schemas/measurementPeriodUmts-Type'
-        measurementPeriodLte:
-          $ref: '#/components/schemas/measurementPeriodLte-Type'
+        collectionPeriodRRMLTE:
+          $ref: '#/components/schemas/collectionPeriodRRMLTE-Type'
+        collectionPeriodM6LTE:
+          $ref: '#/components/schemas/collectionPeriodM6LTE-Type'
+        collectionPeriodM7LTE:
+          $ref: '#/components/schemas/collectionPeriodM7LTE-Type'
+        collectionPeriodRRMUMTS:
+          $ref: '#/components/schemas/collectionPeriodRRMUMTS-Type'
+        collectionPeriodRRMNR:
+          $ref: '#/components/schemas/collectionPeriodRRMNR-Type'
+        collectionPeriodM6NR:
+          $ref: '#/components/schemas/collectionPeriodM6NR-Type'
+        collectionPeriodM7NR:
+          $ref: '#/components/schemas/collectionPeriodM7NR-Type'
+        eventThresholdUphUMTS:
+          $ref: '#/components/schemas/eventThresholdUphUMTS-Type'
+        measurementPeriodUMTS:
+          $ref: '#/components/schemas/measurementPeriodUMTS-Type'
+        measurementPeriodLTE:
+          $ref: '#/components/schemas/measurementPeriodLTE-Type'
         measurementQuantity:
           $ref: '#/components/schemas/measurementQuantity-Type'
         beamLevelMeasurement:
@@ -1317,6 +1364,11 @@ components:
           $ref: '#/components/schemas/positioningMethod-Type'
         excessPacketDelayThresholds:
           $ref: '#/components/schemas/excessPacketDelayThresholds-Type'
+        layerOneRsrpPeriodicity:
+          $ref: '#/components/schemas/layerOneRsrpPeriodicity-Type'
+        eventTriggerConfig:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/EventTriggerConfig'
+
 
     loggedMDTConfig-Type:
       description: Logged MDT configuration parameters. See details in 3GPP TS 28.622 clause 4.3.30.
@@ -1336,18 +1388,23 @@ components:
           $ref: '#/components/schemas/timeToTriggerL1-Type'
         mbsfnAreaList:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/MbsfnArea'
+          maxItems: 8
         reportType:
           $ref: '#/components/schemas/reportType-Type'
-        plmnList:
-          $ref: '#/components/schemas/plmnList-Type'
         eventListForEventTriggeredMeasurement:
           $ref: '#/components/schemas/eventListForEventTriggeredMeasurement-Type'
         areaConfigurationForNeighCell:
-          $ref: '#/components/schemas/AreaConfig'
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/AreaConfig'
+          maxItems: 32
         nPNIdentityList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS28623_GenericNrm.yaml#/components/schemas/NpnId-Type'
 
@@ -1359,22 +1416,28 @@ components:
           $ref: '#/components/schemas/anonymizationOfMdtData-Type'
         areaScope:
           type: array
+          uniqueItems: true
           items:
-            $ref: '#/components/schemas/AreaScope'
+            $ref: 'TS28623_GenericNrm.yaml#/components/schemas/AreaScope'
         sensorInformation:
           $ref: '#/components/schemas/sensorInformation-Type'
         immediateMDTConfig:
           $ref: '#/components/schemas/immediateMDTConfig-Type'
         loggedMDTConfig:
           $ref: '#/components/schemas/loggedMDTConfig-Type'
+        plmnList:
+          $ref: '#/components/schemas/plmnList-Type'
 
-    UEMeasConfig-Type:
+    UECoreMeasConfig-Type:
       description: UE level measurements configuration parameters for 5G system. See details in 3GPP TS 28.622 clause 4.3.x.
       type: object
       properties:
-        ueMeasurements:
-          type: string
-        ueMeasGranularityPeriod:
+        ueCoreMeasurements:
+          type: array
+          items:
+            type: string
+          minItems: 1
+        ueCoreMeasGranularityPeriod:
           type: integer
         nfTypeToMeasure:
           type: string          
@@ -1386,20 +1449,37 @@ components:
     AreaScope:
       oneOf:
       - type: array
+        uniqueItems: true
         items:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/EutraCellId'
       - type: array
+        uniqueItems: true
         items:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/NrCellId'
       - type: array
+        uniqueItems: true
         items:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/Tac'
       - type: array
+        uniqueItems: true
         items:
           $ref: '#/components/schemas/Tai'
       - type: array
+        uniqueItems: true
         items:
           $ref: 'TS28623_GenericNrm.yaml#/components/schemas/NpnId-Type'
+      - type: array
+        items:
+          $ref: '#/components/schemas/PLMNInfo'          
+      - type: object
+        properties: 
+          nTNGeoAreaList:
+              type: array
+              items:
+                $ref: 'TS28623_ComDefs.yaml#/components/schemas/GeoArea'
+              minItems: 1
+              maxItems: 8
+        
     Tai:
       type: object
       properties:
@@ -1409,7 +1489,15 @@ components:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/Mnc'
         tac:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/Tac'
-
+    PLMNInfo:
+      type: object
+      properties:
+        plmnId:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/PlmnId'
+        sNSSAI:
+          type: array
+          items:
+            $ref: 'TS28541_NrNrm.yaml#/components/schemas/Snssai'
     AreaConfig:
       type: object
       properties:
@@ -1417,8 +1505,13 @@ components:
           $ref: '#/components/schemas/FreqInfo'
         pciList:
           type: array
+          uniqueItems: true
           items:
             type: integer
+            minimum: 0
+            maximum: 1007
+          minItems: 1
+          maxItems: 32
     FreqInfo:
       description: specifies the carrier frequency and bands used in a cell.
       type: object
@@ -1427,8 +1520,10 @@ components:
           type: integer
         freqBands:
           type: array
+          uniqueItems: true
           items: 
             type: integer
+          minItems: 1
     MbsfnArea:
       type: object
       properties:
@@ -1448,6 +1543,11 @@ components:
           $ref: '#/components/schemas/plmnTarget-Type'
         nPNTarget:
           $ref: 'TS28623_GenericNrm.yaml#/components/schemas/NpnId-Type'
+        listOfTraceMetrics:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
         traceReportingConsumerUri:
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/Uri'
         traceCollectionEntityIpAddress:
@@ -1459,13 +1559,13 @@ components:
         traceReportingFormat:
           $ref: '#/components/schemas/traceReportingFormat-Type'
         traceTarget:
-          $ref: '#/components/schemas/traceTarget-Type'
+          $ref: '#/components/schemas/TraceTarget'
         traceConfig:
           $ref: '#/components/schemas/traceConfig-Type'
         mdtConfig:
           $ref: '#/components/schemas/mdtConfig-Type'
-        ueMeasConfig:
-          $ref: '#/components/schemas/UEMeasConfig-Type'
+        ueCoreMeasConfig:
+          $ref: '#/components/schemas/UECoreMeasConfig-Type'
 
 #-------- end of Definition of types used in Trace control NRM fragment ----------
 

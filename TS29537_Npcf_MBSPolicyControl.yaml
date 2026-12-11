@@ -2,15 +2,15 @@ openapi: 3.0.0
 
 info:
   title: Npcf_MBSPolicyControl API
-  version: 1.1.0-alpha.3
+  version: 1.2.1
   description: |
     MBS Policy Control Service  
-    © 2023, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
   description: >
-    3GPP TS 29.537 V18.3.0; 5G System; Multicast/Broadcast Policy Control Services.
+    3GPP TS 29.537 V19.3.0; 5G System; Multicast/Broadcast Policy Control Services.
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.537/'
 
 security:
@@ -161,8 +161,6 @@ paths:
           $ref: 'TS29571_CommonData.yaml#/components/responses/403'
         '404':
           $ref: 'TS29571_CommonData.yaml#/components/responses/404'
-        '406':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/406'
         '429':
           $ref: 'TS29571_CommonData.yaml#/components/responses/429'
         '500':
@@ -298,8 +296,8 @@ components:
           minProperties: 1
           description: >
             A map of MBS QoS Characteristics set(s) with each map entry containing the MbsQosChar data
-            structure. The key of the map for each entry is the 5QI attribute of the corresponding
-            MbsQosDec data structure.
+            structure. The key of the map for each entry is the 5qi attribute of the corresponding
+            MbsQosChar data structure.
         authMbsSessAmbr:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
         mbsPcrts:
@@ -307,6 +305,17 @@ components:
           items:
             $ref: '#/components/schemas/MbsPcrt'
           minItems: 1
+          nullable: true
+        mbsChargingData:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/MbsChargingData'
+          minProperties: 1
+          description: >
+            Contains the MBS Charging Decision consisting of the MBS Charging Data instance(s)
+            applicable for the MBS Session.
+            The key of the map shall be set to the value of the mbsChgId attribute of the
+            corresponding map value encoded using the MbsChargingData data structure.
           nullable: true
 
     MbsPolicyData:
@@ -342,6 +351,13 @@ components:
             type: string
           minItems: 1
           maxItems: 1
+        refMbsChgData:
+          type: array
+          items:
+            type: string
+          minItems: 1
+          maxItems: 1
+          nullable: true
       required:
         - mbsPccRuleId
 
@@ -437,6 +453,20 @@ components:
           $ref: '#/components/schemas/MbsPccRuleStatus'
         failureCode:
           $ref: '#/components/schemas/MbsFailureCode'
+
+    MbsChargingData:
+      description: Represents the MBS Charging Data.
+      type: object
+      properties:
+        mbsChgId:
+          type: string
+        mbsRatingGrp:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/RatingGroup'
+        meteringMethod:
+          $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/MeteringMethod'
+      required:
+        - mbsChgId
+      nullable: true
 
 # Simple data types:
 

@@ -2,14 +2,14 @@ openapi: 3.0.0
 
 info:
   title: Npcf_PolicyAuthorization Service API
-  version: 1.3.0-alpha.6
+  version: 1.4.2
   description: |
     PCF Policy Authorization Service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
-  description: 3GPP TS 29.514 V18.5.0; 5G System; Policy Authorization Service; Stage 3.
+  description: 3GPP TS 29.514 V19.7.0; 5G System; Policy Authorization Service; Stage 3.
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.514/'
 
 servers:
@@ -777,6 +777,8 @@ components:
           $ref: '#/components/schemas/AfRoutingRequirement'
         afSfcReq:
           $ref: '#/components/schemas/AfSfcRequirement'
+        afHdrReq:
+          $ref: '#/components/schemas/AfHeaderHandlingControlInfo'
         aspId:
           $ref: '#/components/schemas/AspId'
         bdtRefId:
@@ -902,6 +904,8 @@ components:
           $ref: '#/components/schemas/AfRoutingRequirementRm'
         afSfcReq:
           $ref: '#/components/schemas/AfSfcRequirement'
+        afHdrReq:
+          $ref: '#/components/schemas/AfHeaderHandlingControlInfo'
         aspId:
           $ref: '#/components/schemas/AspId'
         bdtRefId:
@@ -994,6 +998,10 @@ components:
           $ref: '#/components/schemas/QosMonitoringInformation'
         rttMon:
           $ref: '#/components/schemas/QosMonitoringInformation'
+        avlBitRateMon:
+          $ref: '#/components/schemas/QosMonitoringInformation'
+        rttFlowRef:
+          $ref: '#/components/schemas/RttFlowReference'
         reqAnis: 
           type: array
           items:
@@ -1029,10 +1037,12 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AfEventSubscription'
+          minItems: 1
         notifUri:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
         reqQosMonParams:
           type: array
+          nullable: true
           items:
             $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/RequestedQosMonitoringParameter'
           minItems: 1
@@ -1042,12 +1052,19 @@ components:
           $ref: '#/components/schemas/QosMonitoringInformationRm'
         pdvReqMonParams:
           type: array
+          nullable: true
           items:
             $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/RequestedQosMonitoringParameter'
           minItems: 1
         pdvMon:
           $ref: '#/components/schemas/QosMonitoringInformationRm'
         congestMon:
+          $ref: '#/components/schemas/QosMonitoringInformationRm'
+        rttMon:
+          $ref: '#/components/schemas/QosMonitoringInformationRm'
+        rttFlowRef:
+          $ref: '#/components/schemas/RttFlowReferenceRm'
+        avlBitRateMon:
           $ref: '#/components/schemas/QosMonitoringInformationRm'
         reqAnis:
           type: array
@@ -1085,6 +1102,8 @@ components:
           $ref: '#/components/schemas/AfRoutingRequirement'
         afSfcReq:
           $ref: '#/components/schemas/AfSfcRequirement'
+        afHdrReq:
+          $ref: '#/components/schemas/AfHeaderHandlingControlInfo'
         qosReference:
           type: string
         disUeNotif:
@@ -1177,13 +1196,16 @@ components:
           type: boolean
           description: >
             Indicates the capability for AF to adjust the burst sending time, when it is supported
-            and set to "true". The default value is "false" if omitted.
+            and set to "true".
         rTLatencyInd:
           type: boolean
           description: >
             Indicates the service data flow needs to meet the Round-Trip (RT) latency requirement of
-            the service, when it is included and set to "true". The default value is "false" if
-            omitted.
+            the service, when it is included and set to "true".
+        pdb:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketDelBudget'
+        rTLatencyIndCorreId:
+          $ref: '#/components/schemas/RttFlowReference'
         pduSetQosDl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSetQosPara'
         pduSetQosUl:
@@ -1198,6 +1220,35 @@ components:
           $ref: '#/components/schemas/DurationMilliSec'
         l4sInd:
           $ref: '#/components/schemas/UplinkDownlinkSupport'
+        datBurstSizeInd:
+          type: boolean
+          description: >
+            Indicates the Data Burst Size marking for the DL service data flow is supported if
+            present and set to "true". The default value is "false" if omitted.
+        timetoNextBurstInd:
+          type: boolean
+          description: >
+            Indicates the Time to Next Burst for the DL service data flow is supported, when it is
+            included and set to "true". The default value is "false" if omitted.
+        onPathN6SigInfo:
+          $ref: '#/components/schemas/OnPathN6SigInfo'
+        expTranInd:
+          type: boolean
+          description: >
+            Expedited Transfer Indication for the downlink traffic to enable expedited data transfer
+            with reflective QoS for the Non-GBR service data flow. "true": the expedited data
+            transfer of larger payload for XR application is enabled in the flow. "false": the
+            expedited data transfer of larger payload for XR application is not enabled in the flow.
+            The default value is "false" if omitted.
+        ulBrRecInd:
+          type: boolean
+          description: >
+            Indicates whether the RAN-controlled UL Bitrate Recommendation Indication is supported
+            for the corresponding service data flow or not.
+            - Set to "true": the RAN-controlled UL Bitrate Recommendation Indication is supported.
+            - Set to "false": the RAN-controlled UL Bitrate Recommendation Indication is not
+              supported 
+            - The default value "false" is used if this attribute is omitted. 
 
     MediaComponentRm:
       description: >
@@ -1215,6 +1266,8 @@ components:
           $ref: '#/components/schemas/AfRoutingRequirementRm'
         afSfcReq:
           $ref: '#/components/schemas/AfSfcRequirement'
+        afHdrReq:
+          $ref: '#/components/schemas/AfHeaderHandlingControlInfo'
         qosReference:
           type: string
           nullable: true
@@ -1315,24 +1368,61 @@ components:
             and set to "true". The default value is "false" if omitted.
         rTLatencyInd:
           type: boolean
+          nullable: true
           description: >
             Indicates the service data flow needs to meet the Round-Trip (RT) latency requirement of
             the service, when it is included and set to "true". The default value is "false" if
             omitted.
+        pdb:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketDelBudgetRm'
+        rTLatencyIndCorreId:
+          $ref: '#/components/schemas/RttFlowReferenceRm'
         pduSetQosDl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSetQosParaRm'
         pduSetQosUl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSetQosParaRm'
         protoDescDl:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/ProtocolDescription'
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/ProtocolDescriptionRm'
         protoDescUl:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/ProtocolDescription'
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/ProtocolDescriptionRm'
         periodUl:
           $ref: '#/components/schemas/DurationMilliSecRm'
         periodDl:
           $ref: '#/components/schemas/DurationMilliSecRm'
         l4sInd:
           $ref: '#/components/schemas/UplinkDownlinkSupport'
+        datBurstSizeInd:
+          type: boolean
+          nullable: true
+          description: >
+            Indicates the Data Burst Size marking for the DL service data flow is supported if
+            present and set to "true".
+        timetoNextBurstInd:
+          type: boolean
+          nullable: true
+          description: >
+            Indicates the Time to Next Burst for the DL service data flow is supported, when it is
+            included and set to "true".
+        onPathN6SigInfo:
+          $ref: '#/components/schemas/OnPathN6SigInfo'
+        expTranInd:
+          type: boolean
+          nullable: true
+          description: >
+            Expedited Transfer Indication for the downlink traffic to enable expedited data transfer
+            with reflective QoS for the Non-GBR service data flow. "true": the expedited data
+            transfer of larger payload for XR application is enabled in the flow. "false":
+            the expedited data transfer of larger payload for XR application is not enabled in the
+            flow.
+        ulBrRecInd:
+          type: boolean
+          nullable: true
+          description: >
+            Indicates whether the RAN-controlled UL Bitrate Recommendation indication is supported
+            for the corresponding service data flow or not.
+            - Set to "true": the RAN-controlled UL Bitrate Recommendation Indication is supported.
+            - Set to "false": the RAN-controlled UL Bitrate Recommendation Indication is not
+              supported. 
       nullable: true
 
     MediaSubComponent:
@@ -1378,6 +1468,18 @@ components:
           $ref: '#/components/schemas/FlowUsage'
         evSubsc:
           $ref: '#/components/schemas/EventsSubscReqData'
+        mpxMediaUlInfos:
+          type: array
+          items:
+            $ref: '#/components/schemas/MpxMediaInfo'
+          minItems: 1
+          description: (S)RTP Multiplexed media identification information for the Uplink IP flow.
+        mpxMediaDlInfos:
+          type: array
+          items:
+            $ref: '#/components/schemas/MpxMediaInfo'
+          minItems: 1
+          description: (S)RTP Multiplexed media identification information for the Downlink IP flow.
 
     MediaSubComponentRm:
       description: >
@@ -1428,6 +1530,20 @@ components:
           $ref: '#/components/schemas/FlowUsage'
         evSubsc:
           $ref: '#/components/schemas/EventsSubscReqDataRm'
+        mpxMediaUlInfos:
+          type: array
+          items:
+            $ref: '#/components/schemas/MpxMediaInfo'
+          minItems: 1
+          description: (S)RTP Multiplexed media identification information for the Uplink IP flow.
+          nullable: true
+        mpxMediaDlInfos:
+          type: array
+          items:
+            $ref: '#/components/schemas/MpxMediaInfo'
+          minItems: 1
+          description: (S)RTP Multiplexed media identification information for the Downlink IP flow.
+          nullable: true
       nullable: true
 
     EventsNotification:
@@ -1519,6 +1635,15 @@ components:
           items:
             $ref: '#/components/schemas/QosMonitoringReport'
           minItems: 1
+        qosMonCapRepos:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/CapabilityReport'
+          minProperties: 1
+          description: >
+            Contains the QoS monitoring is supported or not. It shall be present when
+            the notified event is "QOS_MON_CAP_REPO". The key of the map is the attribute
+            "capType".
         ranNasRelCauses:
           type: array
           items:
@@ -1543,8 +1668,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SscMode'
         ueReqDnn:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnn'
-        redundantPduSessionInfo:
-          $ref: 'TS29502_Nsmf_PDUSession.yaml#/components/schemas/RedundantPduSessionInformation'
+        ueReqPduSessionType:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSessionType'
         tsnBridgeManCont:
           $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/BridgeManagementContainer'
         tsnPortManContDstt: 
@@ -1566,6 +1691,22 @@ components:
           minItems: 1
         batOffsetInfo:
           $ref: '#/components/schemas/BatOffsetInfo'
+        ueReachStatus:
+          $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/UeReachabilityStatus'
+        retryAfter:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        servSatId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/SatelliteId'
+        rateLimitRepo:
+          $ref: '#/components/schemas/RateLimitRepo'
+        dnaiChgType:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DnaiChangeType'
+        sourceDnai:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnai'
+        targetDnai:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnai'
+        sessionRecovStatus:
+            $ref: '#/components/schemas/PcSessionRecoveryStatus'
 
     AfEventSubscription:
       description: Describes the event information delivered in the subscription.
@@ -1583,6 +1724,13 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
         qosMonParamType:
           $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/QosMonitoringParamType'
+        capTypes:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotifCapType'
+          minItems: 1
+          description: >
+            Contains the type(s) of QoS Monitoring capability report is applied.
 
     AfEventNotification:
       description: Describes the event information delivered in the notification.
@@ -1634,6 +1782,10 @@ components:
           minItems: 1
         upPathChgSub:
           $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/UpPathChgEvent'
+        outcomeSub:
+          $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/TraffRouteReqOutcomeEvent'
+        simConnFailSub:
+          $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/SimConnFailEvent'
         addrPreserInd:
           type: boolean
         simConnInd:
@@ -1656,6 +1808,17 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
         tfcCorreInfo:
           $ref: 'TS29519_Application_Data.yaml#/components/schemas/TrafficCorrelationInfo'
+        candDnaiInd:
+          type: boolean
+          description: Indicates whether candidate DNAI(s) are requested to be reported.
+        n6DelayInd:
+          type: boolean
+          description: >
+            Indication of whether the N6 delay measurement is requested to be considered or not.
+            The N6 delay measurement is requested to be considered if it is set to true.
+            The N6 delay measurement is not requested to be considered if it is set to false.
+            The default value is false.
+
     AfSfcRequirement:
       description: Describes AF requirements on steering traffic to N6-LAN.
       type: object
@@ -1732,6 +1895,8 @@ components:
           nullable: true
         upPathChgSub:
           $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/UpPathChgEvent'
+        simConnFailSub:
+          $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/SimConnFailEvent'
         addrPreserInd:
           type: boolean
           nullable: true
@@ -1757,6 +1922,16 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/UintegerRm'
         tfcCorreInfo:
           $ref: 'TS29519_Application_Data.yaml#/components/schemas/TrafficCorrelationInfo'
+        candDnaiInd:
+          type: boolean
+          description: Indicates whether candidate DNAI(s) are requested to be reported.
+        n6DelayInd:
+          type: boolean
+          description: >
+            Indication of whether the N6 delay measurement is requested to be considered or not.
+            The N6 delay measurement is requested to be considered if it is set to true.
+            The N6 delay measurement is not requested to be considered if it is set to false.
+          nullable: true
       nullable: true
 
     AnGwAddress:
@@ -1879,13 +2054,25 @@ components:
           additionalProperties:
             $ref: '#/components/schemas/MediaComponent'
           description: >
-            Indicates the maximum bandwidth that shall be authorized by the PCF for each media
-            component of the map. The key of the map is the media component number.
+            Indicates the maximum QoS parameters that shall be authorized by the PCF for
+            each media component of the map. The key of the map is the media component number.
           minProperties: 1
         marBwUl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
         marBwDl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        mirBwUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        mirBwDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        tsnQos:
+          $ref: '#/components/schemas/TsnQosContainer'
+        addAccQosCombs:
+          type: array
+          items:
+            $ref: '#/components/schemas/AcceptableServiceInfo'
+          minItems: 1
+          description: Contains additional combinations of acceptable service information.
 
     UeIdentityInfo:
       description: Represents 5GS-Level UE identities.
@@ -1955,6 +2142,18 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
         conThreshUl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        avlBitrateUlThrs:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+          minItems: 1
+          description: Indicates a list of thresholds for uplink available bitrate reporting.
+        avlBitrateDlThrs:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+          minItems: 1
+          description: Indicates a list of thresholds for downlink available bitrate reporting.
 
     PduSessionTsnBridge:
       description: >
@@ -1995,10 +2194,13 @@ components:
       properties:
         repThreshDl:
           type: integer
+          nullable: true
         repThreshUl:
           type: integer
+          nullable: true
         repThreshRp:
           type: integer
+          nullable: true
         repThreshDatRateUl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRateRm'
         repThreshDatRateDl:
@@ -2007,6 +2209,16 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/UintegerRm'
         conThreshUl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/UintegerRm'
+        avlBitrateUlThrs:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRateRm'
+          minItems: 1
+        avlBitrateDlThrs:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRateRm'
+          minItems: 1
       nullable: true
 
     PcscfRestorationRequestData:
@@ -2077,12 +2289,16 @@ components:
       properties:
         maxTscBurstSize:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/ExtMaxDataBurstVol'
+        maxTscBurstSizeSmall:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/MaxDataBurstVol'
         tscPackDelay:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketDelBudget'
         maxPer:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketErrRate'
         tscPrioLevel:
           $ref: '#/components/schemas/TscPriorityLevel'
+      not: 
+        required: [maxTscBurstSize, maxTscBurstSizeSmall]
 
     TsnQosContainerRm:
       description: Indicates removable TSC Traffic QoS.
@@ -2090,6 +2306,8 @@ components:
       properties:
         maxTscBurstSize:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/ExtMaxDataBurstVolRm'
+        maxTscBurstSizeSmall:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/MaxDataBurstVolRm'
         tscPackDelay:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketDelBudgetRm'
         maxPer:
@@ -2097,6 +2315,8 @@ components:
         tscPrioLevel:
           $ref: '#/components/schemas/TscPriorityLevelRm'
       nullable: true
+      not: 
+        required: [maxTscBurstSize, maxTscBurstSizeSmall]
 
     TscaiInputContainer:
       description: Indicates TSC Traffic pattern.
@@ -2132,7 +2352,7 @@ components:
 
     PduSessionEventNotification:
       description: >
-        Indicates PDU session information for the concerned established/terminated PDU session.
+        Indicates PDU session related events information.
       type: object
       required:
         - evNotif
@@ -2191,6 +2411,14 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketDelBudget'
         per:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PacketErrRate'
+        averWindow:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/AverWindow'
+        maxDataBurstVol:
+          $ref: '#/components/schemas/MaxDataBurstVol'
+        pduSetQosDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSetQosParaRm'
+        pduSetQosUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSetQosParaRm'
 
     EventsSubscPutData:
       description: >
@@ -2216,6 +2444,11 @@ components:
         upperBound:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
         periodicVals:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+          minItems: 1
+        addPeriodicVals:
           type: array
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
@@ -2313,6 +2546,196 @@ components:
             $ref: '#/components/schemas/Flows'
           minItems: 1
 
+    RttFlowReference:
+      description: >
+        Contains the shared key with the media subcomponent that shares the subscription to 
+        round trip time measurements in the complementary direction.
+      type: object
+      required:
+        - sharedKey
+      properties:
+        flowDir:
+          $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/FlowDirection'
+        sharedKey:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+
+    RttFlowReferenceRm:
+      description: >
+        It is defined as the RttFlowRerence data type but with the OpenAPI nullable true property.
+      type: object
+      required:
+        - sharedKey
+      properties:
+        flowDir:
+          $ref: 'TS29512_Npcf_SMPolicyControl.yaml#/components/schemas/FlowDirection'
+        sharedKey:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+      nullable: true
+
+    CapabilityReport:
+      description: Contains capability support information.
+      type: object
+      properties:
+        capReport:
+          $ref: '#/components/schemas/NotifCap'
+        capType:
+          $ref: '#/components/schemas/NotifCapType'
+      required:
+        - capReport
+        - capType
+
+    AfHeaderHandlingControlInfo:
+      description: Describes AF requirements on handling of payload headers.
+      type: object
+      required:
+        - hDetectionReference
+      properties:
+        hDetectionReference:
+          description: Indication of header detection reference.
+          type: string
+        hDetectionSuppInfo:
+          description: Indication of transparent dynamic information.
+          type: string
+          nullable: true
+        notifUri:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/UriRm'
+        notifId:
+          type: string
+          nullable: true
+        spVal:
+          $ref: '#/components/schemas/SpatialValidityRm'
+        tempVals:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemporalValidity'
+          minItems: 1
+          nullable: true
+        hHndlgUl:
+          type: array
+          items:
+            $ref: '#/components/schemas/HeaderHandlingActionRequest'
+          minItems: 1
+          nullable: true
+          description: >
+            Contains the list of header handling action request parameters in the uplink
+            direction.
+        hHndlgDl:
+          type: array
+          items:
+            $ref: '#/components/schemas/HeaderHandlingActionRequest'
+          minItems: 1
+          nullable: true
+          description: >
+            Contains the list of header handling action request parameters in the downlink
+            direction.
+      nullable: true
+
+    HeaderHandlingActionRequest:
+      description: >
+        Represents the header handling action request.
+      properties:
+        hHndlgCtrlRef:
+            type: string
+        hHndlgAction:
+          type: array
+          items:
+            $ref: '#/components/schemas/HeaderHandlingAction'
+          minItems: 1
+        hInfo:
+          type: string
+        hVal:
+          type: string
+        hHndlgCond:
+            $ref: '#/components/schemas/HeaderHandlingCond'
+        hHndlgRep:
+            $ref: '#/components/schemas/HeaderHandlingReporting'
+
+    OnPathN6SigInfo:
+      description: >
+        Represents the on path N6 signaling information.
+      nullable: true
+      properties:
+        onPathN6Method:
+          $ref: '#/components/schemas/OnPathN6Method'
+        asProxyAddr:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/IpAddr'
+      required:
+        - onPathN6Method
+
+    HeaderHandlingReporting:
+      description: >
+        Indicates that reporting is requested for the performed Header Handling Action.
+      properties:
+        notifFlag:
+          type: boolean
+          description: >
+            Indicates whether reporting is requested for the performed Header Handling Action.
+            True indicates a reporting is requested.
+            False indicates a reporting is not requested.
+        repSuggInfo:
+          $ref: 'TS29564_Nupf_EventExposure.yaml#/components/schemas/ReportingSuggestionInformation'
+        oneTimeInd:
+          type: boolean
+          description: >
+            Indicates whether the reporting of a first occurrence of the action per packet flow
+            is enough.
+            True indicates that the reporting applies to the first occurrence.
+            False indicates that the reporting applies to all occurrences.
+
+    RateLimitRepo:
+      description: >
+        Contains the rate limit information for the non-GRB flows.
+      properties:
+        rateLimitRepoUl:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+          minItems: 1
+          description: >
+            Indicates the maximum uplink data rate authorized for the non-GBR service data flow(s)
+            as indicated in the attribute "flows". If no flows are provided, the maximum data rate
+            applies for all the flows.
+        rateLimitRepoDl:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+          minItems: 1
+          description: >
+            Indicates the maximum downlink data rate authorized for the non-GBR service data flow(s)
+            as indicated in the attribute "flows". If no flows are provided, the maximum data rate
+            applies for all the flows.
+        flows:
+          type: array
+          items:
+            $ref: '#/components/schemas/Flows'
+          minItems: 1
+          description: Identifications of the non-GBR service data flows.
+
+    MpxMediaInfo:
+      description: Contains the (S)RTP Multiplexed Media Identification Information.
+      type: object
+      properties:
+        ssrcId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        payloadType:
+          type: integer
+          minimum: 0
+          maximum: 127
+        identificationTag:
+          type: string
+        rtpSdesHdrExtId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        rtcpPacketType:
+          type: integer
+          minimum: 0
+          maximum: 255
+      anyOf:
+        - required: [ ssrcId ]
+        - required: [ payloadType ]
+        - required: [ identificationTag ]
+        - required: [ rtcpPacketType ]
+        - required: [ identificationTag, rtpSdesHdrExtId ]
+
 
 #
 # EXTENDED PROBLEMDETAILS
@@ -2390,6 +2813,12 @@ components:
         OpenAPI nullable property set to true.
       type: integer
 
+    MaxDataBurstVol:
+      type: integer
+      minimum: 1
+      maximum: 2000000
+      nullable: true
+      description: Unsigned integer indicating Maximum Data Burst Volume value.
 #
 # ENUMERATIONS DATA TYPES
 #
@@ -2414,7 +2843,7 @@ components:
     MpsAction:
       description: >
         Indicates whether it is an invocation, a revocation or an invocation with authorization of
-        the MPS for DTS service.
+        the MPS for DTS or Messaging service.
       anyOf:
         - type: string
           enum:
@@ -2422,6 +2851,8 @@ components:
             - ENABLE_MPS_FOR_DTS
             - AUTHORIZE_AND_ENABLE_MPS_FOR_DTS
             - AUTHORIZE_AND_ENABLE_MPS_FOR_AF_SIGNALLING
+            - DISABLE_MPS_FOR_MESSAGING_FOR_AF_SIGNALLING
+            - ENABLE_MPS_FOR_MESSAGING_FOR_AF_SIGNALLING
         - type: string
           description: >
             This string provides forward-compatibility with future extensions to the enumeration
@@ -2463,6 +2894,7 @@ components:
           - TP_NOT_YET_OCURRED
           - ROUT_REQ_NOT_AUTHORIZED
           - DIRECT_NOTIF_NOT_POSSIBLE
+          - MPX_MEDIA_NOT_SUPPORTED_IN_UE
       - type: string
         description: >
           This string provides forward-compatibility with future extensions to the enumeration
@@ -2497,6 +2929,7 @@ components:
           - PDU_SESSION_STATUS
           - PLMN_CHG
           - QOS_MONITORING
+          - QOS_MON_CAP_REPO
           - QOS_NOTIF
           - RAN_NAS_CAUSE
           - REALLOCATION_OF_CREDIT
@@ -2506,12 +2939,16 @@ components:
           - TSN_BRIDGE_INFO
           - UP_PATH_CHG_FAILURE
           - USAGE_REPORT
-          - UE_TEMPORARILY_UNAVAILABLE
+          - UE_REACH_STATUS_CH
           - BAT_OFFSET_INFO
           - URSP_ENF_INFO
           - PACK_DEL_VAR
           - L4S_SUPP
           - RT_DELAY_TWO_QOS_FLOWS
+          - RATE_LIMIT_INFO_REPO
+          - UP_PATH_CHANGE
+          - CN_HEALTH_MONITOR
+          - UE_TEMPORARILY_UNAVAILABLE
       - type: string
         description: >
           This string provides forward-compatibility with future extensions to the enumeration
@@ -2531,16 +2968,30 @@ components:
           and is not used to encode content defined in the present version of this API.
 
     QosNotifType:
-      description: Indicates the notification type for QoS Notification Control.
       anyOf:
       - type: string
         enum:
           - GUARANTEED
           - NOT_GUARANTEED
+          - NOT_GUARANTEED_DL
+          - NOT_GUARANTEED_UL
       - type: string
         description: >
           This string provides forward-compatibility with future extensions to the enumeration
           and is not used to encode content defined in the present version of this API.
+      description: |
+        Indicates the notification type for QoS Notification Control.
+        Possible values are:
+        - GUARANTEED: The QoS targets of one or more SDFs are guaranteed. When ExtQoSR19 feature
+          is enabled, The QoS targets of one or more SDFs are guaranteed again in both DL and UL
+          directions.
+        - NOT_GUARANTEED: The QoS targets of one or more SDFs are not being guaranteed. When
+          ExtQoSR19 feature is enabled, The QoS targets of one or more SDFs are not being
+          guaranteed in both DL and UL directions.
+        - NOT_GUARANTEED_DL: The QoS targets of one or more SDFs are not being guaranteed in DL
+          direction.
+        - NOT_GUARANTEED_UL: The QoS targets of one or more SDFs are not being guaranteed in DL
+          direction.
 
     TerminationCause:
       description: >
@@ -2555,6 +3006,10 @@ components:
           - INSUFFICIENT_SERVER_RESOURCES
           - INSUFFICIENT_QOS_FLOW_RESOURCES
           - SPONSORED_DATA_CONNECTIVITY_DISALLOWED
+          - REQUEST_QOS_NOT_SUPPORTED_IN_PLMN
+          - UE_ADDR_RELEASE
+          - SMF_FAILURE
+          - REFLECTIVE_QOS_NOT_SUPPORTED_IN_UE
       - type: string
         description: >
           This string provides forward-compatibility with future extensions to the enumeration
@@ -2607,6 +3062,7 @@ components:
         enum:
           - USER_LOCATION
           - UE_TIME_ZONE
+          - UE_SAT_INFO
       - type: string
         description: >
           This string provides forward-compatibility with future extensions to the enumeration
@@ -2732,3 +3188,105 @@ components:
         description: >
           This string provides forward-compatibility with future extensions to the enumeration
           and is not used to encode content defined in the present version of this API.
+
+    NotifCap:
+      description: Indicates whether the notified capability is supported or not supported.
+      anyOf:
+      - type: string
+        enum:
+          - SUPPORTED
+          - NOT_SUPPORTED
+      - type: string
+        description: >
+          This string provides forward-compatibility with future extensions to the enumeration
+          and is not used to encode content defined in the present version of this API.
+
+    HeaderHandlingAction:
+      anyOf:
+      - type: string
+        enum:
+          - DETECT
+          - REMOVE
+          - REPLACE
+          - INSERT
+      - type: string
+        description: >
+          This string provides forward-compatibility with future extensions to the enumeration but
+          is not used to encode content defined in the present version of this API.
+      description: |
+        Represents the type of header handling actions.
+        Possible values are:
+        - DETECT: Indicates that the request is for the detection of a header field.
+        - REMOVE: Indicates that the request is for the removal of a header field.
+        - REPLACE: Indicates that the request is for the replacement of information in a header
+          field.
+        - INSERT: Indicates that the request is for the addition of a header field.
+
+    HeaderHandlingCond:
+      anyOf:
+      - type: string
+        enum:
+          - EVERY_MATCH
+          - FIRST_MATCH
+      - type: string
+        description: >
+          This string provides forward-compatibility with future extensions to the enumeration but
+          is not used to encode content defined in the present version of this API.
+      description: |
+        Represents the condition to apply header handling actions.
+        Possible values are:
+        - EVERY_MATCH: Indicates that the header handling action is applied to every match.
+        - FIRST_MATCH: Indicates that the header handling action is applied only to the first
+          match.
+
+    OnPathN6Method:
+      anyOf:
+      - type: string
+        enum:
+          - CONNECT_UDP
+      - type: string
+        description: >
+          This string provides forward-compatibility with future extensions to the enumeration but
+          is not used to encode content defined in the present version of this API.
+      description: |
+        Represents the method of on-path N6 signaling.
+        Possible values are:
+        - CONNECT_UDP: Indicates that the method connect UDP is supported for on-path N6 signaling
+
+    NotifCapType:
+      anyOf:
+      - type: string
+        enum:
+          - PACKET_DELAY
+          - CONGESTION
+          - AVAILABLE_BITRATE
+      - type: string
+        description: >
+          This string provides forward-compatibility with future extensions to the enumeration
+          and is not used to encode content defined in the present version of this API.
+      description: |
+        Indicates which type of QoS Monitoring capability report is applied.
+        Possible values are:
+        - PACKET_DELAY: Indication the Packet delay monitoring capability is monitored.
+        - CONGESTION: Indication the Congestion information monitoring capability is monitored.
+        - AVAILABLE_BITRATE: Indication the Available bitrate monitoring capability is monitored.
+
+    PcSessionRecoveryStatus:
+      anyOf:
+      - type: string
+        enum:
+          - REST_REQUEST
+          - REST_TRIGGERED
+          - REST_NOT_TRIGGERED
+          - NOT_FOUND
+      - type: string
+        description: >
+          This string provides forward-compatibility with future extensions to the enumeration
+          and is not used to encode content defined in the present version of this API.
+      description: |
+        Describes whether the session is being restored or the session is not found.
+        Possible values are:
+        - REST_REQUEST: Information about whether PDU session is being restored is requested.
+        - REST_TRIGGERED: The PDU session is being restored.
+        - REST_NOT_TRIGGERED: The PDU session exists and it is not being restored.
+        - NOT_FOUND: The PDU session was not found.

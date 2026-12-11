@@ -1,15 +1,15 @@
 openapi: 3.0.0
 info:
   title: UAE Server Real-time UAV Status Service
-  version: 1.0.0
+  version: 1.2.1
   description: |
     UAE Server Real-time UAV Status Service.  
-    © 2022, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
   description: >
-    3GPP TS 29.257 V17.1.0; Application layer support for Uncrewed Aerial System (UAS);
+    3GPP TS 29.257 V19.7.0; Application layer support for Uncrewed Aerial System (UAS);
     UAS Application Enabler (UAE) Server Services; Stage 3.
   url: https://www.3gpp.org/ftp/Specs/archive/29_series/29.257/
 
@@ -79,6 +79,8 @@ paths:
       responses:
         '200':
           description: >
+            This status code is deprecated and the "201 Created" status code should be used
+            instead.
             OK. The subscription is successfully created and a representation of the created
             Individual Real-time UAV Status Subscription resource shall be returned.
           content:
@@ -90,6 +92,21 @@ paths:
               description: >
                 Contains the URI of the created Individual Real-time UAV Status Subscription
                 resource.
+              required: true
+              schema:
+                type: string
+        '201':
+          description: >
+            Created. The subscription is successfully created and a representation of the created
+            Individual Real-time UAV Status Subscription resource shall be returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RTUavStatusSubsc'
+          headers:
+            Location:
+              description: >
+                Contains the URI of the created Individual Real-time UAV Status Subscription resource.
               required: true
               schema:
                 type: string
@@ -243,8 +260,12 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/403'
         '404':
           $ref: 'TS29122_CommonData.yaml#/components/responses/404'
-        '406':
-          $ref: 'TS29122_CommonData.yaml#/components/responses/406'
+        '411':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/411'
+        '413':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/413'
+        '415':
+          $ref: 'TS29122_CommonData.yaml#/components/responses/415'
         '429':
           $ref: 'TS29122_CommonData.yaml#/components/responses/429'
         '500':
@@ -283,8 +304,6 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/403'
         '404':
           $ref: 'TS29122_CommonData.yaml#/components/responses/404'
-        '406':
-          $ref: 'TS29122_CommonData.yaml#/components/responses/406'
         '429':
           $ref: 'TS29122_CommonData.yaml#/components/responses/429'
         '500':
@@ -354,11 +373,9 @@ components:
           $ref: 'TS29122_MonitoringEvent.yaml#/components/schemas/LocationInfo'
       allOf:
         - required: [uavId]
-        - oneOf:
+        - anyOf:
           - required: [uavLocInfo]
-          - allOf:
-            - required: [uavLocInfo]
-            - required: [uavNetConnStatus]
+          - required: [uavLocInfo, uavNetConnStatus]
 
     UavNetConnStatus:
       description: Represents UAV network connection status information.

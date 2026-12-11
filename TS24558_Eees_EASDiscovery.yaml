@@ -4,13 +4,13 @@ info:
   title: Eees_EASDiscovery
   description: |
     API for EAS Discovery.  
-    © 2023, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
-  version: "1.1.0-alpha.5"
+  version: "1.2.0"
 
 externalDocs:
   description: >
-    3GPP TS 24.558 V18.4.0 Enabling Edge Applications; Protocol specification.
+    3GPP TS 24.558 V19.5.0 Enabling Edge Applications; Protocol specification.
   url: https://www.3gpp.org/ftp/Specs/archive/24_series/24.558/
 
 security:
@@ -356,8 +356,8 @@ components:
           type: boolean
           description: >
             Indicates if the EEC requires the EAS selection support from the EES (e.g., for
-            constrained device). The default value false indicates the EAS selection is not
-            required from the EES.
+            constrained device). The true value indicate the EAS selection is required from the
+            EES. The default value false indicates the EAS selection is not required from the EES.
         suppFeat:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
         easIntTrigSup:
@@ -378,6 +378,14 @@ components:
             continuity planning. The default value false indicates this request is not part of
             service continuity planning. The true value indicate this request is part of
             service continuity planning.
+        appGrpUeIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Gpsi'
+          minItems: 1
+          description: Contains a list of UE identifier(s) in the application group.
+        tunnel_Info:
+          $ref: 'TS29558_Eecs_TargetEESDiscovery.yaml#/components/schemas/TunnelInfo'
       required:
         - requestorId
 
@@ -456,7 +464,10 @@ components:
           type: boolean
           description: >
             Indicates to the EES whether the application triggering is required by the EEC.
-            Default value false indicates the application triggering is not required.
+            Default value false indicates the application triggering is not required. The true value
+            indicate the application triggering is required.
+        eecTriggerPortInfo:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/Port'
       required:
         - eecId
         - easEventType
@@ -485,7 +496,8 @@ components:
           minProperties: 1
           description: >
             Contains the EAS instantiation information for each discovered EAS returned within
-            the "discoveredEas" attribute.
+            the "discoveredEas" attribute. The key of the map shall be the EAS ID to which the
+            provided instantiation information within the map value relates.
         edgeLoadAnalytics:
           type: object
           additionalProperties:
@@ -534,8 +546,9 @@ components:
         easSyncInd:
           type: boolean
           description: >
-            Indicates whether the synchronization between the EASs is required. The
-            default value false indicates the EAS synchronization is not required.
+            Indicates whether the content synchronization between the EASs is required. The
+            default value false indicates the EAS synchronization is not required. The true
+            value indicate the EAS synchronization is required.
         easProvId:
           type: string
           description: EAS provider identifier.
@@ -579,6 +592,11 @@ components:
           $ref: 'TS29558_Eees_EASRegistration.yaml#/components/schemas/EndPoint'
         lifeTime:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/DateTime'
+        trafficInfluenceInd:
+          type: boolean
+          description: >
+            Set to true to indicate the traffic influence is performed on the EAS. Set to
+            false or omitted otherwise.
       required:
         - eas
 
@@ -604,33 +622,33 @@ components:
           description: The application identifier of the EAS, e.g. FQDN, URI.
         easStatus:
           type: boolean
-          description: Notify if EAS status changed.
+          description: Notify whether the EAS status is changed or not.
         easAcIds:
           type: boolean
-          description: Notify if list of AC identifiers changed.
+          description: Notify whether the list of AC identifiers changed or not.
         easDesc:
           type: boolean
-          description: Notify if EAS description changed.
+          description: Notify whether the EAS description is changed or not.
         easPt:
           type: boolean
-          description: Notify if EAS endpoint changed.
+          description: Notify whether the EAS endpoint is changed or not.
         easEndPoint:
           $ref: 'TS29558_Eees_EASRegistration.yaml#/components/schemas/EndPoint'
         easFeature:
           type: boolean
-          description: Notify if EAS feature changed.
+          description: Notify whether the EAS feature is changed or not.
         easSchedule:
           type: boolean
-          description: Notify if EAS schedule changed.
+          description: Notify whether the EAS schedule is changed or not.
         svcArea:
           type: boolean
-          description: Notify if EAS service area changed.
+          description: Notify whether the EAS service area is changed or not.
         svcKpi:
           type: boolean
-          description: Notify if EAS KPIs changed.
+          description: Notify whether the EAS KPIs is changed or not.
         svcCont:
           type: boolean
-          description: Notify if EAS supported ACR changed.
+          description: Notify whether the EAS supported ACR changed or not.
       required:
         - eecId
 
@@ -654,7 +672,8 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: >
+      description: |
+        Represents the EAS Discovery Subscription events.
         Possible values are
         - EAS_AVAILABILITY_CHANGE: Represents the EAS availability change event.
         - EAS_DYNAMIC_INFO_CHANGE: Represents the EAS dynamic information change event.
@@ -715,18 +734,20 @@ components:
 
     PredictiveData:
       description: >
-        Contains the predictive analytics data for each discovered EAS service status
-         (e.g. EAS schedule, EAS status) change.
+        Contains the predictive analytics data for each discovered EAS service status change.
       type: object
       properties:
         scheds:
           type: array
           items:
             $ref: 'TS29122_CpProvisioning.yaml#/components/schemas/ScheduledCommunicationTime'
+          description: >
+            Indicates the schedule of the EAS.
           minItems: 1
         status:
           type: string
-          description: Indicates the EAS status (e.g. Enabled, Disabled etc.).
+          description: >
+            Indicates the EAS status (e.g. enabled, disabled, overload warning etc.).
 
     StatisticalData:
       description: >

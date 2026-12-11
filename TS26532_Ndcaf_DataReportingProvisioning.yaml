@@ -1,10 +1,10 @@
 openapi: 3.0.0
 info:
   title: Ndcaf_DataReportingProvisioning
-  version: 1.2.0
+  version: 2.0.1
   description: |
     Data Collection AF: Provisioning Sessions API
-    © 2023, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
     All rights reserved.
 
 tags:
@@ -12,7 +12,7 @@ tags:
     description: 'Data Collection and Reporting: Application Service Provider Provisioning (R1) APIs'
 
 externalDocs:
-  description: 'TS 26.532 V17.2.0; Data Collection and Reporting; Protocols and Formats'
+  description: 'TS 26.532 V18.5.0; Data Collection and Reporting; Protocols and Formats'
   url: 'https://www.3gpp.org/ftp/Specs/archive/26_series/26.532/'
 
 servers:
@@ -45,7 +45,7 @@ paths:
               description: 'URL including the resource identifier of the newly created Data Reporting Provisioning Session.'
               required: true
               schema:
-                $ref: 'TS26512_CommonData.yaml#/components/schemas/Url'
+                $ref: 'TS26510_CommonData.yaml#/components/schemas/Url'
           content:
             application/json:
               schema:
@@ -78,7 +78,7 @@ paths:
           in: path
           required: true
           schema:
-            $ref: 'TS26512_CommonData.yaml#/components/schemas/ResourceId'
+            $ref: 'TS26510_CommonData.yaml#/components/schemas/ResourceId'
           description: 'The resource identifier of an existing Data Reporting Provisioning Session.'
     get:
       operationId: RetrieveSession
@@ -139,20 +139,14 @@ paths:
           $ref: 'TS29571_CommonData.yaml#/components/responses/503'
         default:
           $ref: 'TS29571_CommonData.yaml#/components/responses/default'
-  /sessions/{sessionId}/configurations/{configurationId}:
+  /sessions/{sessionId}/configurations:
     parameters:
         - name: sessionId
           in: path
           required: true
           schema:
-            $ref: 'TS26512_CommonData.yaml#/components/schemas/ResourceId'
+            $ref: 'TS26510_CommonData.yaml#/components/schemas/ResourceId'
           description: 'The resource identifier of an existing Data Reporting Provisioning Session.'
-        - name: configurationId
-          in: path
-          required: true
-          schema:
-            $ref: 'TS26512_CommonData.yaml#/components/schemas/ResourceId'
-          description: 'The resource identifier of an existing Data Reporting Configuration.'
     post:
       operationId: CreateConfiguration
       summary: 'Create a new Data Reporting Configuration subresource within the scope of an existing Data Reporting Provisioning Session'
@@ -170,7 +164,7 @@ paths:
               description: 'URL including the resource identifier of the newly created Data Reporting Configuration.'
               required: true
               schema:
-                $ref: 'TS26512_CommonData.yaml#/components/schemas/Url'
+                $ref: 'TS26510_CommonData.yaml#/components/schemas/Url'
           content:
             application/json:
               schema:
@@ -197,6 +191,20 @@ paths:
           $ref: 'TS29571_CommonData.yaml#/components/responses/503'
         default:
           $ref: 'TS29571_CommonData.yaml#/components/responses/default'
+  /sessions/{sessionId}/configurations/{configurationId}:
+    parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            $ref: 'TS26510_CommonData.yaml#/components/schemas/ResourceId'
+          description: 'The resource identifier of an existing Data Reporting Provisioning Session.'
+        - name: configurationId
+          in: path
+          required: true
+          schema:
+            $ref: 'TS26510_CommonData.yaml#/components/schemas/ResourceId'
+          description: 'The resource identifier of an existing Data Reporting Configuration.'
     get:
       operationId: RetrieveConfiguration
       summary: 'Retrieve an existing Data Reporting Configuration'
@@ -365,7 +373,9 @@ components:
       type: object
       properties:
         provisioningSessionId:
-          $ref: 'TS26512_CommonData.yaml#/components/schemas/ResourceId'
+          readOnly: true
+          allOf:
+            - $ref: 'TS26510_CommonData.yaml#/components/schemas/ResourceId'
         aspId:
           $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/AspId'
         externalApplicationId:
@@ -375,9 +385,10 @@ components:
         eventId:
           $ref: 'TS29517_Naf_EventExposure.yaml#/components/schemas/AfEvent'
         dataReportingConfigurationIds:
+          readOnly: true
           type: array
           items:
-            $ref: 'TS26512_CommonData.yaml#/components/schemas/ResourceId'
+            $ref: 'TS26510_CommonData.yaml#/components/schemas/ResourceId'
           minItems: 0
       required:
         - provisioningSessionId
@@ -391,16 +402,23 @@ components:
       type: object
       properties:
         dataReportingConfigurationId:
-          $ref: 'TS26512_CommonData.yaml#/components/schemas/ResourceId'
+          readOnly: true
+          allOf:
+            - $ref: 'TS26510_CommonData.yaml#/components/schemas/ResourceId'
         dataCollectionClientType:
           $ref: 'TS26532_CommonData.yaml#/components/schemas/DataCollectionClientType'
         authorizationURL:
-          $ref: 'TS26512_CommonData.yaml#/components/schemas/Url'
+          $ref: 'TS26510_CommonData.yaml#/components/schemas/Url'
         dataSamplingRules:
           type: array
           items:
             $ref: 'TS26532_CommonData.yaml#/components/schemas/DataSamplingRule'
           minItems: 0
+        dataReportingConditions:
+          type: array
+          items:
+            $ref: 'TS26532_CommonData.yaml#/components/schemas/DataReportingCondition'
+          minItems: 1
         dataReportingRules:
           type: array
           items:
@@ -414,6 +432,7 @@ components:
       required:
         - dataReportingConfigurationId
         - dataCollectionClientType
+        - dataReportingConditions
         - dataAccessProfiles
 
     DataReportingConfigurationPatch:
@@ -421,12 +440,17 @@ components:
       type: object
       properties:
         authorizationURL:
-          $ref: 'TS26512_CommonData.yaml#/components/schemas/Url'
+          $ref: 'TS26510_CommonData.yaml#/components/schemas/Url'
         dataSamplingRules:
           type: array
           items:
             $ref: 'TS26532_CommonData.yaml#/components/schemas/DataSamplingRule'
           minItems: 0
+        dataReportingConditions:
+          type: array
+          items:
+            $ref: 'TS26532_CommonData.yaml#/components/schemas/DataReportingCondition'
+          minItems: 1
         dataReportingRules:
           type: array
           items:
@@ -524,7 +548,10 @@ components:
       description: "The type of event consumer."
       anyOf:
       - type: string
-        enum: [NWDAF, EVENT_CONSUMER_AF, NEF]
+        enum:
+          - NWDAF
+          - EVENT_CONSUMER_AF
+          - NEF
       - type: string
         description: >
             This string provides forward-compatibility with future
@@ -535,7 +562,13 @@ components:
       description: "The type of data aggregation function."
       anyOf:
       - type: string
-        enum: ["NULL", COUNT, MEAN, MAXIMUM, MINIMUM, SUM]
+        enum:
+          - NONE
+          - COUNT
+          - MEAN
+          - MAXIMUM
+          - MINIMUM
+          - SUM
       - type: string
         description: >
             This string provides forward-compatibility with future

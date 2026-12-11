@@ -2,15 +2,15 @@ openapi: 3.0.0
 
 info:
   title: 3gpp-musa
-  version: 1.0.0-alpha.3
+  version: 1.1.1
   description: |
     API for Member UE Selection Assistance.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
   description: >
-    3GPP TS 29.522 V18.5.0; 5G System; Network Exposure Function Northbound APIs.
+    3GPP TS 29.522 V19.7.0; 5G System; Network Exposure Function Northbound APIs.
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.522/'
 
 servers:
@@ -18,7 +18,7 @@ servers:
     variables:
       apiRoot:
         default: https://example.com
-        description: apiRoot as defined in clause 4.4 of 3GPP TS 29.501
+        description: apiRoot as defined in clause 5.2.4 of 3GPP TS 29.122.
 
 security:
   - {}
@@ -29,24 +29,30 @@ paths:
     parameters:
       - name: afId
         in: path
-        description: Identifier of the AF
+        description: Represents the identifier of the AF
         required: true
         schema:
           type: string
+
     get:
-      summary: read all of the active subscriptions for the AF
-      operationId: ReadAllSubscriptions
+      summary: Retrieve all the active Member UE Selection Assistance Subscriptions  managed by the NEF.
+      operationId: GetMemberUESelectAssistSubsc
       tags:
-        - Member UE Selection Assistance Subscription
+        - Member UE Selection Assistance Subscriptions (Collection)
       responses:
         '200':
-          description: OK. 
+          description: >
+            OK. All the Individual Member UE Selection Assistance Subscription resource(s) managed
+            by the NEF are returned.
+            If there are no active Individual Member UE Selection Assistance Subscription resources
+            at the NEF, an empty array is returned.
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: '#/components/schemas/MemUeSelectAssistSubsc'
+                minItems: 0
         '307':
           $ref: 'TS29122_CommonData.yaml#/components/responses/307'
         '308':
@@ -69,11 +75,12 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/503'
         default:
           $ref: 'TS29122_CommonData.yaml#/components/responses/default'
+
     post:
-      summary: Create a new subscription to Member UE Selection Assistance.
-      operationId: CreateMemberUESelectionAssistanceSubcription
+      summary: Create a new Member UE Selection Assistance Subscription.
+      operationId: CreateMemberUESelectAssist
       tags:
-        - Member UE Selection Assistance Subscription
+        - Member UE Selection Assistance Subscriptions (Collection)
       requestBody:
         required: true
         content:
@@ -82,7 +89,9 @@ paths:
               $ref: '#/components/schemas/MemUeSelectAssistSubsc'
       responses:
         '201':
-          description: Create a new Individual Member UE Selection Assistance Subscription resource.
+          description: >
+            Created. A representation of the created Individual Member UE Selection Assistance
+            Subscription resource is returned in the response body.
           content:
             application/json:
               schema:
@@ -90,8 +99,7 @@ paths:
           headers:
             Location:
               description: >
-                Contains the URI of the newly created resource, according to the structure 
-                {apiRoot}/3gpp-musa/v1/{afId}/subscriptions/{subscriptionId}.
+                Contains the URI of the newly created resource.
               required: true
               schema:
                 type: string
@@ -118,7 +126,7 @@ paths:
         default:
           $ref: 'TS29122_CommonData.yaml#/components/responses/default'
       callbacks:
-        notificationDestination:
+        MemberUESelectAssistNotif:
           '{$request.body#/notifUri}':
             post:
               requestBody:
@@ -132,7 +140,8 @@ paths:
                       minItems: 1
               responses:
                 '204':
-                  description: No Content, Notification was succesfull
+                  description: >
+                    No Content. The notification is successfully received and acknowledged.
                 '307':
                   $ref: 'TS29122_CommonData.yaml#/components/responses/307'
                 '308':
@@ -159,28 +168,35 @@ paths:
                   $ref: 'TS29122_CommonData.yaml#/components/responses/503'
                 default:
                   $ref: 'TS29122_CommonData.yaml#/components/responses/default'
+
+
   /{afId}/subscriptions/{subscriptionId}:
     parameters:
       - name: afId
         in: path
-        description: Identifier of the AF.
+        description: Represents the identifier of the AF.
         required: true
         schema:
           type: string
       - name: subscriptionId
         in: path
-        description: Identifier of the subscription resource.
+        description: >
+          Represents the identifier of the Individual Member UE Selection Assistance Subscription
+          resource.
         required: true
         schema:
           type: string
+
     get:
-      summary: Read an active subscription identified by the subscriptionId.
-      operationId: ReadSubscription
+      summary: Retrieve an existing Individual Member UE Selection Assistance Subscription resource.
+      operationId: GetIndMemberUESelectAssistSubsc
       tags:
-        - Individual Member UE Selection Assistance Subscription
+        - Individual Member UE Selection Assistance Subscription (Document)
       responses:
         '200':
-          description: OK (Successful get the active subscription).
+          description: >
+            OK. The requested Individual Member UE Selection Assistance Subscription resource is
+            successfully returned in the response body.
           content:
             application/json:
               schema:
@@ -209,12 +225,11 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/default'
 
     put:
-      summary: Update/Replace an existing subscription resource.
-      operationId: UpdateSubscription
+      summary: Request the update of an existing Individual Member UE Selection Assistance Subscription resource.
+      operationId: UpdateIndMemberUESelectAssistSubsc
       tags:
-        - Individual Member UE Selection Assistance Subscription
+        - Individual Member UE Selection Assistance Subscription (Document)
       requestBody:
-        description: Parameters to replace the existing subscription.
         required: true
         content:
           application/json:
@@ -222,13 +237,17 @@ paths:
               $ref: '#/components/schemas/MemUeSelectAssistSubsc'
       responses:
         '200':
-          description: OK (Successful update of the subscription).
+          description: >
+            OK. The Individual Member UE Selection Assistance Subscription resource is successfully
+            updated and a representation of the updated resource is returned in the response body.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MemUeSelectAssistSubsc'
         '204':
-          description: No Content.
+          description: >
+            No Content. The Individual Member UE Selection Assistance Subscription resource is
+            successfully updated and no content is returned in the response body.
         '307':
           $ref: 'TS29122_CommonData.yaml#/components/responses/307'
         '308':
@@ -257,10 +276,10 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/default'
 
     patch:
-      summary: Modifyan existing subscription resource
-      operationId: ModifySubscription
+      summary: Request the Modification of an existing Individual Member UE Selection Assistance Subscription resource.
+      operationId: ModifyIndMemberUESelectAssistSubsc
       tags:
-        - Individual Traffic Influence Subscription
+        - Individual Member UE Selection Assistance Subscription (Document)
       requestBody:
         required: true
         content:
@@ -269,13 +288,17 @@ paths:
               $ref: '#/components/schemas/MemUeSelectAssistSubscPatch'
       responses:
         '200':
-          description: OK. The subscription was modified successfully.
+          description: >
+            OK. The Individual Member UE Selection Assistance Subscription resource is successfully
+            modified and a representation of the updated resource is returned in the response body.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MemUeSelectAssistSubsc'
         '204':
-          description: No Content.
+          description: >
+            No Content. The Individual Member UE Selection Assistance Subscription resource is
+            successfully modified and no content is returned in the response body.
         '307':
           $ref: 'TS29122_CommonData.yaml#/components/responses/307'
         '308':
@@ -304,13 +327,15 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/default'
 
     delete:
-      summary: Delete an existing subscription.
-      operationId: DeleteSubscription
+      summary: Request the deletion of an existing Individual Member UE Selection Assistance Subscription resource.
+      operationId: DeleteIndMemberUESelectAssistSubsc
       tags:
-        - Individual Member UE Selection Assistance Subscription
+        - Individual Member UE Selection Assistance Subscription (Document)
       responses:
         '204':
-          description: No Content (Successful deletion of the existing subscription)
+          description: >
+            No Content. The Individual Member UE Selection Assistance Subscription resource is
+            successfully deleted.
         '307':
           $ref: 'TS29122_CommonData.yaml#/components/responses/307'
         '308':
@@ -331,41 +356,46 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/503'
         default:
           $ref: 'TS29122_CommonData.yaml#/components/responses/default'
+
+
 components:
   securitySchemes:
     oAuth2ClientCredentials:
       type: oauth2
       flows:
         clientCredentials:
-          tokenUrl: '{nrfApiRoot}/oauth2/token'
+          tokenUrl: '{tokenUrl}'
           scopes: {}
+
   schemas:
     MemUeSelectAssistSubsc:
-      description: Represents an Member UE Selection Assistance Subscription.
+      description: Represents a Member UE Selection Assistance Subscription.
       type: object
       properties:
         afId:
           type: string
-          description: The AF Identifier.
+          description: Represents the identifier of the AF.
         tgtUeIds:
           type: array
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Gpsi'
           minItems: 1
           description: >
-            Identifies the GPSIs of a list of UEs for Member UE Selection Assistance Reporting.
+            Contains the list of identifier(s) of the UEs for which Member UE Selection Assistance
+            Reporting is requested.
         tgtUeIps:
           type: array
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/IpAddr'
           minItems: 1
           description: >
-            Identifies the IP addresses of a list of UEs for Member UE Selection Assistance
+            Contains the IP addresses of a list of UEs for Member UE Selection Assistance
             Reporting.
         notifUri:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/Uri'
         notifId:
           type: string
+          description: Contains the Notification Correlation ID assigned by the AF.
         expTime:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/DateTime'
         qosFilters:
@@ -373,56 +403,59 @@ components:
           items:
             $ref: '#/components/schemas/QoSFilterCriteria'
           minItems: 1
-          description: The QoS filtering criteria for Member UE selection.
+          description: Contains the QoS filtering criteria for Member UE selection.
         accRatTypeFilters:
           type: array
           items:
             $ref: '#/components/schemas/AccessRatTypeFilterCriteria'
           minItems: 1
-          description: The Access types and Rat types filtering criteria for Member UE selection.
+          description: >
+            Contains the Access types and Rat types filtering criteria for Member UE selection.
         e2eTransTimeFilters:
           type: array
           items:
             $ref: '#/components/schemas/E2ETransTimeFilterCriteria'
           minItems: 1
           description: >
-            The End-to-end data volume transfer time filtering criteria for Member UE selection.
+            Contains the End-to-end data volume transfer time filtering criteria for Member UE
+            selection.
         ueLocFilters:
           type: array
           items:
             $ref: '#/components/schemas/UeLocFilterCriteria'
           minItems: 1
-          description: The UE location filtering criteria for Member UE selection.
+          description: Contains the UE location filtering criteria for Member UE selection.
         ueHisLocFilters:
           type: array
           items:
             $ref: '#/components/schemas/UeHisLocFilterCriteria'
           minItems: 1
-          description: The UE historical location filtering criteria for Member UE selection.
+          description: >
+            Contains the UE historical location filtering criteria for Member UE selection.
         ueDirFilters:
           type: array
           items:
             $ref: '#/components/schemas/UeDirectionFilterCriteria'
           minItems: 1
-          description: The UE direction filtering criteria for Member UE selection.
+          description: Contains the UE direction filtering criteria for Member UE selection.
         ueDistanceFilters:
           type: array
           items:
             $ref: '#/components/schemas/UeDistanceFilterCriteria'
           minItems: 1
-          description: The UE distance filtering criteria for Member UE selection.
+          description: Contains the UE distance filtering criteria for Member UE selection.
         serviceExpFilters:
           type: array
           items:
             $ref: '#/components/schemas/ServiceExpFilterCriteria'
           minItems: 1
-          description: The Service Experience filtering criteria for Member UE selection.
+          description: Contains the Service Experience filtering criteria for Member UE selection.
         dnnFilters:
           type: array
           items:
             $ref: '#/components/schemas/DnnFilterCriteria'
           minItems: 1
-          description: The DNN filtering criteria for Member UE selection.
+          description: Contains the DNN filtering criteria for Member UE selection.
         memUpdatePeriod:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
         maxUeNum:
@@ -449,14 +482,14 @@ components:
         - required: [dnnFilters]
 
     QoSFilterCriteria:
-      description: The QoS filtering criteria for Member UE selection.
+      description: Represents the QoS filtering criteria for Member UE selection.
       type: object
       properties:
         event:
           $ref: 'TS29508_Nsmf_EventExposure.yaml#/components/schemas/SmfEvent'
         appId:
           type: string
-          description: Identifies an application.
+          description: Contains the identifier(s) of the application.
         dnn:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnn'
         snssai:
@@ -469,7 +502,7 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
 
     AccessRatTypeFilterCriteria:
-      description: The Access types and Rat types filtering criteria for Member UE selection.
+      description: Represents the the Access types and RAT types filtering criteria for Member UE selection.
       type: object
       properties:
         events:
@@ -478,7 +511,7 @@ components:
             $ref: 'TS29508_Nsmf_EventExposure.yaml#/components/schemas/SmfEvent'
           minItems: 1
           description: >
-            Indicates the SMF event(s) which may be used to retrieve the Access Type and/or RAT Type
+            Contains the SMF event(s) which may be used to retrieve the Access Type and/or RAT Type
             of the selected UE.
         dnn:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnn'
@@ -489,24 +522,25 @@ components:
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/AccessType'
           minItems: 1
-          description: Indicates the Access Types of the selected UE.
+          description: Contains the Access Types of the selected UE.
         ratTypes:
           type: array
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/RatType'
           minItems: 1
-          description: Indicate the RAT Types of the selected UE.
+          description: Contains the RAT Types of the selected UE.
 
     E2ETransTimeFilterCriteria:
       description: >
-        The End-to-end data volume transfer time filtering criteria for Member UE selection.
+        Represents the End-to-end data volume transfer time filtering criteria for Member UE
+        selection.
       type: object
       properties:
         event:
           $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/NwdafEvent'
         appId:
           type: string
-          description: Identifies an application.
+          description: Contains the identifier of the application.
         dnn:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnn'
         snssai:
@@ -518,6 +552,7 @@ components:
           items:
             $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/GeoDistributionInfo'
           minItems: 1
+          description: Indicates the geographical distribution of the UEs per location information.
         locationArea:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/LocationArea5G'
         numDataTrans:
@@ -526,7 +561,8 @@ components:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
 
     UeLocFilterCriteria:
-      description: The UE location filtering criteria for Member UE selection.
+      description: >
+        Represents the UE location filtering criteria for Member UE selection.
       type: object
       properties:
         event:
@@ -535,7 +571,8 @@ components:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/LocationArea5G'
 
     UeHisLocFilterCriteria:
-      description: The UE historical location filtering criteria for Member UE selection.
+      description: >
+        Represents the UE historical location filtering criteria for Member UE selection.
       type: object
       properties:
         event:
@@ -544,7 +581,8 @@ components:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/LocationArea5G'
 
     UeDirectionFilterCriteria:
-      description: The UE direction filtering criteria for Member UE selection.
+      description: >
+        Represents the UE direction filtering criteria for Member UE selection.
       type: object
       properties:
         event:
@@ -554,10 +592,11 @@ components:
           items:
             $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/Direction'
           minItems: 1
-          description: Indicates the moving directions of the UEs.
+          description: Contains the moving directions of the UEs.
 
     UeDistanceFilterCriteria:
-      description: The UE distance filtering criteria for Member UE selection.
+      description: >
+        Represents the UE distance filtering criteria for Member UE selection.
       type: object
       properties:
         event:
@@ -566,7 +605,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
 
     ServiceExpFilterCriteria:
-      description: The Service Experience filtering criteria for Member UE selection.
+      description: >
+        Represents the Service Experience filtering criteria for Member UE selection.
       type: object
       properties:
         event:
@@ -577,7 +617,7 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
         appId:
           type: string
-          description: Identifies an application.
+          description: Contains the Identifier(s) of the application.
         dnai:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnai'
         loc:
@@ -589,10 +629,11 @@ components:
           items:
             $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/ServiceExperienceType'
           minItems: 1
-          description: Indicates the Service Experience Types.
+          description: Contains the Service Experience Types.
 
     DnnFilterCriteria:
-      description: The DNN filtering criteria for Member UE selection.
+      description: >
+        Represents the DNN filtering criteria for Member UE selection.
       type: object
       properties:
         event:
@@ -601,7 +642,7 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnn'
 
     MemUeSeletAssistNotif:
-      description: Represents a Member UE Selection Assistance notification.
+      description: Represents a Member UE Selection Assistance Notification.
       type: object
       properties:
         notifId:
@@ -609,23 +650,23 @@ components:
         candiUeInfos:
           type: array
           items:
-            $ref: '#/components/schemas/CandiUeInfo'
+            $ref: '#/components/schemas/CandiUeListInfo'
           minItems: 1
           description: >
-            Identifies the lists of candidate UEs information for Member Selection Assistance
+            Contains the list of candidate UEs information for Member Selection Assistance
             Reporting.
         memUeSelectRpts:
           type: array
           items:
             $ref: '#/components/schemas/MemUeSeletReport'
           minItems: 1
-          description: Identifies the list of UEs for Member Selection Assistance Reporting.
+          description: Contains the list of UEs for Member Selection Assistance Reporting.
       required:
         - notifId
         - candiUeInfos
 
     MemUeSeletReport:
-      description: Indicates the Member UE selection report.
+      description: Represents a the Member UE Selection report.
       type: object
       properties:
         criterionType:
@@ -636,28 +677,53 @@ components:
         - criterionType
         - numForCriterion
 
-    CandiUeInfo:
-      description: Identifies the list of candidate UEs information.
+    CandiUeListInfo:
+      description: Represents the list of candidate UEs information.
       type: object
       properties:
-        candUeIds:
+        candUeInfos:
           type: array
           items:
-            $ref: 'TS29571_CommonData.yaml#/components/schemas/Gpsi'
-          minItems: 1
-        candUeIps:
-          type: array
-          items:
-            $ref: 'TS29571_CommonData.yaml#/components/schemas/IpAddr'
+            $ref: '#/components/schemas/CandUeInfo'
           minItems: 1
         remdTimeWin:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
+      required:
+        - candUeInfos
+
+    CandUeInfo:
+      description: Represents the candidate UE information.
+      type: object
+      properties:
+        candUeId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Gpsi'
+        candUeIp:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/IpAddr'
+        qosFilter:
+          $ref: '#/components/schemas/QoSFilterCriteria'
+        accRatTypeFilter:
+          $ref: '#/components/schemas/AccessRatTypeFilterCriteria'
+        e2eTransTimeFilter:
+          $ref: '#/components/schemas/E2ETransTimeFilterCriteria'
+        ueLocFilter:
+          $ref: '#/components/schemas/UeLocFilterCriteria'
+        ueHisLocFilter:
+          $ref: '#/components/schemas/UeHisLocFilterCriteria'
+        ueDirFilter:
+          $ref: '#/components/schemas/UeDirectionFilterCriteria'
+        ueDistanceFilter:
+          $ref: '#/components/schemas/UeDistanceFilterCriteria'
+        serviceExpFilter:
+          $ref: '#/components/schemas/ServiceExpFilterCriteria'
+        dnnFilter:
+          $ref: '#/components/schemas/DnnFilterCriteria'
       oneOf:
-          - required: [candUeIds]
-          - required: [candUeIps]
+          - required: [candUeId]
+          - required: [candUeIp]
 
     MemUeSelectAssistSubscPatch:
-      description: Represents an Member UE Selection Assistance Subscription.
+      description: >
+        Represents the requested modifications to aMember UE Selection Assistance Subscription.
       type: object
       properties:
         notifUri:
@@ -671,58 +737,68 @@ components:
           items:
             $ref: '#/components/schemas/QoSFilterCriteria'
           minItems: 1
-          description: The QoS filtering criteria for Member UE selection.
+          description: Contains the updatedQoS filtering criteria for Member UE selection.
         accRatTypeFilters:
           type: array
           items:
             $ref: '#/components/schemas/AccessRatTypeFilterCriteria'
           minItems: 1
-          description: The Access types and Rat types filtering criteria for Member UE selection.
+          description: >
+            Contains the updated Access types and Rat types filtering criteria for Member UE
+            selection.
         e2eTransTimeFilters:
           type: array
           items:
             $ref: '#/components/schemas/E2ETransTimeFilterCriteria'
           minItems: 1
           description: >
-            The End-to-end data volume transfer time filtering criteria for Member UE selection.
+            Contains the updated End-to-end data volume transfer time filtering criteria for
+            Member UE selection.
         ueLocFilters:
           type: array
           items:
             $ref: '#/components/schemas/UeLocFilterCriteria'
           minItems: 1
-          description: The UE location filtering criteria for Member UE selection.
+          description: >
+            Contains the updated UE location filtering criteria for Member UE selection.
         ueHisLocFilters:
           type: array
           items:
             $ref: '#/components/schemas/UeHisLocFilterCriteria'
           minItems: 1
-          description: The UE historical location filtering criteria for Member UE selection.
+          description: >
+            Contains the updated UE historical location filtering criteria for Member UE
+            selection.
         ueDirFilters:
           type: array
           items:
             $ref: '#/components/schemas/UeDirectionFilterCriteria'
           minItems: 1
-          description: The UE direction filtering criteria for Member UE selection.
+          description: >
+            Contains the updated UE direction filtering criteria for Member UE selection.
         ueDistanceFilters:
           type: array
           items:
             $ref: '#/components/schemas/UeDistanceFilterCriteria'
           minItems: 1
-          description: The UE distance filtering criteria for Member UE selection.
+          description: >
+            Contains the updated UE distance filtering criteria for Member UE selection.
         serviceExpFilters:
           type: array
           items:
             $ref: '#/components/schemas/ServiceExpFilterCriteria'
           minItems: 1
-          description: The Service Experience filtering criteria for Member UE selection.
+          description: >
+            Contains the updated Service Experience filtering criteria for Member UE selection.
         dnnFilters:
           type: array
           items:
             $ref: '#/components/schemas/DnnFilterCriteria'
           minItems: 1
-          description: The DNN filtering criteria for Member UE selection.
+          description: >
+            Contains the updated DNN filtering criteria for Member UE selection.
         memUpdatePeriod:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSecRm'
         maxUeNum:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/UintegerRm'
         timeWin:
@@ -747,14 +823,18 @@ components:
           This string provides forward-compatibility with future extensions to the enumeration and
           is not used to encode content defined in the present version of this API.
       description: |
-        Represents the filter criterion event
+        Represents the filter criterion event.  
         Possible values are:
           - QOS: Indicates QoS criterion.
-          - ACCESS_RAT_TYPE: Indicates Access and Rat types criterion.
-          - E2E_DATA_VOLUME_TRANSFER_TIME: Indicates End-to-end data volume transfer time criterion.
-          - UE_LOCATION: Indicates UE location criterion.
-          - UE_HISTORICAL_LOCATION: Indicates UE historical location criterion.
-          - UE_DIRECTION: Indicates UE direction criterion.
-          - UE_DISTANCE: Indicates UE distance criterion.
-          - SERVICE_EXPERIENCE: Indicates the Service Experience criterion.
-          - DNN: Indicates the DNN criterion.
+          - ACCESS_RAT_TYPE: Indicates that the type of filter criterion is Access and Rat types
+            criterion.
+          - E2E_DATA_VOLUME_TRANSFER_TIME: Indicates that the type of filter criterion is End-to-end
+            data volume transfer time criterion.
+          - UE_LOCATION: Indicates that the type of filter criterion is UE location criterion.
+          - UE_HISTORICAL_LOCATION: Indicates that the type of filter criterion is UE historical
+            location criterion.
+          - UE_DIRECTION: Indicates that the type of filter criterion is UE direction criterion.
+          - UE_DISTANCE: Indicates that the type of filter criterion is UE distance criterion.
+          - SERVICE_EXPERIENCE: Indicates that the type of filter criterion is Service Experience
+            criterion.
+          - DNN: Indicates that the type of filter criterion is DNN criterion.

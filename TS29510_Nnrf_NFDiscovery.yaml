@@ -1,15 +1,15 @@
 openapi: 3.0.0
 
 info:
-  version: '1.3.0-alpha.7'
+  version: '1.4.2'
   title: 'NRF NFDiscovery Service'
   description: |
     NRF NFDiscovery Service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
-  description: 3GPP TS 29.510 V18.6.0; 5G System; Network Function Repository Services; Stage 3
+  description: 3GPP TS 29.510 V19.7.0; 5G System; Network Function Repository Services; Stage 3
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.510/'
 
 servers:
@@ -187,14 +187,14 @@ paths:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnn'
         - name: ipv4-index
           in: query
-          description: The IPv4 Index supported by the candidate UPF.
+          description: The IPv4 Index supported by the candidate UPF/SMF.
           content:
             application/json:
               schema:
                 $ref: 'TS29503_Nudm_SDM.yaml#/components/schemas/IpIndex'
         - name: ipv6-index
           in: query
-          description: The IPv6 Index supported by the candidate UPF.
+          description: The IPv6 Index supported by the candidate UPF/SMF.
           content:
             application/json:
               schema:
@@ -618,6 +618,11 @@ paths:
             minItems: 1
           style: form
           explode: false
+        - name: preferred-serving-scope
+          in: query
+          description: preferred areas that is served by the target NF
+          schema:
+            type: string
         - name: imsi
           in: query
           description: IMSI of the requester UE to search for an appropriate NF (e.g. HSS, DCSF)
@@ -1181,6 +1186,180 @@ paths:
             type: boolean
             enum:
              - true
+        - name: dns-sec-protoc
+          in: query
+          description: DNS security protocols
+          schema:
+            type: array
+            items:
+              $ref: 'TS29510_Nnrf_NFManagement.yaml#/components/schemas/DnsSecurityProtocol'
+            minItems: 1
+          style: form
+          explode: false
+        - name: ind-com-with-del-disc
+          in: query
+          description: >
+            Indicates that indirect communication with delegated discovery
+            with NF selection at target domain feature is supported.
+          schema:
+            type: boolean
+            enum:
+             - true
+        - name: ind-com-wo-del-disc
+          in: query
+          description: >
+            Indicates that indirect communication without delegated discovery
+            with NF selection at target domain feature is supported.
+          schema:
+            type: boolean
+            enum:
+             - true
+        - name: vendor-ids
+          in: query
+          description: vendor Ids of the NF instances being discovered
+          schema:
+            type: array
+            items:
+              $ref: 'TS29510_Nnrf_NFManagement.yaml#/components/schemas/VendorId'
+            minItems: 1
+          style: form
+          explode: false
+        - name: operator-config-capabilities
+          in: query
+          description: >
+            Contains the operator configurable capabilities and indicates that 
+            UPF(s) supporting all of these capabilities needs to be discovered.
+          schema:
+            type: array
+            items:
+              $ref: 'TS29571_CommonData.yaml#/components/schemas/OpConfiguredCapability'
+            minItems: 1
+          style: form
+          explode: false
+        - name: preferred-operator-config-capabilities
+          in: query
+          description: >
+            Contains the preferred operator configurable capability and indicates that 
+            UPF(s) supporting all of these capabilities is preferred to be discovered.
+          schema:
+            type: array
+            items:
+              $ref: 'TS29571_CommonData.yaml#/components/schemas/OpConfiguredCapability'
+            minItems: 1
+          style: form
+          explode: false
+        - name: upf-packet-inspection-func
+          in: query
+          description: List of the required UPF packet inspection functionalities
+          schema:
+            type: array
+            items:
+              $ref: 'TS29571_CommonData.yaml#/components/schemas/UpfPacketInspectionFunctionality'
+            minItems: 1
+          style: form
+          explode: false
+        - name: preferred-upf-packet-inspection-func
+          in: query
+          description: List of the preferred UPF packet inspection functionalities
+          schema:
+            type: array
+            items:
+              $ref: 'TS29571_CommonData.yaml#/components/schemas/UpfPacketInspectionFunctionality'
+            minItems: 1
+          style: form
+          explode: false
+        - name: support-serving-plmn
+          in: query
+          description: >
+            Indicates the serving PLMN that can be served by the candidate NF instances(s) to be
+            discovered.
+          schema:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnId'
+        - name: 2g3g-location-area
+          in: query
+          description: >
+            Indicates the 2G/3G location area that can be served by the candidate UPF.
+          content:
+            application/json:
+              schema:
+                $ref: 'TS29510_Nnrf_NFManagement.yaml#/components/schemas/2G3GLocationArea'
+        - name: vfl-caps
+          in: query
+          description: >
+            Indicates the VFL capability type per Analytics Id of the NWDAF, trusted AF or
+            untrusted AF served by the NEF that is required to be discovered.
+          schema:
+            type: array
+            items:
+              $ref: 'TS29510_Nnrf_NFManagement.yaml#/components/schemas/VflInfo'
+            minItems: 1
+          style: form
+          explode: false
+        - name: lom-tai-list
+          in: query
+          description: >
+            List of TAIs for which I-SMF instances supports acting as an I-SMF for I-SMF based local
+            offloading management for at least one TAI in the list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: 'TS29571_CommonData.yaml#/components/schemas/Tai'
+                minItems: 1
+        - name: aiml-positioning-ind
+          in: query
+          description: LMF supporting AIML positioning capability
+          schema:
+            type: boolean
+            enum:
+              - true
+        - name: pra-id-list
+          in: query
+          description: The supported Core Network predefined PRA ID of the target NF (e.g. AMF)
+          schema:
+            type: array
+            items:
+              type: string
+            minItems: 1
+          style: form
+          explode: false
+        - name: aiot-area-ids
+          in: query
+          description: >
+            Indicates the list of AIoT Area IDs that is required to be supported
+            by the AIOTF to be discovered.
+          schema:
+            type: array
+            items:
+              $ref: 'TS29571_CommonData.yaml#/components/schemas/AiotAreaId'
+            minItems: 1
+          style: form
+          explode: false
+        - name: aiot-device-id
+          in: query
+          description: >
+            Indicates information about the serving NF producers (e.g.,ADM) that can serve the AIoT
+            devices by using discoverable AIoT device IDs. 
+          content:
+            application/json:
+              schema:
+                $ref: 'TS29571_CommonData.yaml#/components/schemas/AiotDevPermId'
+        - name: any-ue-ind
+          in: query
+          description: AnyUE indicator
+          schema:
+            type: boolean
+            enum:
+              - true
+        - name: mac-addr
+          in: query
+          description: >
+            Indicates the UE MAC Address supported by the target NF (e.g. BSF) to be discovered.
+          content:
+            application/json:
+              schema:
+                $ref: 'TS29571_CommonData.yaml#/components/schemas/MacAddr48'
 
       responses:
         '200':
@@ -1650,6 +1829,8 @@ components:
       required:
         - validityPeriod
         - nfInstances
+      not:
+        required: [ indComWithDelDiscReq, indComWoDelDiscReq ]
       properties:
         validityPeriod:
           type: integer
@@ -1687,6 +1868,16 @@ components:
           items:
             type: string
           minItems: 1
+        indComWithDelDiscReq:
+          type: boolean
+          enum:
+            - true
+        indComWoDelDiscReq:
+          type: boolean
+          enum:
+            - true
+        indComAddInfo:
+          $ref: '#/components/schemas/IndComAddInfo'
 
     StoredSearchResult:
       description: >
@@ -1968,6 +2159,7 @@ components:
           type: array
           items:
             $ref: 'TS29510_Nnrf_NFManagement.yaml#/components/schemas/DefaultNotificationSubscription'
+          minItems: 1
         lmfInfo:
           $ref: 'TS29510_Nnrf_NFManagement.yaml#/components/schemas/LmfInfo'
         gmlcInfo:
@@ -2141,6 +2333,20 @@ components:
         sharedProfileDataId:
           type: string
           format: uuid
+        imsasInfo:
+          $ref: 'TS29510_Nnrf_NFManagement.yaml#/components/schemas/ImsasInfo'
+        aiotfInfoList:
+          type: object
+          description: >
+            A map (list of key-value pairs) where a (unique) valid JSON string
+            serves as key of AiotfInfo
+          additionalProperties:
+            $ref: 'TS29510_Nnrf_NFManagement.yaml#/components/schemas/AiotfInfo'
+          minProperties: 1
+        nssfInfo:
+          $ref: 'TS29510_Nnrf_NFManagement.yaml#/components/schemas/NssfInfo'
+        admInfo:
+          $ref: 'TS29510_Nnrf_NFManagement.yaml#/components/schemas/AdmInfo'
 
     NFService:
       description: >
@@ -2334,6 +2540,10 @@ components:
           type: boolean
         noPreferredFeaturesInd:
           type: boolean
+        preferredOpConfigCapInd:
+          type: boolean
+        preferredUpfPacketInspectionMatchInd:
+          type: boolean
 
     NfInstanceInfo:
       description: Contains information on an NF profile matching a discovery request
@@ -2508,3 +2718,15 @@ components:
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Tai'
           minItems: 1
+
+    IndComAddInfo:
+      description: >
+        Additional Information for Indirect Communication between a source and a target domain
+      type: object
+      properties:
+        allNfTypesInd:
+          type: boolean
+          enum:
+            - true
+        scpApiRoot:
+          type: string

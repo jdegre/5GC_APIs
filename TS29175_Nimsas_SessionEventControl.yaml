@@ -3,15 +3,15 @@ openapi: 3.0.0
 info:
 
   title: 'IMS AS SessionEventControl Service'
-  version: 1.0.0-alpha.2
+  version: 1.1.1
   description: |
     Nimsas_SessionEventControl Service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
   description: >
-    3GPP TS 29.175 V18.0.0; IP Multimedia Subsystem; IP Multimedia Subsystem (IMS) Application
+    3GPP TS 29.175 V19.7.0; IP Multimedia Subsystem; IP Multimedia Subsystem (IMS) Application
     Server (AS) Services; Stage 3
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.175/'
 
@@ -48,7 +48,7 @@ paths:
       callbacks:
         eeNotification:
           '{SessionEventNotificationUri}':
-          # The URI in {SessionEventNotificationUri} is not provided by NF service consumer via Nimsas_SessionEventControl API in this Release.
+          # The notification URI is provided by local configuration or via NRF.
             post:
               requestBody:
                 required: true
@@ -148,6 +148,17 @@ components:
           additionalProperties:
             $ref: '#/components/schemas/MediaInfo'
           minItems: 1
+        psDataOff:
+          $ref: '#/components/schemas/PsDataOffStatus'
+        mediaInfoSet:
+          type: array
+          minItems: 1
+          items:
+            $ref: 'TS29175_Nimsas_ImsSessionManagement.yaml#/components/schemas/MediaInfoExternal'
+        chargingInfo:
+          $ref: '#/components/schemas/ChargingInfo'
+
+
 
     NotificationEvent:
       description: The notification event information.
@@ -182,15 +193,23 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/MediaId'
         mediaType:
           $ref: '#/components/schemas/MediaType'
-        dcMediaSpecification:
-          $ref: '#/components/schemas/DcMediaSpecification'
+        dcMediaSpec:
+          $ref: '#/components/schemas/DcMediaSpec'
+        mediaSuspended:
+          type: boolean
+        mediaRemovalInd:
+          type: boolean
+          enum:
+            - true
 
-    DcMediaSpecification:
+
+    DcMediaSpec:
       description: >
         The data channel media specification information contains media description attributes.
       type: object
       required:
         - streams
+        - receivedDcEndpoint
       properties:
         streams:
           description: >
@@ -202,12 +221,66 @@ components:
           minItems: 1
         maxMessageSize:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/MaxMessageSize'
-        localDcEndpoint:
+        receivedDcEndpoint:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DcEndpoint'
-        remoteDcEndpoint:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/DcEndpoint'
-        securitySetup:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/SecuritySetup'
+        bdcUsedBy:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BdcUsedBy'
+        appBindingInfo:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/AppBindingInfo'
+        multiAppBindingInfo:
+          description: Includes a list of multiplexed application binding information.
+          type: array
+          minItems: 1
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/AppBindingInfo'
+        qosHintInfo:
+          $ref: '#/components/schemas/QosHintInfo'
+
+    QosHintInfo:
+      description: The QoS hint information used for the media.
+      type: object
+      properties:
+        loss:
+          description: the maximum desirable end-to-end transport level packet loss rate
+          type: number
+          format: zero-based-integer or non-zero-real
+        localLoss:
+          description: the maximum desirable end-to-end transport level packet loss rate applied across the local link
+          type: number
+          format: zero-based-integer or non-zero-real
+        latency:
+          description: the maximum desirable end-to-end transport level packet latency
+          type: number
+          format: zero-based-integer or non-zero-real
+        localLatency:
+          description: the maximum desirable end-to-end transport level packet latency applied across the local link
+          type: number
+          format: zero-based-integer or non-zero-real
+
+    ChargingInfo:
+      description: The charging information derived from the SIP headers.
+      type: object
+      properties:
+        ratTypes:
+          description: List of RAT types derived from the SIP header
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/RatType'
+          minItems: 1
+        ncgi:
+          description: NR Cell Global Identity derived from the SIP header
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Ncgi'
+        ecgi:
+          description: E-UTRA Cell Global Identity derived from the SIP header
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Ecgi'
+        imsServiceType:
+          description: IMS Communication Service Identifier derived from the SIP header
+          type: string
+        servingPlmnId:
+          description: Serving PLMN ID derived from the SIP header
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnId'
+
+
 
 # ENUMS
 
@@ -221,10 +294,15 @@ components:
             - SESSION_ESTABLISHMENT_ALERTING
             - SESSION_ESTABLISHMENT_SUCCESS
             - SESSION_ESTABLISHMENT_FAILURE
+            - SESSION_ESTABLISHMENT_CANCEL
             - MEDIA_CHANGE_REQUEST
             - MEDIA_CHANGE_SUCCESS
             - MEDIA_CHANGE_FAILURE
+            - MEDIA_CHANGE_CANCEL
             - SESSION_TERMINATION
+            - EXTERNAL_SESSION_UPDATE
+            - EXTERNAL_SESSION_CREATE
+            - PS_DATA_OFF_STATUS_CHANGE
         - type: string
           description: >
             This string provides forward-compatibility with future extensions to the enumeration
@@ -250,6 +328,7 @@ components:
           enum:
             - ORIGINATING_IMS_SESSION
             - TERMINATING_IMS_SESSION
+            - EXTERNAL_INITIATED_IMS_SESSION
         - type: string
           description: >
             This string provides forward-compatibility with future extensions to the enumeration
@@ -262,6 +341,19 @@ components:
           enum:
             - SERVED_IMS_SUBSCRIBER
             - REMOTE_IMS_SUBSCRIBER
+            - EXTERNAL_PARTY
+        - type: string
+          description: >
+            This string provides forward-compatibility with future extensions to the enumeration
+            and is not used to encode content defined in the present version of this API.
+
+    PsDataOffStatus:
+      description: The active/inactive status of PS Data Off.
+      anyOf:
+        - type: string
+          enum:
+            - ACTIVE
+            - INACTIVE
         - type: string
           description: >
             This string provides forward-compatibility with future extensions to the enumeration

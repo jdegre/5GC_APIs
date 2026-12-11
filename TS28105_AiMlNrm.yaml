@@ -1,10 +1,10 @@
 openapi: 3.0.1
 info:
   title: AI/ML NRM
-  version: 18.3.0
+  version: 19.5.0
   description: >-
     OAS 3.0.1 specification of the AI/ML NRM
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
     All rights reserved.
 externalDocs:
   description: 3GPP TS 28.105; AI/ML Management
@@ -19,12 +19,13 @@ components:
       type: object
       properties:
         inferenceEntityRef:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
         dataProviderRef:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
 
     RequestStatus:
       type: string
+      readOnly: true
       enum:
         - NOT_STARTED
         - IN_PROGRESS
@@ -69,18 +70,26 @@ components:
       properties:
         thresholdList:
           type: array
+          uniqueItems: true
           items:
             $ref: 'TS28623_ThresholdMonitorNrm.yaml#/components/schemas/ThresholdInfo'
-
+        managedActivationScope:
+          $ref: '#/components/schemas/ManagedActivationScope'
+          
     SupportedPerfIndicator:
       type: object
       properties:
         performanceIndicatorName:
           type: string
+          readOnly: true
         isSupportedForTraining:
           type: boolean
+          readOnly: true
+          default: FALSE
         isSupportedForTesting:
           type: boolean
+          readOnly: true
+          default: FALSE
 
     ManagedActivationScope:
       oneOf:
@@ -88,66 +97,344 @@ components:
           properties:
             dNList:
               type: array
+              uniqueItems: true
               items:
                 $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
         - type: object
           properties:
             timeWindow:
               type: array
+              uniqueItems: true
               items:
                 $ref: 'TS28623_ComDefs.yaml#/components/schemas/TimeWindow'
         - type: object
           properties:
             geoPolygon:
               type: array
+              uniqueItems: true
               items:
                 $ref: 'TS28623_ComDefs.yaml#/components/schemas/GeoArea'
                 
     MLCapabilityInfo:
       type: object
       properties:
-        inferenceType:
-          type: string
+        aIMLInferenceName:
+          $ref: '#/components/schemas/AIMLInferenceName'
         capabilityName:
           type: string
+          readOnly: true 
         mLCapabilityParameters:
-          description: A map (list of key-value pairs) for an inferenceType and capabilityName
+          description: A map (list of key-value pairs) for an aIMLInferenceName and capabilityName
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/AttributeNameValuePairSet'
 
     AvailMLCapabilityReport:
       type: object
       properties:
+        availMLCapabilityReportID:
+          type: string
+          readOnly: true
         mLCapabilityVersionId:
           type: array
+          uniqueItems: true
           items:
             type: string
+            readOnly: true
         expectedPerformanceGains:
           type: array
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/ModelPerformance'
-        mLEntityRef:
-          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+        mLModelRef:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
 
     InferenceOutput:
       type: object
       properties:
         inferenceOutputId:
           type: array
+          uniqueItems: true
           items:
             type: string
-        inferenceType:
-          type: string
+            readOnly: true
+        aIMLInferenceName:
+          $ref: '#/components/schemas/AIMLInferenceName'
+          readOnly: true
         inferenceOutputTime:
           type: array
+          uniqueItems: true
           items:
-            $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTime'
+            $ref: 'TS28623_ComDefs.yaml#/components/schemas/DateTimeRo'
           # FIXME, isOrder/isUnique both as True
         inferencePerformance:
-          $ref: '#/components/schemas/ModelPerformance'          
+          $ref: '#/components/schemas/ModelPerformance'
+        inferenceExplanationInfo:
+          type: array
+          uniqueItems: true
+          items:
+            type: string          
         outputResult:
           description: A map (list of key-value pairs) for Inference result name and it's value
           $ref: 'TS28623_ComDefs.yaml#/components/schemas/AttributeNameValuePairSet'
-          
+    AIMLInferenceName:
+      oneOf:
+        - $ref: 'TS28104_MdaNrm.yaml#/components/schemas/MDAType'
+        - $ref: '#/components/schemas/NwdafAnalyticsType'
+        - $ref: '#/components/schemas/NgRanInferenceType'
+        - $ref: '#/components/schemas/VSExtensionType' 
+    NwdafAnalyticsType:
+      $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/NwdafEvent'
+    NgRanInferenceType:
+      type: string
+      enum:
+        - NG_RAN_NETWORK_ENERGY_SAVING
+        - NG_RAN_LOAD_BALANCING
+        - NG_RAN_MOBILITY_OPTIMIZATION
+    VSExtensionType:
+      type: string
+    DataStatisticalProperties:
+      type: object
+      properties:
+        uniformlyDistributedTrainingData:
+          type: boolean
+          default: FALSE
+        trainingDataWithOrWithoutOutliers:
+          type: boolean
+          default: FALSE
+    DistributedTrainingExpectation:
+      type: object
+      properties:
+        expectedTrainingTime:
+          type: integer
+        dataSplitIndication:
+          type: boolean
+          default: FALSE
+        suggestedTrainingNodeList:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+    PotentialImpactInfo:
+      type: object
+      properties:
+        impactedScope:
+          $ref: '#/components/schemas/ManagedActivationScope'
+        impactedPM:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/ImpactedPM'            
+    ImpactedPM:
+      type: object
+      properties:
+        pMIdentifier:
+          type: string
+          readOnly: true
+    
+    MLKnowledge:
+      type: object
+      properties:
+        mLKnowledgeName:
+          type: string
+          readOnly: true
+        knowledgeType:
+          type: string
+          enum:
+            - TABLE
+            - STATISTIC
+            - REGRESSION
+          readOnly: true
+        predictorResponseArray: 
+          # array of pair <String, String>
+          type: array
+          description: Array of pair <String, String>
+          uniqueItems: true
+          items:
+            type: array
+            description: Array of pair <String, String>
+            minItems: 2
+            maxItems: 2
+            items:
+              type: string
+    
+    EnvironmentScope:
+      oneOf:
+        #Choice_1.1 managedEntitiesScope
+        - type: object
+          properties:
+            managedEntitiesScope:
+              $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+        #Choice_1.2 areaScope
+        - type: object
+          properties:
+            areaScope:
+              $ref: 'TS28623_ComDefs.yaml#/components/schemas/GeoArea'
+            #Choice 2 timeWindow
+        - type: object
+          properties:
+            timeWindow:
+             $ref: 'TS28623_ComDefs.yaml#/components/schemas/TimeWindow'
+       #todo: stage 2 attribute definition missing
+   
+    SupportedLearningTechnology:
+      type: object
+      properties:
+        learningTechnologyName:
+          type: array
+          uniqueItems: true
+          items:          
+            type: string
+            enum:
+              - RL
+              - FL
+              - DL
+            readOnly: true
+        supportedRLEnvironment:
+          description: Included when RL is supported.
+          type: array
+          uniqueItems: true
+          items:          
+            type: string
+            enum:
+              - SIMULATION_ENVIRONMENTS
+              - REAL_NETWORK_ENVIRONMENTS
+            readOnly: true
+        supportedFLRole:
+          description: Included when FL is supported.
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            enum: [FL_SERVER, FL_CLIENT]
+          minItems: 1
+          maxItems: 2
+          readOnly: true
+        supportedInferenceNameList:
+          description: Types of inference the training technologies can be applied to.
+          type: array
+          uniqueItems: true
+          items: 
+            $ref: '#/components/schemas/AIMLInferenceName'
+          minItems: 1
+          readOnly: true
+    
+    RLRequirement:
+      type: object
+      properties:
+        rLEnvironmentType:
+          type: array
+          uniqueItems: true
+          items:          
+            type: string
+            enum:
+              - SIMULATION_ENVIRONMENTS
+              - REAL_NETWORK_ENVIRONMENTS
+    
+        rLEnvironmentScope:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/EnvironmentScope'
+          minItems: 1
+    
+        rLImpactedScope:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/EnvironmentScope'
+          minItems: 1
+    
+        rLPerformanceRequirements:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: 'TS28623_ThresholdMonitorNrm.yaml#/components/schemas/ThresholdInfo'
+    
+    ClusteringCriteria:
+      type: object
+      properties:
+        performanceMetric:
+          type: string
+        taskType:
+          type: string
+        allowedClusterTrainingTime:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/TimeWindow'
+          minItems: 1
+          maxItems: 1
+        preferredModelDiversity:
+          type: string
+    
+    FLParticipationInfo:
+      type: object
+      additionalProperties: false
+      properties:
+        fLRole:
+          type: string
+          enum: [FL_SERVER, FL_CLIENT]
+          readOnly: true
+        isAvailableForFLTraining:
+          type: boolean
+          default: FALSE
+          readOnly: true
+        candidateFLClientRefList:
+          description: >
+            List of MLTrainingFunction DNs capable of acting as FL clients.
+            Applicable when fLRole = FL_SERVER.
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo' 
+    
+    FLRequirement:
+      type: object
+      additionalProperties: false
+      properties:
+        fLClientSelectionCriteria:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/FLClientSelectionCriteria'
+          minItems: 1
+    
+    FLClientSelectionCriteria:
+      type: object
+      additionalProperties: false
+      properties:
+        minimumAvailableDataSamples:
+          type: integer
+        minimumAvailableTimeDuration:
+          type: integer
+          description: Minutes
+        minimumInterimModelPerformance:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/ModelPerformance'
+        servingGeoArea:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: 'TS28623_ComDefs.yaml#/components/schemas/GeoArea'
+        clientRedundancy:
+          type: boolean
+        trainingDataWithOrWithoutOutliers:
+          type: boolean
+          default: FALSE
+        uniformlyDistributedTrainingData:
+          type: boolean
+          default: FALSE
+      required:
+        - minimumAvailableDataSamples
+        - minimumAvailableTimeDuration     
+    
+    FLReportPerClient:
+      type: object
+      additionalProperties: false
+      properties:
+        clientRef:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
+        numberOfDataSamplesUsed:
+          type: integer
+        trainingTimeDuration:
+          $ref: 'TS28623_ComDefs.yaml#/components/schemas/TimeWindow'
+        modelPerformanceOnClient:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModelPerformance'     
+
 #-------- Definition of types for name-containments ------
     SubNetwork-ncO-AiMlNrm:
       type: object
@@ -156,12 +443,14 @@ components:
           $ref: '#/components/schemas/MLTrainingFunction-Multiple'
         MLTestingFunction:
           $ref: '#/components/schemas/MLTestingFunction-Multiple'
-        MLEntityRepository:
-          $ref: '#/components/schemas/MLEntityRepository-Multiple'
+        MLModelRepository:
+          $ref: '#/components/schemas/MLModelRepository-Multiple'
         MLUpdateFunction:
           $ref: '#/components/schemas/MLUpdateFunction-Multiple'
         AIMLInferenceFunction:
-          $ref: '#/components/schemas/AIMLInferenceFunction-Multiple'     
+          $ref: '#/components/schemas/AIMLInferenceFunction-Multiple'
+        AIMLInferenceEmulationFunction:
+          $ref: '#/components/schemas/AIMLInferenceEmulationFunction-Multiple'  
 
     ManagedElement-ncO-AiMlNrm:
       type: object
@@ -170,12 +459,14 @@ components:
           $ref: '#/components/schemas/MLTrainingFunction-Multiple'
         MLTestingFunction:
           $ref: '#/components/schemas/MLTestingFunction-Multiple'
-        MLEntityRepository:
-          $ref: '#/components/schemas/MLEntityRepository-Multiple'
+        MLModelRepository:
+          $ref: '#/components/schemas/MLModelRepository-Multiple'
         MLUpdateFunction:
           $ref: '#/components/schemas/MLUpdateFunction-Multiple'
         AIMLInferenceFunction:
           $ref: '#/components/schemas/AIMLInferenceFunction-Multiple'
+        AIMLInferenceEmulationFunction:
+          $ref: '#/components/schemas/AIMLInferenceEmulationFunction-Multiple'
           
 #-------- Definition of concrete IOCs --------------------------------------------
 
@@ -189,8 +480,22 @@ components:
                 - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-Attr'
                 - type: object
                   properties:
-                    mLEntityRepositoryRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                    supportedLearningTechnology:
+                      $ref: '#/components/schemas/SupportedLearningTechnology'
+                    fLParticipationInfo:
+                      $ref:  '#/components/schemas/FLParticipationInfo'
+                    mLKnowledge:
+                      $ref: '#/components/schemas/MLKnowledge'
+                    mLTrainingType:
+                      type: string
+                      enum:
+                        - INITIAL_TRAINING
+                        - PRE_SPECIALISED_TRAINING
+                        - RE_TRAINING
+                        - FINE_TUNING
+                      readOnly: true
+                    mLModelRepositoryRef:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
         - type: object
           properties:
@@ -202,6 +507,10 @@ components:
               $ref: '#/components/schemas/MLTrainingReport-Multiple'
             ThresholdMonitors:
               $ref: 'TS28623_ThresholdMonitorNrm.yaml#/components/schemas/ThresholdMonitor-Multiple'
+            MLTestingRequest:
+              $ref: '#/components/schemas/MLTestingRequest-Multiple'
+            MLTestingReport:
+              $ref: '#/components/schemas/MLTestingReport-Multiple'
 
     MLTrainingRequest-Single:
       allOf:
@@ -212,31 +521,60 @@ components:
               allOf:
                 - type: object
                   properties:
-                    inferenceType:
-                      type: string  
+                    aIMLInferenceName:
+                      $ref: '#/components/schemas/AIMLInferenceName' 
+                    fLRequirement:
+                      $ref: '#/components/schemas/FLRequirement'
                     candidateTrainingDataSource:
                       type: array
+                      uniqueItems: true
                       items:
                         type: string
                     trainingDataQualityScore:
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/Float'
                     trainingRequestSource:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                      oneOf:
+                      - type: string
+                      - $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
                     requestStatus:
                       $ref: '#/components/schemas/RequestStatus'
-                    expectedRuntimeContext:
-                      $ref: '#/components/schemas/MLContext'
                     performanceRequirements:
                       type: array
+                      uniqueItems: true
                       items:
                         $ref: '#/components/schemas/ModelPerformance'
+                    rLRequirement:
+                      $ref: '#/components/schemas/RLRequirement'
                     cancelRequest:
                       type: boolean
                     suspendRequest:
-                      type: boolean                  
-                    mLEntityToTrainRef:
+                      type: boolean
+                    trainingDataStatisticalProperties:
+                      $ref: '#/components/schemas/DataStatisticalProperties'
+                    distributedTrainingExpectation:
+                      $ref: '#/components/schemas/DistributedTrainingExpectation'
+                    mLKnowledgeName:
+                      type: string
+                    mLTrainingType:
+                      type: string
+                      enum:
+                        - INITIAL_TRAINING
+                        - PRE_SPECIALISED_TRAINING
+                        - RE_TRAINING
+                        - FINE_TUNING
+                    expectedInferenceScope:
+                      type: array
+                      uniqueItems: true
+                      items: 
+                        $ref: '#/components/schemas/AIMLInferenceName'
+                    clusteringInfo:
+                      type: array
+                      uniqueItems: true
+                      items:
+                        $ref: '#/components/schemas/ClusteringCriteria'                  
+                    mLModelRef:
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
-                    mLEntityCoordinationGroupToTrainRef:
+                    mLModelCoordinationGroupRef:
                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
 
     MLTrainingProcess-Single:
@@ -250,25 +588,28 @@ components:
                   properties:
                     priority:
                       type: integer
+                      default: 0
                     terminationConditions:
                       type: string
-                      enum:
-                        - UPDATED_IN_INFERENCE_FUNCTION
-                        - INFERENCE FUNCTION_TERMINATED
-                        - INFERENCE FUNCTION_UPGRADED
-                        - INFERENCE_CONTEXT_CHANGED
                     progressStatus:
                       $ref: '#/components/schemas/ProcessMonitor'
                     cancelProcess:
                       type: boolean
+                      default: FALSE
                     suspendProcess:
                       type: boolean
-                    trainingRequestRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                      default: FALSE
+                    trainingRequestRef: ## Figure 7.3a.1.1.1-1 has no such pointer
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
+                    participatingFLClientRefList:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo' 
                     trainingReportRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
-                    mLEntityRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
+                    mLModelRef:  ## Figure 7.3a.1.1.1-1 is 1-0..1 mapping, hence should be single
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
+                    mLModelCoordinationGroupRef: 
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
+  
 
     MLTrainingReport-Single:
       allOf:
@@ -279,42 +620,44 @@ components:
               allOf:
                 - type: object
                   properties:
-                    areConsumerTrainingDataUsed:
-                      type: string
-                      enum:
-                        - ALL
-                        - PARTIALLY
-                        - NONE
                     usedConsumerTrainingData:
                       type: array
+                      uniqueItems: true
                       items:
                         type: string
-                    modelconfidenceIndication:
+                        readOnly: true
+                    modelConfidenceIndication:
                       type: integer
+                      readOnly: true
                     modelPerformanceTraining:
                       type: array
+                      uniqueItems: true
                       items:
                         $ref: '#/components/schemas/ModelPerformance'
                     modelPerformanceValidation:
                       type: array
+                      uniqueItems: true
                       items:
                         $ref: '#/components/schemas/ModelPerformance'
                     dataRatioTrainingAndValidation:
                       type: integer  
                     areNewTrainingDataUsed:
                       type: boolean
-                    trainingRequestRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                      readOnly: true
+                    fLReportPerClient:
+                      type: array
+                      uniqueItems: true
+                      items:
+                        $ref: '#/components/schemas/FLReportPerClient'
+                     
                     trainingProcessRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
                     lastTrainingRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
-                    mLEnityGeneratedRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
-                    mLEntityCoordinationGroupGeneratedRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
-                    mLEntityRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
+                    mLModelGeneratedRef:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
+                    mLModelCoordinationGroupGeneratedRef:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
 
     MLTestingFunction-Single:
       allOf:
@@ -325,9 +668,9 @@ components:
               allOf:
                 - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-Attr'
                 - type: object
-                  properties:
-                    mLEntityRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                  properties:  ##FIXME pointer to MLModelCoordinationGroup missing
+                    mLModelRef:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
         - type: object
           properties:
@@ -349,12 +692,14 @@ components:
                       $ref: '#/components/schemas/RequestStatus'
                     cancelRequest:
                       type: boolean
+                      default: FALSE
                     suspendRequest:
-                      type: boolean                  
-                    mLEntityToTestRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
-                    mLEntityCoordinationGroupToTestRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                      type: boolean
+                      default: FALSE
+                    mLModelRef:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
+                    mLModelCoordinationGroupRef:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
 
     MLTestingReport-Single:
       allOf:
@@ -367,14 +712,16 @@ components:
                   properties:
                     modelPerformanceTesting:
                       type: array
+                      uniqueItems: true
                       items:
                         $ref: '#/components/schemas/ModelPerformance'
                     mLTestingResult:
                       type: string
+                      readOnly: true
                     testingRequestRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
 
-    MLEntityLoadingRequest-Single:
+    MLModelLoadingRequest-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
@@ -387,12 +734,14 @@ components:
                       $ref: '#/components/schemas/RequestStatus'
                     cancelRequest:
                       type: boolean
+                      default: FALSE
                     suspendRequest:
-                      type: boolean        
-                    mLEntityToLoadRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                      type: boolean 
+                      default: FALSE
+                    mLModelToLoadRef:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
 
-    MLEntityLoadingPolicy-Single:
+    MLModelLoadingPolicy-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
@@ -401,14 +750,14 @@ components:
               allOf:
                 - type: object
                   properties:
-                    inferenceType:
-                      type: string
+                    aIMLInferenceName:
+                      $ref: '#/components/schemas/AIMLInferenceName'
                     policyForLoading:
                       $ref: '#/components/schemas/AIMLManagementPolicy'
-                    mLEntityRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                    mLModelRef:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
 
-    MLEntityLoadingProcess-Single:
+    MLModelLoadingProcess-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
@@ -421,18 +770,19 @@ components:
                       $ref: '#/components/schemas/ProcessMonitor'
                     cancelProcess:
                       type: boolean
+                      default: FALSE
                     suspendProcess:
                       type: boolean
-                    resumeProcess:
-                      type: boolean
-                    MLEntityLoadingRequestRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
-                    MLEntityLoadingPolicyRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
-                    LoadedMLEntityRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                      default: FALSE
+                    mLModelLoadingRequestRef:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
+                    mLModelLoadingPolicyRef:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
+                    loadedMLModelRef:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
+                      uniqueItems: true
 
-    MLEntity-Single:
+    MLModel-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
@@ -440,12 +790,14 @@ components:
             attributes:
               type: object
               properties:
-                mLEntityId:
+                mLModelId:
                   type: string
-                inferenceType:
+                  readOnly: true
+                aIMLInferenceName:
+                  $ref: '#/components/schemas/AIMLInferenceName'
+                mLModelVersion:
                   type: string
-                mLEntityVersion:
-                  type: string
+                  readOnly: true
                 expectedRunTimeContext:
                   $ref: '#/components/schemas/MLContext'
                 trainingContext:
@@ -453,34 +805,49 @@ components:
                 runTimeContext:
                   $ref: '#/components/schemas/MLContext'
                 supportedPerformanceIndicators:
-                  $ref: '#/components/schemas/SupportedPerfIndicator'
+                  type: array
+                  uniqueItems: true
+                  items:
+                    $ref: '#/components/schemas/SupportedPerfIndicator'
+                  minItems: 1
                 mLCapabilitiesInfoList:
                   type: array
+                  uniqueItems: true
                   items:
                     $ref: '#/components/schemas/MLCapabilityInfo'
+                  minItems: 1
+                mLTrainingType:
+                  type: string
+                  enum:
+                    - INITIAL_TRAINING
+                    - PRE_SPECIALISED_TRAINING
+                    - RE_TRAINING
+                    - FINE_TUNING
+                  readOnly: true
+                inferenceScope:
+                  type: array
+                  items: 
+                    $ref: '#/components/schemas/AIMLInferenceName'
                 retrainingEventsMonitorRef:
                   $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
-                sourceTrainedMLEntityRef:
-                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                sourceTrainedMLModelRef:
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
+                aIMLInferenceReportRefList:
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
+                usedByFunctionRefList:
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
 
-    MLEntityRepository-Single:
+    MLModelRepository-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
           properties:
-            attributes:
-              type: object
-              properties:
-                mLEntityRef:
-                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
-        - type: object
-          properties:
-            MLEntity:
-              $ref: '#/components/schemas/MLEntity-Multiple'
-            MLEntityCoordinationGroup:
-              $ref: '#/components/schemas/MLEntityCoordinationGroup-Multiple'
+            MLModel:
+              $ref: '#/components/schemas/MLModel-Multiple'
+            MLModelCoordinationGroup:
+              $ref: '#/components/schemas/MLModelCoordinationGroup-Multiple'
     
-    MLEntityCoordinationGroup-Single:
+    MLModelCoordinationGroup-Single:
       allOf:
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/Top'
         - type: object
@@ -488,8 +855,12 @@ components:
             attributes:
               type: object
               properties:
-                memberMLEntityRefList:
-                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                memberMLModelRefList:
+                  type: array
+                  uniqueItems: true
+                  items:
+                    $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
+                  minItems: 2
 
     ## 7.3a.4.1 IOC
     MLUpdateFunction-Single:
@@ -504,8 +875,8 @@ components:
                    properties:
                      availMLCapabilityReport:
                        $ref: '#/components/schemas/AvailMLCapabilityReport'
-                     mLEntityRef:
-                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                     mLModelRef:
+                       $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
         - type: object
           properties:
@@ -526,10 +897,12 @@ components:
               properties:
                 performanceGainThreshold:
                   type: array
+                  uniqueItems: true
                   items:
                     $ref: '#/components/schemas/ModelPerformance'
                 newCapabilityVersionId:
                   type: array
+                  uniqueItems: true
                   items:
                     type: string
                 updateTimeDeadline:
@@ -540,12 +913,14 @@ components:
                   $ref: 'TS28623_ComDefs.yaml#/components/schemas/TimeWindow'
                 cancelRequest:
                   type: boolean
+                  default: FALSE
                 suspendRequest:
                   type: boolean 
+                  default: FALSE
                 mLUpdateProcessRef:
-                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
-                mLEntityRef:
-                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
+                mLModelRefList:
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
 
     MLUpdateProcess-Single:
       allOf:
@@ -557,12 +932,18 @@ components:
               properties:
                 progressStatus:
                   $ref: '#/components/schemas/ProcessMonitor'
-                mLEntityRef:
-                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
-                mLUpdateRequestRef:
-                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                cancelProcess:
+                  type: boolean
+                  default: FALSE
+                suspendProcess:
+                  type: boolean
+                  default: FALSE
+                mLModelRefList:
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
+                mLUpdateRequestRefList:
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
                 mLUpdateReportRef:
-                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
 
     MLUpdateReport-Single:
       allOf:
@@ -574,10 +955,10 @@ components:
               properties:
                 updatedMLCapability:
                   $ref: '#/components/schemas/AvailMLCapabilityReport'
-                mLEntityRef:
-                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                mLModelRefList:
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
                 mLUpdateProcessRef:
-                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'
+                  $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnRo'
 
     AIMLInferenceFunction-Single:
       allOf:
@@ -597,14 +978,20 @@ components:
                     managedActivationScope:
                       $ref: '#/components/schemas/ManagedActivationScope'
                     usedByFunctionRefList:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
-                    mLEntityRef:   # FIXME S5-240805,S5-240917 both define here
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
+                    mLModelRefList:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
         - type: object
           properties:
             AIMLInferenceReport:
               $ref: '#/components/schemas/AIMLInferenceReport-Multiple'
+            MLModelLoadingRequest:
+              $ref: '#/components/schemas/MLModelLoadingRequest-Multiple'
+            MLModelLoadingProcess:
+              $ref: '#/components/schemas/MLModelLoadingProcess-Multiple'
+            MLModelLoadingPolicy:
+              $ref: '#/components/schemas/MLModelLoadingPolicy-Multiple'
 
     AIMLInferenceReport-Single:
       allOf:
@@ -615,13 +1002,16 @@ components:
               allOf:
                 - type: object
                   properties:
-                    inferenceOutputs:  #stage 2: attribute table name as: aimlInferenceOutputs  FIXME
+                    inferenceOutputs:
                       type: array
+                      uniqueItems: true
                       items:
                         $ref: '#/components/schemas/InferenceOutput'
                       minItems: 1
-                    mLEntityRef:
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                    potentialImpactInfo:
+                      $ref: '#/components/schemas/PotentialImpactInfo'
+                    mLModelRefList:
+                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnListRo'
 
     AIMLInferenceEmulationFunction-Single:
       allOf:
@@ -633,8 +1023,8 @@ components:
                 - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-Attr'
                 - type: object
                   properties:
-                    AIMLInferenceEmulationReportRefs: # FIXME stage 2 of IOC AIMLInferenceEmulationReport missing
-                      $ref: 'TS28623_ComDefs.yaml#/components/schemas/DnList'
+                    AIMLInferenceReport:
+                      $ref: '#/components/schemas/AIMLInferenceReport-Multiple'
         - $ref: 'TS28623_GenericNrm.yaml#/components/schemas/ManagedFunction-ncO'
 
 #-------- Definition of JSON arrays for name-contained IOCs ----------------------
@@ -655,18 +1045,18 @@ components:
       type: array
       items:
         $ref: '#/components/schemas/MLTrainingReport-Single'
-    MLEntity-Multiple:
+    MLModel-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/MLEntity-Single'
-    MLEntityRepository-Multiple:
+        $ref: '#/components/schemas/MLModel-Single'
+    MLModelRepository-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/MLEntityRepository-Single'
-    MLEntityCoordinationGroup-Multiple:
+        $ref: '#/components/schemas/MLModelRepository-Single'
+    MLModelCoordinationGroup-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/MLEntityCoordinationGroup-Single'
+        $ref: '#/components/schemas/MLModelCoordinationGroup-Single'
     MLTestingFunction-Multiple:
       type: array
       items:
@@ -679,18 +1069,18 @@ components:
       type: array
       items:
         $ref: '#/components/schemas/MLTestingRequest-Single'
-    MLEntityLoadingRequest-Multiple:
+    MLModelLoadingRequest-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/MLEntityLoadingRequest-Single'
-    MLEntityLoadingProcess-Multiple:
+        $ref: '#/components/schemas/MLModelLoadingRequest-Single'
+    MLModelLoadingProcess-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/MLEntityLoadingProcess-Single'
-    MLEntityLoadingPolicy-Multiple:
+        $ref: '#/components/schemas/MLModelLoadingProcess-Single'
+    MLModelLoadingPolicy-Multiple:
       type: array
       items:
-        $ref: '#/components/schemas/MLEntityLoadingPolicy-Single'
+        $ref: '#/components/schemas/MLModelLoadingPolicy-Single'
     MLUpdateFunction-Multiple:
       type: array
       items:
@@ -727,15 +1117,15 @@ components:
         - $ref: '#/components/schemas/MLTrainingRequest-Single'
         - $ref: '#/components/schemas/MLTrainingProcess-Single'
         - $ref: '#/components/schemas/MLTrainingReport-Single'
-        - $ref: '#/components/schemas/MLEntity-Single'
-        - $ref: '#/components/schemas/MLEntityRepository-Single'
-        - $ref: '#/components/schemas/MLEntityCoordinationGroup-Single'
+        - $ref: '#/components/schemas/MLModel-Single'
+        - $ref: '#/components/schemas/MLModelRepository-Single'
+        - $ref: '#/components/schemas/MLModelCoordinationGroup-Single'
         - $ref: '#/components/schemas/MLTestingFunction-Single'
         - $ref: '#/components/schemas/MLTestingRequest-Single'
         - $ref: '#/components/schemas/MLTestingReport-Single'
-        - $ref: '#/components/schemas/MLEntityLoadingRequest-Single'
-        - $ref: '#/components/schemas/MLEntityLoadingProcess-Single'
-        - $ref: '#/components/schemas/MLEntityLoadingPolicy-Single'
+        - $ref: '#/components/schemas/MLModelLoadingRequest-Single'
+        - $ref: '#/components/schemas/MLModelLoadingProcess-Single'
+        - $ref: '#/components/schemas/MLModelLoadingPolicy-Single'
 
         - $ref: '#/components/schemas/MLUpdateFunction-Single'
         - $ref: '#/components/schemas/MLUpdateRequest-Single'

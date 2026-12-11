@@ -2,15 +2,15 @@ openapi: 3.0.0
 
 info:
   title: 3gpp-mbs-group-msg
-  version: 1.0.0-alpha.5
+  version: 1.1.0
   description: |
     API for MBS Group Message Delivery.
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
   description: >
-    3GPP TS 29.522 V18.5.0; 5G System; Network Exposure Function Northbound APIs.
+    3GPP TS 29.522 V19.5.0; 5G System; Network Exposure Function Northbound APIs.
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.522/'
 
 security:
@@ -35,6 +35,8 @@ paths:
         '200':
           description: >
             OK. All the active MBS Group Message Deliveries managed by the NEF are returned.
+            If there are no active MBS Group Message Delivery(ies) is available at the NEF, an empty
+            array shall be returned.
           content:
             application/json:
               schema:
@@ -169,14 +171,15 @@ paths:
           type: string
 
     get:
-      summary: Retrieve an existing MBS Group Message Delivery.
+      summary: Retrieve an existing Individual MBS Group Message Delivery resource.
       operationId: GetMbsGroupMsgDelivery
       tags:
         - Individual MBS Group Message Delivery (Document)
       responses:
         '200':
           description: >
-            OK. All the requested MBS Group Message Delivery is successfully returned.
+            OK. The requested Individual MBS Group Message Delivery resource is successfully
+            returned.
           content:
             application/json:
               schema:
@@ -205,7 +208,7 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/default'
 
     patch:
-      summary: Request the modification of an existing MBS Group Message Delivery.
+      summary: Request the modification of an existing Individual MBS Group Message Delivery resource.
       operationId: ModifyMbsGroupMsgDelivery
       tags:
         - Individual MBS Group Message Delivery (Document)
@@ -218,16 +221,16 @@ paths:
       responses:
         '200':
           description: >
-            OK. Successful case. The MBS Group Message Delivery is successfully modified and a
-            representation of the updated resource is returned in the response body.
+            OK. The MBS Group Message Delivery is successfully modified and a representation
+            of the updated resource is returned in the response body.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MbsGroupMsgDel'
         '204':
           description: >
-            No Content. Successful case. The MBS Group Message Delivery is successfully
-            modified and no content is returned in the response body.
+            No Content. The MBS Group Message Delivery is successfully modified and
+            no content is returned in the response body.
         '307':
           $ref: 'TS29122_CommonData.yaml#/components/responses/307'
         '308':
@@ -263,7 +266,7 @@ paths:
       responses:
         '204':
           description: >
-            No Content. The targeted MBS Group Message Delivery is successfully deleted.
+            No Content. The Individual MBS Group Message Delivery resource is successfully deleted.
         '307':
           $ref: 'TS29122_CommonData.yaml#/components/responses/307'
         '308':
@@ -326,10 +329,13 @@ components:
           $ref: 'TS26517_MBSUserServiceAnnouncement.yaml#/components/schemas/UserServiceDescription'
         servAreaWithoutMbs:
           $ref: '#/components/schemas/MbsServArea'
+        nrRedCapUeInfo:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NrRedCapUeInfo'
         suppFeat:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
       required:
         - extGroupId
+        - payload
         - mbsServArea
         - startTime
         - endTime
@@ -339,7 +345,7 @@ components:
       description: Represents the requested modifications to an existing MBS Group Message Delivery.
       type: object
       properties:
-        gpayload:
+        payload:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/Bytes'
         mbsServArea:
           $ref: '#/components/schemas/MbsServArea'
@@ -349,6 +355,8 @@ components:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/DateTime'
         notifUri:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/Uri'
+        nrRedCapUeInfo:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NrRedCapUeInfo'
 
     MbsGroupMsgDelStatusNotif:
       description: Represents the status notification information for an MBS group message delivery.

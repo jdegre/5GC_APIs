@@ -1,24 +1,29 @@
 openapi: 3.0.0
+
 info:
   title: AMInfluence
-  version: 1.1.0-alpha.1
+  version: 1.2.1
   description: |
     AMInfluence API Service.  
-    © 2023, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
+
 externalDocs:
   description: >
-    3GPP TS 29.522 V18.2.0; 5G System; Network Exposure Function Northbound APIs.
+    3GPP TS 29.522 V19.6.0; 5G System; Network Exposure Function Northbound APIs.
   url: https://www.3gpp.org/ftp/Specs/archive/29_series/29.522/
+
 servers:
   - url: '{apiRoot}/3gpp-am-influence/v1'
     variables:
       apiRoot:
         default: https://example.com
-        description: apiRoot as defined in clause 4.4 of 3GPP TS 29.501
+        description: apiRoot as defined in clause 5.2.4 of 3GPP TS 29.122
+
 security:
   - {}
   - oAuth2ClientCredentials: []
+
 paths:
   /{afId}/subscriptions:
     parameters:
@@ -324,7 +329,7 @@ components:
       type: oauth2
       flows:
         clientCredentials:
-          tokenUrl: '{nrfApiRoot}/oauth2/token'
+          tokenUrl: '{tokenUrl}'
           scopes: {}
   schemas:
     AmInfluSub:
@@ -369,9 +374,13 @@ components:
           items:
             $ref: 'TS29522_AMPolicyAuthorization.yaml#/components/schemas/GeographicalArea'
           minItems: 1
-          description: Identifies geographic areas of the user where the request is applicable.
+          description: >
+            Contains the geographical area(s) constituting the AF-requested service area
+            coverage.
         policyDuration:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
+        sliceReplReqInfo:
+          $ref: 'TS29522_AMPolicyAuthorization.yaml#/components/schemas/SliceReplReqInfo'
         self:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/Link'
         subscribedEvents:
@@ -396,11 +405,13 @@ components:
       anyOf:
         - required: [highThruInd]
         - required: [geoAreas]
+        - required: [sliceReplReqInfo]
       oneOf:
         - required: [gpsi]
         - required: [externalGroupId]
         - required: [anyUeInd]
         - required: [roamUePlmnIds]
+
     AmInfluSubPatch:
       description: >
         Represents parameters to request the modification of an AM influence subscription resource.
@@ -412,12 +423,16 @@ components:
         geoAreas:
           type: array
           items:
-            $ref: 'TS29572_Nlmf_Location.yaml#/components/schemas/GeographicArea'
+            $ref: 'TS29522_AMPolicyAuthorization.yaml#/components/schemas/GeographicalArea'
           minItems: 1
-          description: Identifies geographic areas of the user where the request is applicable.
+          description: >
+            Contains the geographical area(s) constituting the AF-requested service area
+            coverage.
           nullable: true
         policyDuration:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSecRm'
+        sliceReplReqInfo:
+          $ref: '#/components/schemas/SliceReplReqInfoRm'
         dnnSnssaiInfos:
           type: array
           items:
@@ -441,6 +456,7 @@ components:
           description: Indicates one or more AM influence related events.
         notificationDestination:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/LinkRm'
+
     AmInfluEventNotif:
       description: Represents an AM influence event notification.
       type: object
@@ -449,15 +465,25 @@ components:
           type: string
         event:
             $ref: '#/components/schemas/AmInfluEvent'
+        gpsis:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Gpsi'
+          minItems: 1
         geoAreas:
           type: array
           items:
             $ref: 'TS29522_AMPolicyAuthorization.yaml#/components/schemas/GeographicalArea'
           minItems: 1
-          description: Identifies geographic areas of the user where the request is applicable.
+          description: >
+            Contains the geographical area(s) constituting the allowed service area coverage
+            by the network.
+        sliceReplOut:
+          $ref: 'TS29534_Npcf_AMPolicyAuthorization.yaml#/components/schemas/SliceReplOutcomeInfo'
       required:
         - event
         - afTransId
+
     DnnSnssaiInformation:
       description: Represents a (DNN, SNSSAI) combination.
       type: object
@@ -467,15 +493,41 @@ components:
         snssai:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
 
+    SliceReplReqInfoRm:
+      description: >
+        Represents the same as the SliceReplReqInfo data type but with the OpenAPI nullable property
+        set to true.
+      type: object
+      properties:
+        snssai:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
+        altSnssai:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
+        afServId:
+          type: string
+        altAfServId:
+          type: string
+      nullable: true
+      oneOf:
+        - required: [snssai, altSnssai]
+        - required: [afServId, altAfServId]
+
 # ENUMERATIONS DATA TYPES
 #
     AmInfluEvent:
-      description: Represents the service area coverage outcome event.
       anyOf:
         - type: string
           enum:
             - SERVICE_AREA_COVRG_OUTCOME
+            - SLICE_REPLACE_OUTCOME
         - type: string
           description: >
             This string provides forward-compatibility with future extensions to the enumeration but
             is not used to encode content defined in the present version of this API.
+      description: |
+        Represents the NEF notification event to the AF.  
+        Possible values are:
+        - SERVICE_AREA_COVRG_OUTCOME: Indicates that the AM Influence event is the Service Area
+          Coverage outcome.
+        - SLICE_REPLACE_OUTCOME: Indicates the AM Influence event is the notification of the AF
+          requested Network Slice Replacement outcome.

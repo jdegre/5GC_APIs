@@ -1,11 +1,11 @@
 openapi: 3.0.0
 
 info:
-  version: '2.3.0-alpha.3'
+  version: '2.4.0'
   title: 'NSSF NS Selection'
   description: |
     NSSF Network Slice Selection Service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 security:
   - {}
@@ -18,7 +18,7 @@ servers:
         default: https://example.com
         description: apiRoot as defined in clause 4.4 of 3GPP TS 29.501
 externalDocs:
-  description: 3GPP TS 29.531 V18.6.0; 5G System; Network Slice Selection Services; Stage 3
+  description: 3GPP TS 29.531 V19.5.0; 5G System; Network Slice Selection Services; Stage 3
   url: https://www.3gpp.org/ftp/Specs/archive/29_series/29.531/
 paths:
   /network-slice-information:
@@ -62,6 +62,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SliceInfoForUEConfigurationUpdate'
+        - name: slice-info-request-for-pdn-connection
+          in: query
+          description: >
+            Requested network slice information during PDN Connection establishment procedure
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
+                minItems: 1
+        - name: slice-info-request-for-other-purpose
+          in: query
+          description: >
+            Requested network slice information, e.g. during Network Slice load analytics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
+                minItems: 1
         - name: home-plmn-id
           in: query
           description: PLMN ID of the HPLMN
@@ -194,6 +216,18 @@ components:
           items:
             $ref: '#/components/schemas/NsagInfo'
           minItems: 1
+        mappingOfNssai:
+          type: array
+          items:
+            $ref: '#/components/schemas/MappingOfSnssai'
+          minItems: 1
+        snssaiInfoRspData:
+          description: >
+            A map (list of key-value pairs) where Snssai serves as key of SnssaiInfo
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/SnssaiInfo'
+          minProperties: 1
 
     SubscribedSnssai:
       description: Contains the subscribed S-NSSAI
@@ -386,7 +420,7 @@ components:
 
     ConfiguredSnssai:
       description: >
-        Contains the configured S-NSSAI(s) authorized by the NSSF in the serving PLMN and optional mapped home S-NSSAI
+        Contains the configured S-NSSAI authorized by the NSSF in the serving PLMN and optional mapped home S-NSSAI
       type: object
       required:
         - configuredSnssai
@@ -424,6 +458,16 @@ components:
           type: array
           items:
             $ref: 'TS29510_Nnrf_NFManagement.yaml#/components/schemas/TaiRange'
+          minItems: 1
+
+    SnssaiInfo:
+      description: Contains the slice information in the response from NSSF
+      type: object
+      properties:
+        nsiIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/NsiId'
           minItems: 1
 
 #

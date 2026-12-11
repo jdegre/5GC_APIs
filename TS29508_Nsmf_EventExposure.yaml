@@ -1,15 +1,15 @@
 openapi: 3.0.0
 
 info:
-  version: 1.3.0-alpha.6
+  version: 1.4.2
   title: Nsmf_EventExposure
   description: |
     Session Management Event Exposure Service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
-  description: 3GPP TS 29.508 V18.5.0; 5G System; Session Management Event Exposure Service.
+  description: 3GPP TS 29.508 V19.7.0; 5G System; Session Management Event Exposure Service.
   url: https://www.3gpp.org/ftp/Specs/archive/29_series/29.508/
 
 servers:
@@ -119,7 +119,7 @@ paths:
                   $ref: 'TS29571_CommonData.yaml#/components/responses/default'
               callbacks:
                 afAcknowledgement:
-                  '{request.body#/ackUri}':
+                  '{$request.body#/ackUri}':
                     post:
                       requestBody:  # contents of the callback message
                         required: true
@@ -160,18 +160,18 @@ paths:
                           $ref: 'TS29571_CommonData.yaml#/components/responses/default'
 
   /subscriptions/{subId}:
+    parameters:
+      - name: subId
+        in: path
+        description: Event Subscription ID
+        required: true
+        schema:
+          $ref: '#/components/schemas/SubId'
     get:
       operationId: GetIndividualSubcription
       summary: Read an individual subscription for event notifications from the SMF
       tags:
         - IndividualSubscription (Document)
-      parameters:
-        - name: subId
-          in: path
-          description: Event Subscription ID
-          required: true
-          schema:
-            type: string
       responses:
         '200':
           description: OK. Resource representation is returned
@@ -214,13 +214,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/NsmfEventExposure'
-      parameters:
-        - name: subId
-          in: path
-          description: Event Subscription ID
-          required: true
-          schema:
-            type: string
       responses:
         '200':
           description: OK. Resource was successfully modified and representation is returned
@@ -263,14 +256,13 @@ paths:
       summary: Delete an individual subscription for event notifications from the SMF
       tags:
         - IndividualSubscription (Document)
-      parameters:
-        - name: subId
-          in: path
-          description: Event Subscription ID
-          required: true
-          schema:
-            type: string
       responses:
+        '200':
+          description: OK. Resource was successfully deleted and representation is returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventNotification'
         '204':
           description: No Content. Resource was successfully deleted
         '307':
@@ -419,13 +411,31 @@ components:
             Indicates whether the NF service consumer requests to receive QoS Flow performance
             information for the QoS Flow associated with the default QoS rule if there are no
             measurements available for the provided Application Identifier included in the appIds
-            attribute.
+            attribute. Set to "true" if NF service consumer requests to receive QoS Flow
+            performance information for the QoS Flow associated with the default QoS rule, otherwise
+            Set to "false" to indicate if NF service consumer does not request to receive QoS Flow
+            Performance information for the QoS Flow associated with the default QoS rule. Default
+            value is "false" if omitted.
         qosMonPending:
           type: boolean
+          enum:
+            - true
           description: >
-            Indicates that the reporting will be activated when the measurements are enabled by a
-            PCC rule. It shall always be set to true when present. It may only be provided in the
-            response.
+            Indicates whether the reporting will be activated when the measurements are 
+            enabled by a PCC rule. Set to "true" indicates that the reporting will be activated.
+            It may only be provided in the response.
+        udrRestartInd:
+          type: boolean
+          default: false
+          description: >
+            Indicates whether the Event Exposure subscription was initiated by the UDM due to a UDR 
+            restart.
+            "true" indicates that the subscription creation request message is sent by the UDM due to 
+            UDR data restoration. Therefore, the Event Exposure Subscription may already exist at the 
+            SMF.
+            "false" indicates that this subscription message is not motivated by a UDR data
+            restoration procedure.
+            The default value is "false" if this attribute is omitted
       required:
         - notifId
         - notifUri
@@ -456,6 +466,8 @@ components:
       properties:
         event:
           $ref: '#/components/schemas/SmfEvent'
+        referenceId:
+          $ref: 'TS29503_Nudm_EE.yaml#/components/schemas/ReferenceId'
         dnaiChgType:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DnaiChangeType'
         dddTraDescriptors: 
@@ -477,6 +489,11 @@ components:
           $ref: 'TS29554_Npcf_BDTPolicyControl.yaml#/components/schemas/NetworkAreaInfo'
         targetPeriod:
             $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
+        tws:
+          type: array
+          items:
+            $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
+          minItems: 1
         transacDispInd:
           type: boolean
           description: >
@@ -496,6 +513,25 @@ components:
             $ref: 'TS29564_Nupf_EventExposure.yaml#/components/schemas/UpfEvent'
           description: Indicates UPF event exposure information.
           minItems: 1
+        bundlingAllowed:
+          type: boolean
+          enum:
+           - true
+          description: >
+            This attribute may be included for event "UPF_EVENT" and indicates whether it is
+            requested to allow the bundling of event reports in UPF notifications. Possible values:
+            -"true": it is requested to allow the bundling of event reports in UPF notifications.
+            The presence of this attribute with the value "false" shall be prohibited.
+        bundleId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        bundledEventNotifyUri:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
+        flowDescs:
+          type: array
+          items:
+            $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/FlowDescription'
+          description: Descriptor(s) of IP traffic.
+          minItems: 1
       required:
         - event
 
@@ -505,6 +541,8 @@ components:
       properties:
         event:
           $ref: '#/components/schemas/SmfEvent'
+        referenceId:
+          $ref: 'TS29503_Nudm_EE.yaml#/components/schemas/ReferenceId'
         timeStamp:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
         supi:
@@ -525,6 +563,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnai'
         dnaiChgType:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DnaiChangeType'
+        traffRouteReqOutcome:
+          $ref: '#/components/schemas/TraffRouteReqOutcome'
         candidateDnais:
           type: array
           items:
@@ -569,7 +609,7 @@ components:
         reIpv6Prefix:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Ipv6Prefix'
         plmnId:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnId'
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnIdNid'
         accType:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/AccessType'
         pduAccTypes:
@@ -674,14 +714,24 @@ components:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
         smNasFromUe:
           $ref: '#/components/schemas/SmNasFromUe'
+        addSmNasFromUes:
+          type: array
+          items:
+            $ref: '#/components/schemas/SmNasFromUe'
+          minItems: 1
         smNasFromSmf:
           $ref: '#/components/schemas/SmNasFromSmf'
+        addSmNasFromSmfs:
+          type: array
+          items:
+            $ref: '#/components/schemas/SmNasFromSmf'
+          minItems: 1
         upRedTrans:
           type: boolean
           description: >
             Indicates whether the redundant transmission is setup or terminated. Set to "true" if 
             the redundant transmission is setup, otherwise set to "false" if the redundant 
-            transmission is terminated. Default value is set to "false".
+            transmission is terminated. Default value is "false" if omitted.
         ssId:
           type: string
         bssId:
@@ -699,7 +749,9 @@ components:
           $ref: '#/components/schemas/UpfInformation'
         pdmf:
           type: boolean
-          description: Represents the packet delay measurement failure indicator.
+          description: >
+            Represents the packet delay measurement failure indicator. Default value is false
+            if omitted.
         satBackhaulCat:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SatelliteBackhaulCategory'
         supportedFeatures:
@@ -709,11 +761,91 @@ components:
           description: Identifier of the Application Function responsible for the target DNAI.
         5qi:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/5Qi'
+        qosPara:
+          $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/QosPara'
+        dataVolInfoData:
+          type: array
+          items:
+            $ref: '#/components/schemas/DataVolumeInformation'
+          minItems: 1
+        usageInfo:
+          $ref: '#/components/schemas/IpAddrUsageInfo'
+        loadInfos: 
+          type: array
+          items:
+            $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/NfLoadLevelInformation'
+          minItems: 1
+        dnns:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnn'
+          minItems: 1
+          description: >
+            Contains the DNN(s) related to the signalling information that is being reported
+            for the UE. It may only be included for event "SIGNALLING_INFO".
+        snssais:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
+          minItems: 1
+          description: >
+            Contains the network slice(s) related to the signalling information that is being
+            reported for the UE. It may only be included for event "SIGNALLING_INFO".
+        numSessRep:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        stateTransitions:
+          type: array
+          items:
+            $ref: '#/components/schemas/StateTransitionInfo'
+          minItems: 1
+        nfSignalInfo:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NfSignallingInfo'
+        smfTimers:
+          type: array
+          items:
+            $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/TimerInfo'
+          minItems: 1
+        terminationInd:
+          type: boolean
+          enum:
+           - true
+          description: >
+            Indicates that the subscription to the Energy Consumption Information event is 
+            terminated.
+            "true" indicates that the subscription to the Energy Consumption Information event is
+            terminated.
+            The presence of this attribute set to the value false is prohibited.
+        terminationCause:
+            $ref: '#/components/schemas/TerminationCause'
       required:
         - event
         - timeStamp
       not:
         required: [ipv6Prefixes,ipv6Addrs]
+
+    StateTransitionInfo:
+      description: Represents session-related state transition information.
+      type: object
+      properties:
+        supi:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Supi'
+        groupId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/GroupId'
+        transType:
+          $ref: '#/components/schemas/SmfEvent'
+        numOfTran:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        pctUes:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+      required:
+        - transType
+      allOf:
+        - oneOf:
+          - required: [supi]
+          - required: [groupId]
+        - anyOf:
+          - required: [numOfTran]
+          - required: [pctUes]
 
     SubId:
       type: string
@@ -736,6 +868,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Supi'
         gpsi:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Gpsi'
+        remoteImsAddress:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/RouteInformation'
       required:
         - notifId
         - ackResult
@@ -823,6 +957,9 @@ components:
           type: string
         upfAddr:
           $ref: 'TS29517_Naf_EventExposure.yaml#/components/schemas/AddrFqdn'
+        nfDataVol:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/VolumeTimedReport'
+
 
     TrafficCorrelationNotification:
       description: Represents notifications for 5GC determined Traffic Correlation Information.
@@ -852,9 +989,77 @@ components:
         - tfcCorrId
       anyOf:
         - required: [dnais]
-        - anyOf:
+        - oneOf:
           - required: [easFqdn]
           - required: [easIpAddr]
+
+    TraffRouteReqOutcome:
+      description: >
+        Represents the installation outcome of the requested traffic routing requirements.
+      type: object
+      properties:
+        succTrafficFlows:
+          type: array
+          items:
+            $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/FlowDescription'
+          minItems: 1
+        succEthTrafficFlows:
+          type: array
+          items:
+            $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/EthFlowDescription'
+          minItems: 1
+        failedTrafficFlows:
+          type: array
+          items:
+            $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/FlowDescription'
+          minItems: 1
+        failedEthTrafficFlows:
+          type: array
+          items:
+            $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/EthFlowDescription'
+          minItems: 1
+      allOf:
+        - not:
+           required: [succTrafficFlows, succEthTrafficFlows]
+        - not:
+           required: [failedTrafficFlows, failedEthTrafficFlows]
+
+    DataVolumeInformation:
+      description: Represents the Data Volume information.
+      type: object
+      properties:
+        dataVol:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/VolumeTimedReport'
+        upfIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/UpfInformation'
+          minItems: 1
+        gNBId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/GNbId'
+      required:
+        - dataVol
+        - upfIds
+
+    IpAddrUsageInfo:
+      description: Indicates the usage information of UE IP address resources.
+      type: object
+      properties:
+        ipv4AllocNum:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        ipv6AllocNum:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        ipv4Usage:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        ipv6Usage:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        ueIpNum:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        prohibitTimeWins:
+          type: array
+          items:
+            $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
+          minItems: 1
 
     SmfEvent:
       anyOf:
@@ -877,8 +1082,15 @@ components:
           - WLAN_INFO
           - UPF_INFO
           - UP_STATUS_INFO
+          - UPF_EVENT
           - SATB_CH
           - TRAFFIC_CORRELATION
+          - TRAFF_ROUTE_REQ_OUTCOME
+          - SIM_CONN_FAIL
+          - QFI_DEALLOCATION
+          - QOS_FLOW_CHANGE
+          - ENERGY_USAGE_DATA
+          - SIGNALLING_INFO
       - type: string
         description: >
           This string provides forward-compatibility with future
@@ -905,9 +1117,18 @@ components:
           RAT Type is TRUSTED_WLAN.
         - UPF_INFO: The UPF information, including the UPF ID/address/FQDN information.
         - UP_STATUS_INFO: The User Plane status information.
+        - UPF_EVENT: UPF event subscribed via SMF.
         - SATB_CH: Satellite backhaul category change.
         - TRAFFIC_CORRELATION: Indicates that the SMF provides 5GC determined traffic correlation
           information for a set of UEs identified by Traffic Correlation ID.
+        - TRAFF_ROUTE_REQ_OUTCOME: Indicates the report of the installation outcome of the requested
+          traffic routing requirements.
+        - SIM_CONN_FAIL: Indicates that the simultaneous connectivity over the source and the target
+          PDU Session Anchor failed to be established during a PDU Session Anchor change.
+        - QFI_DEALLOCATION: QFI deallocation.
+        - QOS_FLOW_CHANGE: QoS flow change.
+        - ENERGY_USAGE_DATA: Indicates that the SMF event is the Energy Consumption Information.
+        - SIGNALLING_INFO: Indicates the report of Service Signalling characteristics.
 
     NotificationMethod:
       anyOf:
@@ -924,9 +1145,9 @@ components:
       description: |
         Represents the notification methods that can be subscribed.  
         Possible values are:
-        - PERIODIC
-        - ONE_TIME
-        - ON_EVENT_DETECTION
+        - PERIODIC: The notification is periodically sent.
+        - ONE_TIME: The notification is only sent one time.
+        - ON_EVENT_DETECTION: The notification is sent each time the event is detected.
 
     AppliedSmccType:
       anyOf:
@@ -959,13 +1180,12 @@ components:
         description: >
           This string provides forward-compatibility with future extensions to the enumeration
           and is not used to encode content defined in the present version of this API.
-          
       description: |
         Represents the metric on UE Session Management transactions.  
         Possible values are:
-        - PDU_SES_EST: PDU Session Establishment
-        - PDU_SES_AUTH: PDU Session Authentication
-        - PDU_SES_MODIF: PDU Session Modification
+        - PDU_SES_EST: PDU Session Establishment.
+        - PDU_SES_AUTH: PDU Session Authentication.
+        - PDU_SES_MODIF: PDU Session Modification.
         - PDU_SES_REL: PDU Session Release
 
     PduSessionStatus:
@@ -984,3 +1204,19 @@ components:
         Possible values are:
         - ACTIVATED: PDU Session status is activated.
         - DEACTIVATED: PDU Session status is deactivated.
+
+    TerminationCause:
+      anyOf:
+      - type: string
+        enum:
+          - PDU_SESSION_RELEASE
+      - type: string
+        description: >
+          This string provides forward-compatibility with future extensions to the enumeration
+          and is not used to encode content defined in the present version of this API.
+          
+      description: |
+        Represents the reason to terminate the subscription.  
+        Possible values are:
+        - PDU_SESSION_RELEASE: Indicates that the subscription to the Energy Consumption Information
+          event is terminated due to all the related PDU session(s) being released.

@@ -4,13 +4,13 @@ info:
   title: SS_ADAE_VALPerformanceAnalytics
   description: |
     API for ADAE VAL performance analytics service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
-  version: "1.0.0-alpha.1"
+  version: "1.1.0"
 
 externalDocs:
   description: >
-    3GPP TS 29.549 V18.5.0 Service Enabler Architecture Layer for Verticals (SEAL);
+    3GPP TS 29.549 V19.5.0 Service Enabler Architecture Layer for Verticals (SEAL);
     Application Programming Interface (API) specification; Stage 3.
   url: https://www.3gpp.org/ftp/Specs/archive/29_series/29.549/
 
@@ -211,6 +211,8 @@ components:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/Uri'
         analyticsType:
           $ref: '#/components/schemas/AnalyticsType'
+        analyticsId:
+          $ref: '#/components/schemas/AnalyticsIdVpa'
         valServiceId:
           type: string
         valUeIds:
@@ -225,12 +227,23 @@ components:
           description: Identity of the VAL server
         dataProdProfile:
           $ref: '#/components/schemas/ProdProfileInfo'
+        clientAppData:
+          $ref: '#/components/schemas/ClientApplicationData'
         confLevel:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
         area:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/LocationArea5G'
+        repThrs:
+          type: array
+          items:
+            $ref: '#/components/schemas/PerfThreshold'
+          minItems: 1
         timeValidity:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
+        repReq:
+          $ref: 'TS29523_Npcf_EventExposure.yaml#/components/schemas/ReportingInformation'
+        expReq:
+          $ref: 'TS29523_Npcf_EventExposure.yaml#/components/schemas/ReportingInformation'
         suppFeat:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
       required:
@@ -242,6 +255,8 @@ components:
       description: Represents notification of the VAL performance event.
       type: object
       properties:
+        analyticsOutput:
+          $ref: '#/components/schemas/AnalyticsOutput'
         output:
           type: string
           description: Provided output for analytics.
@@ -254,15 +269,17 @@ components:
             $ref: 'TS29549_SS_UserProfileRetrieval.yaml#/components/schemas/ValTargetUe'
           minItems: 1
           description: List of VAL UE identifiers.
-        analyticsType:
-          $ref: '#/components/schemas/AnalyticsType'
+        area:
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/LocationArea5G'
         confLevel:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
         timeHorizon:
           $ref: 'TS29122_CommonData.yaml#/components/schemas/TimeWindow'
       required:
-        - output
         - valServerId
+      oneOf:
+        - required: [output]
+        - required: [analyticsOutput]
 
     ProdProfileInfo:
       description: Represents capability of the data producer.
@@ -299,12 +316,11 @@ components:
       type: object
       properties:
         durationTime:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
+          $ref: 'TS29122_CommonData.yaml#/components/schemas/DurationSec'
         anonymization:
           type: boolean
           description: >
-            Set to true if anonymization is supported.
-            Set to false or omitted otherwise.
+            Set to true if anonymization is supported. Set to false or omitted otherwise.
         dataRate:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
         schedule:
@@ -316,14 +332,93 @@ components:
       properties:
         category:
           $ref: '#/components/schemas/AnalyticsCategory'
-        mode:
-          $ref: '#/components/schemas/AnalyticsMode'
-        mlEnabled:
-          type: boolean
-          description: >
-            Set to true if the provided analytics are ML-enabled.
-            Set to false if the provided analytics are not ML-enabled.
-            Omitted if the provided analytics lack onfo for being ML-enabled or not.
+      required:
+        - category
+
+    PerfData:
+      description: Represents the performance data.
+      type: object
+      properties:
+        rtt:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        avgDataRate:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        maxDataRate:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+        jitter:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uint32'
+        qoeMos:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Float'
+        qoeStalEvent:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        qoeStalRatio:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Float'
+        qosProfileLoad:
+          type: integer
+          minimum: -100
+          maximum: 100
+        valTrafLoad:
+          type: integer
+          minimum: -100
+          maximum: 100
+        valSesPerfChange:
+          type: integer
+          minimum: -100
+          maximum: 100
+      anyOf:
+        - required: [rtt]
+        - required: [avgDataRate]
+        - required: [maxDataRate]
+        - required: [jitter]
+        - required: [qoeMos]
+        - required: [qoeStalEvent]
+        - required: [qoeStalRatio]
+        - required: [qosProfileLoad]
+        - required: [valTrafLoad]
+        - required: [valSesPerfChange]
+
+    PerfThreshold:
+      description: >
+        Represents the performance threshold.
+      type: object
+      properties:
+        value:
+          $ref: '#/components/schemas/PerfData'
+        thrDirect:
+          $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/MatchingDirection'
+      required:
+        - value
+        - thrDirect
+
+    ClientApplicationData:
+      description: >
+        Represents the ADAE client application data.
+      type: object
+      properties:
+        ueRoute:
+          $ref: 'TS29257_UAE_ChangeUSSManagement.yaml#/components/schemas/UasRoute'
+        sesSched:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/ScheduledCommunicationTime'
+          minItems: 1
+      anyOf:
+        - required: [ueRoute]
+        - required: [sesSched]
+
+    AnalyticsOutput:
+      description: >
+        Represents the VAL performance analytics output.
+      type: object
+      properties:
+        analyticsId:
+          $ref: '#/components/schemas/AnalyticsIdVpa'
+        valServ:
+          $ref: '#/components/schemas/PerfData'
+        valSess:
+          $ref: '#/components/schemas/PerfData'
+      required:
+        - analyticsId
 
 # Simple data types and Enumerations
 
@@ -339,25 +434,10 @@ components:
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
       description: |
-        Represents the type of the analytics with the values:
+        Represents the type of the analytics.  
+        Possible values are:
         - PREDICTIVE: The event for the analytics is for predictive analytics.
         - STATISTICS: The event for analytics is for statistics analytics.
-
-    AnalyticsMode:
-      anyOf:
-      - type: string
-        enum:
-          - OFFLINE
-          - ONLINE
-      - type: string
-        description: >
-          This string provides forward-compatibility with future
-          extensions to the enumeration but is not used to encode
-          content defined in the present version of this API.
-      description: |
-        Represents the mode of the analytics with the values:
-        - OFFLINE: Represents offline analytics.
-        - ONLINE: Represents online analytics.
 
     ProducerType:
       anyOf:
@@ -376,7 +456,8 @@ components:
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
       description: |
-        Represents the type of the data producer with the values:
+        Represents the type of the data producer.  
+        Possible values are:
         - ADAE_CLIENT: The data producer is ADAE client.
         - A_DCCF: The data producer is A-DCCF.
         - VAL_SERVER: The data producer is VAL server.
@@ -400,11 +481,10 @@ components:
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
       description: |
-        Represents the data type of the data producer with the values:
+        Represents the data type of the data producer.  
+        Possible values are:
         - PERFORMANCE_INDICATOR: The data type of the data producer is
           performance indictor.
-        - REPRODUCER_USAGE_DATA: The data type of the data producer is
-          reproducer usage data.
         - REPRODUCER_USAGE_DATA: The data type of the data producer is
           reproducer usage data.
         - SERVER_LOAD_DATA: The data type of the data producer is
@@ -427,7 +507,25 @@ components:
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
       description: |
-        Represents the role of the data producer with the values:
+        Represents the role of the data producer.  
+        Possible values are:
         - GENERATING_ENTITY: The role of the data producer is generating entity.
         - ORIGINAL_PRODUCER: The role of the data producer is origina producer.
         - RESPOSITORY: The role of the data producer is repository.
+
+    AnalyticsIdVpa:
+      anyOf:
+      - type: string
+        enum:
+          - VAL_SERVER_PERF
+          - VAL_SESSION_PERF
+      - type: string
+        description: >
+          This string provides forward-compatibility with future
+          extensions to the enumeration but is not used to encode
+          content defined in the present version of this API.
+      description: |
+        Represents the analytics identifier for VAL performance analytics.  
+        Possible values are:
+        - VAL_SERVER_PERF: Indicates that requested analytics is VAL server performance analytics.
+        - VAL_SESSION_PERF: Indicates that requested analytics is VAL session performance analytics.

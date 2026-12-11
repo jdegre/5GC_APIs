@@ -1,15 +1,15 @@
 openapi: 3.0.0
 
 info:
-  version: '1.3.0-alpha.6'
+  version: '1.4.2'
   title: 'LMF Location'
   description: |
     LMF Location Service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
-  description: 3GPP TS 29.572 V18.5.0; 5G System; Location Management Services; Stage 3
+  description: 3GPP TS 29.572 V19.7.0; 5G System; Location Management Services; Stage 3
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.572/'
 
 servers:
@@ -105,6 +105,8 @@ paths:
           $ref: 'TS29571_CommonData.yaml#/components/responses/429'
         '500':
           $ref: 'TS29571_CommonData.yaml#/components/responses/500'
+        '501':
+          $ref: 'TS29571_CommonData.yaml#/components/responses/501'
         '502':
           $ref: 'TS29571_CommonData.yaml#/components/responses/502'
         '503':
@@ -262,6 +264,13 @@ paths:
       operationId: DeleteSubscription
       tags:
         - UP Unsubscribe
+      security:
+        - {}
+        - oAuth2ClientCredentials:
+          - nlmf-loc
+        - oAuth2ClientCredentials:
+          - nlmf-loc
+          - nlmf-loc:up-subscriptions:invoke
       parameters:
         - name: subscriptionId
           in: path
@@ -484,7 +493,8 @@ paths:
         required: true
       responses:
         '204':
-          description: Expected response to successful set up, modify or terminate LCS-UP connection.
+          description: >
+            Expected response to successful set up, modify or terminate LCS-UP connection.
         '307':
           $ref: 'TS29571_CommonData.yaml#/components/responses/307'
         '308':
@@ -534,7 +544,7 @@ components:
 
   schemas:
 #
-# COMPLEX TYPES
+# STRUCTURED TYPES
 #
     InputData:
       description: Information within Determine Location Request.
@@ -566,10 +576,10 @@ components:
           items:
             $ref: '#/components/schemas/RangingSlResult'
           minItems: 1
-        relatedUEs:
+        relatedUes:
           type: array
           items:
-            $ref: '#/components/schemas/RelatedUE'
+            $ref: '#/components/schemas/RelatedUe'
           minItems: 1
         ecgi:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Ecgi'
@@ -585,6 +595,10 @@ components:
           $ref: '#/components/schemas/VelocityRequested'
         ueLcsCap:
           $ref: '#/components/schemas/UeLcsCapability'
+        epsDefLocContInd:
+          type: boolean
+          enum:
+            - true
         lcsServiceType:
           $ref: '#/components/schemas/LcsServiceType'
         ldrType:
@@ -593,10 +607,14 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
         lirGmlcCallBackUri:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
+        hgmlcAddr:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/IpAddr'
         vgmlcAddress:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
         ldrReference:
           $ref: '#/components/schemas/LdrReference'
+        epsLdrReference:
+          $ref: '#/components/schemas/EpsLdrReference'
         lirReference:
           $ref: '#/components/schemas/LirReference'
         periodicEventInfo:
@@ -667,10 +685,14 @@ components:
           default: INSIDE_REPORTING
         mbsrInfo:
           $ref: '#/components/schemas/MbsrInfo'
+        mwabSupportInd:
+          type: boolean
+          enum:
+            - true
         integrityRequirements:
           $ref: 'TS29515_Ngmlc_Location.yaml#/components/schemas/IntegrityRequirements'
         upLocRepAddrAf:
-          $ref: 'TS29122_MonitoringEvent.yaml#/components/schemas/UpLocRepAddrAfRm'
+          $ref: 'TS29515_Ngmlc_Location.yaml#/components/schemas/UpLocRepAddrAf'
         upCumEvtRptCriteria:
           $ref: 'TS29515_Ngmlc_Location.yaml#/components/schemas/UpCumEvtRptCriteria'
         mappedQoSEps:
@@ -681,6 +703,15 @@ components:
           type: integer
         rangingSlCapability:
           $ref: '#/components/schemas/RangingSlCapability'
+        slPositioningCapabilities:
+          type: array
+          items:
+            $ref: '#/components/schemas/SlPositioningCapability'
+          minItems: 1
+        extendedFacilityInd:
+          type: boolean
+          enum:
+            - true
 
     LocationDataExt:
       description: Extended Location Data for UEs
@@ -722,6 +753,10 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Ecgi'
         ncgi:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Ncgi'
+        remoteUeInd:
+          type: boolean
+          enum:
+            - true
         altitude:
           $ref: '#/components/schemas/Altitude'
         barometricPressure:
@@ -759,6 +794,12 @@ components:
           $ref: '#/components/schemas/VelocityEstimate'
         rangingSlCapability:
           $ref: '#/components/schemas/RangingSlCapability'
+        integrityResult:
+          $ref: 'TS29515_Ngmlc_Location.yaml#/components/schemas/IntegrityResult'
+        nrppaPeriodicInd:
+          type: boolean
+          enum:
+            - true
 
 
     GeographicArea:
@@ -914,11 +955,17 @@ components:
     LocalOrigin:
       description: Indicates a Local origin in a reference system
       type: object
+      required:
+        - coordinateId
       properties:
         coordinateId:
           type: string
         point:
           $ref: '#/components/schemas/GeographicalCoordinates'
+        area:
+          $ref: '#/components/schemas/GeographicArea'
+        horizAxesOrientation:
+          $ref: '#/components/schemas/HorizAxesOrientation'
 
     RelativeCartesianLocation:
       description: Relative Cartesian Location
@@ -942,7 +989,8 @@ components:
         - $ref: '#/components/schemas/Local3dPointUncertaintyEllipsoid'
 
     UeAreaIndication:
-      description: Indicates area (country, area in a country or international area) where UE is located
+      description: >
+        Indicates area (country, area in a country or international area) where UE is located
       type: object
       oneOf:
         - required:
@@ -954,7 +1002,8 @@ components:
           description: Indicates country or area in a country where UE is located
           type: string
         internationalAreaInd:
-          description: Indicates international area indication if UE is located in international area
+          description: >
+            Indicates international area indication if UE is located in international area
           type: boolean
           default: false
 
@@ -996,6 +1045,8 @@ components:
             uncertaintyEllipsoid:
               $ref: '#/components/schemas/UncertaintyEllipsoid'
             confidence:
+              $ref: '#/components/schemas/Confidence'
+            vConfidence:
               $ref: '#/components/schemas/Confidence'
 
     GeographicalCoordinates:
@@ -1098,7 +1149,8 @@ components:
           maximum: 31
 
     GnssPositioningMethodAndUsage:
-      description: Indicates the usage of a Global Navigation Satellite System (GNSS) positioning method.
+      description: >
+        Indicates the usage of a Global Navigation Satellite System (GNSS) positioning method.
       type: object
       required:
         - mode
@@ -1187,11 +1239,12 @@ components:
 
     VelocityEstimate:
       description: Velocity estimate.
-      oneOf:
+      anyOf:
         - $ref: '#/components/schemas/HorizontalVelocity'
         - $ref: '#/components/schemas/HorizontalWithVerticalVelocity'
         - $ref: '#/components/schemas/HorizontalVelocityWithUncertainty'
         - $ref: '#/components/schemas/HorizontalWithVerticalVelocityAndUncertainty'
+        - $ref: '#/components/schemas/RelativeVelocityWithUncertainty'
 
     HorizontalVelocity:
       description: Horizontal velocity.
@@ -1365,8 +1418,14 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
         ldrReference:
           $ref: '#/components/schemas/LdrReference'
+        lcsCorrelationID:
+          $ref: '#/components/schemas/CorrelationID'
         supportedFeatures:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
+        hgmlcAddr:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/IpAddr'
+        epsLdrReference:
+          $ref: '#/components/schemas/EpsLdrReference'
 
     LocContextData:
       description: Information within Transfer Location Context Request.
@@ -1391,6 +1450,11 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Supi'
         gpsi:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Gpsi'
+        addLocContextList:
+          type: array
+          items:
+            $ref: '#/components/schemas/AddLocationContext'
+          minItems: 1
         ldrType:
           $ref: '#/components/schemas/LdrType'
         hgmlcCallBackURI:
@@ -1422,6 +1486,11 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
         uePositioningCap:
           $ref: '#/components/schemas/UePositioningCapabilities'
+        ueUpPosCaps:
+          type: array
+          items:
+            $ref: '#/components/schemas/UeUpPositioningCapabilities'
+          minItems: 1
         scheduledLocTime:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
         indoorOutdoorInd:
@@ -1430,6 +1499,57 @@ components:
           $ref: '#/components/schemas/LosNlosMeasureInd'
         upCumEvtRptCriteria:
           $ref: 'TS29515_Ngmlc_Location.yaml#/components/schemas/UpCumEvtRptCriteria'
+        lcsUppExistInd:
+          type: boolean
+          enum:
+            - true
+        srcLmfRoutingInfo:
+          $ref: '#/components/schemas/LMFIdentification'
+        extendedFacilityInd:
+          type: boolean
+          enum:
+            - true
+
+    AddLocationContext:
+      description: Information within Location context(s).
+      type: object
+      required:
+        - ldrType
+        - hgmlcCallBackURI
+        - ldrReference
+      properties:
+        locationQoS:
+          $ref: '#/components/schemas/LocationQoS'
+        ldrType:
+          $ref: '#/components/schemas/LdrType'
+        hgmlcCallBackURI:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
+        ldrReference:
+          $ref: '#/components/schemas/LdrReference'
+        periodicEventInfo:
+          $ref: '#/components/schemas/PeriodicEventInfo'
+        areaEventInfo:
+          $ref: '#/components/schemas/AreaEventInfo'
+        motionEventInfo:
+          $ref: '#/components/schemas/MotionEventInfo'
+        eventReportMessage:
+          $ref: '#/components/schemas/EventReportMessage'
+        eventReportingStatus:
+          $ref: '#/components/schemas/EventReportingStatus'
+        ueLocationInfo:
+          $ref: '#/components/schemas/UELocationInfo'
+        scheduledLocTime:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
+        indoorOutdoorInd:
+          $ref: '#/components/schemas/IndoorOutdoorInd'
+        losNlosMeasureInd:
+          $ref: '#/components/schemas/LosNlosMeasureInd'
+        upCumEvtRptCriteria:
+          $ref: 'TS29515_Ngmlc_Location.yaml#/components/schemas/UpCumEvtRptCriteria'
+        lcsUppExistInd:
+          type: boolean
+          enum:
+            - true
 
     EventReportMessage:
       description: Indicates an event report message.
@@ -1490,8 +1610,12 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Gpsi'
         hgmlcCallBackURI:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
+        hgmlcAddr:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/IpAddr'
         ldrReference:
           $ref: '#/components/schemas/LdrReference'
+        epsLdrReference:
+          $ref: '#/components/schemas/EpsLdrReference'
         lirReference:
           $ref: 'TS29572_Nlmf_Location.yaml#/components/schemas/LirReference'
         locationEstimate:
@@ -1544,6 +1668,8 @@ components:
           $ref: '#/components/schemas/3DRelativeLocation'
         relativeVelocity:
           $ref: '#/components/schemas/VelocityEstimate'
+        integrityResult:
+          $ref: 'TS29515_Ngmlc_Location.yaml#/components/schemas/IntegrityResult'
 
 
     UeConnectivityState:
@@ -1593,33 +1719,34 @@ components:
           items:
             $ref: '#/components/schemas/TimeWindow'
           minItems: 1
+        timeWindowsNrppa:
+          $ref: '#/components/schemas/TimeWindowsNrppa'
+        method:
+          $ref: '#/components/schemas/PositioningMethod'
+        trpParameters:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrpParameter'
+          minItems: 1
 
     LocMeasurementResp:
       description: Location Measurement Response.
       type: object
       required:
         - locMeasurements
-        - locationEstimate
       properties:
         locMeasurements:
-          $ref: '#/components/schemas/LocMeasurements'
-        locationEstimate:
-          $ref: '#/components/schemas/GeographicArea'
-        ageOfLocationEstimate:
-          $ref: '#/components/schemas/AgeOfLocationEstimate'
-        timestampOfLocationEstimate:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
-        velocityEstimate:
-          $ref: '#/components/schemas/VelocityEstimate'
-        localLocationEstimate:
-          $ref: '#/components/schemas/LocalArea'
+          type: array
+          items:
+            $ref: '#/components/schemas/LocMeasurements'
+          minItems: 1
 
     LocMeasurements:
       description: PRU Location Measurements.
       type: object
       properties:
-        rstd:
-          type: integer
+        locInfo:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Bytes'
 
     HighAccuracyGnssMetrics:
       description: High Accuracy GNSS Positioning Metrics.
@@ -1675,17 +1802,17 @@ components:
         gpsi:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Gpsi'
 
-    RelatedUE:
+    RelatedUe:
       description: Related UE Information
       type: object
       required:
         - applicationlayerId
-        - relatedUEType
+        - relatedUeType
       properties:
         applicationlayerId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/ApplicationlayerId'
-        relatedUEType:
-          $ref: '#/components/schemas/RelatedUEType'
+        relatedUeType:
+          $ref: '#/components/schemas/RelatedUeType'
 
     UpConfig:
       description: UP Config
@@ -1693,6 +1820,9 @@ components:
       required:
         - upNotifyCallBackUri
         - notifCorrelationId
+      anyOf:
+        - required: [supi]
+        - required: [gpsi]
       properties:
         upNotifyCallBackUri:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
@@ -1709,6 +1839,11 @@ components:
           $ref: '#/components/schemas/LcsUpConnectionInd'
         targetLMFId:
           $ref: '#/components/schemas/LMFIdentification'
+        ueUpPosCaps:
+          type: array
+          items:
+            $ref: '#/components/schemas/UeUpPositioningCapabilities'
+          minItems: 1
 
     RangeDirection:
       description: Represents a distance and direction from a point A to a point B.
@@ -1746,6 +1881,7 @@ components:
           $ref: '#/components/schemas/Angle'
 
     AddLocationDatas:
+      description: Additional Location Data.
       type: object
       properties:
         addLocationDatas:
@@ -1755,6 +1891,7 @@ components:
           minItems: 1
 
     AddEventNotifyDatas:
+      description: Additional Event Notify Data.
       type: object
       properties:
         addEventNotifyDatas:
@@ -1775,14 +1912,80 @@ components:
           $ref: '#/components/schemas/Accuracy'
 
     AdditionalUeInfo:
-      description: MBSR UE Information
+      description: MBSR UE or MWAB UE Information
       type: object
       properties:
         ncgi:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Ncgi'
-        ecgi:
-          $ref: 'TS29571_CommonData.yaml#/components/schemas/Ecgi'
+        tai:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Tai'
 
+    TimeWindowsNrppa:
+      description: Time windows when network assisted positioning is used.
+      type: object
+      properties:
+        measurementList:
+          $ref: '#/components/schemas/TimeWindowInfoMeasurementList'
+        srsList:
+          $ref: '#/components/schemas/TimeWindowInfoSrsList'
+      anyOf:
+        - required: [measurementList]
+        - required: [srsList]
+
+
+    RelativeVelocityWithUncertainty:
+      description: Relative velocity with radial velocity and transverse velocity.
+      type: object
+      properties:
+        rVelocity:
+          $ref: '#/components/schemas/RadialVelocity'
+        aTransverseVelocity:
+          $ref: '#/components/schemas/AngularVelocity'
+        eTransverseVelocity:
+          $ref: '#/components/schemas/AngularVelocity'
+
+    RadialVelocity:
+      description: Rate of change of a range.
+      type: object
+      required:
+        - unitsRadialVelocity
+        - radialVelocity
+        - rVelocityUncertainty
+      properties:
+        unitsRadialVelocity:
+          $ref: '#/components/schemas/UnitsLinearVelocity'
+        radialVelocity:
+          $ref: '#/components/schemas/RadialVelocityValue'
+        rVelocityUncertainty:
+          $ref: '#/components/schemas/RadialVelocityUncertainty'
+
+
+    AngularVelocity:
+      description: Rate of change of an angle.
+      type: object
+      required:
+        - unitsAngularVelocity
+        - angularVelocity
+        - aVelocityUncertainty
+      properties:
+        unitsAngularVelocity:
+          $ref: '#/components/schemas/UnitsAngularVelocity'
+        angularVelocity:
+          $ref: '#/components/schemas/AngularVelocityValue'
+        aVelocityUncertainty:
+          $ref: '#/components/schemas/AngularVelocityUncertainty'
+
+    TrpParameter:
+      description: The identifiers of TRPs if the network assisted positioning is used
+      type: object
+      properties:
+        trpIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrpId'
+          minItems: 1
+        globalGnbId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/GlobalRanNodeId'
 
 #
 #
@@ -1812,6 +2015,12 @@ components:
       type: integer
       minimum: 0
       maximum: 180
+
+    HorizAxesOrientation:
+      description: Horizontal axes orientation angle clockwise from northing in 0.1 degrees.
+      type: integer
+      minimum: 0
+      maximum: 3600
 
     Confidence:
       description: Indicates value of confidence.
@@ -1880,14 +2089,17 @@ components:
     LdrReference:
       description: LDR Reference.
       type: string
-      minLength: 2
-      maxLength: 510
+      pattern: "^([0-9a-fA-F]{2}){1,255}$"
+
+    EpsLdrReference:
+      description: EPS LDR Reference.
+      type: string
+      pattern: "^([0-9a-fA-F]{2})$"
 
     LirReference:
       description: LIR Reference.
       type: string
-      minLength: 2
-      maxLength: 510
+      pattern: "^[0-9a-fA-F]{2,510}$"
 
     ReportingAmount:
       description: Number of required periodic event reports.
@@ -1954,12 +2166,25 @@ components:
       maximum: 8640000
 
     UePositioningCapabilities:
-      description: Positioning capabilities supported by the UE. A string encoding the "ProvideCapabilities-r9-IEs" IE as specified in clause 6.3 of 3GPP TS 37.355 (start from octet 1).
+      description: >
+        Positioning capabilities supported by the UE. A string encoding the
+        "ProvideCapabilities-r9-IEs" IE as specified in clause 6.3 of 3GPP
+        TS 37.355 (start from octet 1).
       type: string
       format: byte
 
     TimeWindow:
-      description: Time Window.
+      description: Time Window when UE assisted positioning is used.
+      type: string
+      format: byte
+
+    TimeWindowInfoMeasurementList:
+      description: Contains the Time Window Information Measurement List.
+      type: string
+      format: byte
+
+    TimeWindowInfoSrsList:
+      description: Contains the Time Window Information SRS List.
       type: string
       format: byte
 
@@ -1967,6 +2192,38 @@ components:
       description: Ranging/Sidelink Positioning Positioning capabilities supported by the UE.
       type: string
       format: byte
+
+    RadialVelocityValue:
+      description: Indicates value of rate of change of a range between the device A and device B.
+      type: integer
+      minimum: -2048
+      maximum: 2047
+
+
+    AngularVelocityValue:
+      description: Indicates rate of change of an angle.
+      type: integer
+      minimum: -1024
+      maximum: 1023
+
+
+    AngularVelocityUncertainty:
+      description: Indicates uncertainty for rate of change of an angle.
+      type: integer
+      minimum: 0
+      maximum: 255
+
+    RadialVelocityUncertainty:
+      description: Indicates uncertainty for rate of change of an range.
+      type: integer
+      minimum: 0
+      maximum: 255
+
+    TrpId:
+      description: Identifiers of TRP.
+      type: integer
+      minimum: 1
+      maximum: 65535
 
 #
 # ENUMS
@@ -2040,6 +2297,10 @@ components:
             - SL_TOA
             - SL_AoA
             - SL_RT
+            - AIML
+# Some of the values in the enumeration deviate from the naming conventions indicated in clause
+# 5.1.4 of 3GPP TS 29.501 (i.e. to use UPPER_WITH_UNDERSCORE); however, it is kept as currently
+# defined in this specification to maintain backwards compatibility
         - type: string
 
     PositioningMode:
@@ -2167,6 +2428,7 @@ components:
         - type: string
           enum:
             - SUPPLEMENTARY_SERVICES
+            - DUMMY
         - type: string
 
     ReportedEventType:
@@ -2266,7 +2528,7 @@ components:
             - RELATIVE_VELOCITY
         - type: string
 
-    RelatedUEType:
+    RelatedUeType:
       description: Specifies the different roles of UE for ranging and sidelink positioning service.
       anyOf:
         - type: string
@@ -2289,6 +2551,34 @@ components:
       anyOf:
         - type: string
           enum:
-            - LCS-UPP
+            - LCS_UPP
             - SUPL
+            - MULTIPLE_LCS_UPP
+        - type: string
+
+    SlPositioningCapability:
+      description: The Ranging and sidelink positioning capabilities supported by the UE.
+      anyOf:
+        - type: string
+          enum:
+            - V2X
+            - 5G_PROSE
+        - type: string
+
+    UnitsLinearVelocity:
+      description: The the units of linear velocity.
+      anyOf:
+        - type: string
+          enum:
+            - MPERS
+            - CMPERS
+        - type: string
+
+    UnitsAngularVelocity:
+      description: The units of angular velocity.
+      anyOf:
+        - type: string
+          enum:
+            - DEGPERSEC1
+            - DEGPERSEC01
         - type: string

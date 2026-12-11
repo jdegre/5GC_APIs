@@ -232,9 +232,9 @@ token68        = 1*( ALPHA / DIGIT / "-" / "." / "_" / "~" / "+" / "/" ) *"="
 ; ----------------------------------------
 ;   3GPP TS 29.500
 ;
-;   Version: 18.5.0 (March 2024)
+;   Version: 19.7.0 (June 2026)
 ;
-;   (c) 2023, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+;   (c) 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
 ; ----------------------------------------
 
 ;
@@ -272,6 +272,15 @@ sbi-scheme                = "https" / "http"
 sbi-authority             = host [ ":" port ]
 
 prefix                    = path-absolute
+
+
+
+;
+; Header: 3gpp-Sbi-Scp-apiRoot
+;
+
+Sbi-Scp-ApiRoot-Header = "3gpp-Sbi-Scp-apiRoot:" OWS sbi-scheme "://" sbi-authority
+                         [ prefix ] OWS
 
 
 
@@ -364,6 +373,7 @@ nfserviceset           = token
 Sbi-Oci-Header  = "3gpp-Sbi-Oci:" OWS oci-element *( OWS "," OWS oci-element ) OWS
 
 oci-element     = timestamp ";" RWS validityPeriod ";" RWS olcMetric ";" RWS olcScope
+                  [ ";" RWS olcExtRegTimer ]
 
 timestamp       = "Timestamp:" RWS DQUOTE date-time DQUOTE
 
@@ -398,6 +408,10 @@ dnnList         = "DNN:" RWS 1*tchar *( RWS "&" RWS 1*tchar )
 sNssaiList      = "S-NSSAI:" RWS snssai *( RWS "&" RWS snssai )
 
 snssai          = 1*tchar
+
+olcExtRegTimer	= "Extend-Registration-Timer:" RWS ert-value
+
+ert-value       = "true" / "false"
 
 
 
@@ -451,7 +465,11 @@ Sbi-Nrf-Uri-Header = "3gpp-Sbi-Nrf-Uri:" OWS nrfUriParam *( OWS ";" OWS nrfUriPa
 
 nrfUriParam        = nrfUriParamName ":" RWS ( nrfUriParamValue1 / nrfUriParamValue2 )
 
-nrfUriParamName    = "nnrf-disc" / "nnrf-nfm" / "nnrf-oauth2" / "oauth2-requested-services" / token
+nrfUriParamName    = "nnrf-disc"
+                   / "nnrf-nfm"
+                   / "nnrf-oauth2"
+                   / "oauth2-requested-services"
+                   / token
 
 nrfUriParamValue1  = DQUOTE URI DQUOTE
 
@@ -564,6 +582,8 @@ peertype                = "srcinst"
                         / "dstservinst"
                         / "dstscp"
                         / "dstsepp"
+                        / "dstfqdn"
+                        / "srcfqdn"
 
 
 
@@ -636,7 +656,9 @@ consumer-info-element    = ( supportedService ";" OWS supportedVersions
                              [ ";" OWS supportedFeatures ]
                              [ ";" OWS acceptEncoding ]
                              [ ";" OWS callback-uri-prefix ]
-                           ) [ ";" OWS intraPlmnCallbackRoot ";" OWS interPlmnCallbackRoot ]
+                             [ ";" OWS intraPlmnCallbackRoot ";" OWS interPlmnCallbackRoot ]
+                             [ ";" OWS intermediateNfIndication ]
+                           )
 
 supportedService         = "service=" servicename
 
@@ -662,6 +684,10 @@ interPlmnCallbackRoot    = "interPlmnCallbackRoot="
                            DQUOTE sbi-scheme "://" sbi-authority [ prefix ] DQUOTE
 
 callback-uri-prefix      = "callback-uri-prefix=" DQUOTE prefix DQUOTE
+
+intermediateNfIndication = "intermediate-nf=" intermediateNfValue
+
+intermediateNfValue      = "true"
 
 
 
@@ -725,6 +751,10 @@ N32Purpose                   = "ROAMING"
                              / "SNPN_INTERCONNECT_TEST"
                              / "DISASTER_ROAMING"
                              / "DISASTER_ROAMING_TEST"
+                             / "DATA_ANALYTICS_EXCHANGE"
+                             / "DATA_ANALYTICS_EXCHANGE_TEST"
+                             / "INDIRECT_NETWORK_SHARING"
+                             / "SUBSCRIPTION_BASED_ROUTING"
                              / token
 
 additional-info              = token
@@ -761,3 +791,20 @@ req-param-value         = token
 Sbi-Retry-Info-Header = "3gpp-Sbi-Retry-Info:" OWS retriesindication OWS
 
 retriesindication     = "no-retries"
+
+
+
+;
+; Header: 3gpp-Sbi-Binding-Indication-Notify-Restricted
+;
+
+Sbi-Binding-Indication-Notify-Restricted-Header = "3gpp-Sbi-Binding-Indication-Notify-Restricted:"
+                                                  OWS restrict-value OWS
+                                                  [ ";" OWS callback-root ]
+                                                  [ ";" OWS callback-uri-prefix ] OWS
+
+restrict-value                                  = "true"
+
+callback-root                                   = "callback-root=" DQUOTE sbi-scheme "://"
+                                                  sbi-authority [ prefix ] DQUOTE
+

@@ -1,28 +1,29 @@
 openapi: 3.0.0
 
 info:
-  title: PINServer Service Switch Information_API
-  version: 1.0.0-alpha.6
+  title: PIN Server Service Switch Information Service
+  version: 1.1.0
   description: |
-    API for PINServer Service Switch Information Reporting.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    PIN Server Service Switch Information Service.  
+    © 2025, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
   description: >
-    3GPP TS 29.583 V18.0.0; Application layer support for Personal IoT Network (PINAPP);
+    3GPP TS 29.583 V19.1.0; Application layer support for Personal IoT Network (PINAPP);
     Personal IoT Network (PIN) Server Services; Stage 3.
-  url: 'http://www.3gpp.org/ftp/Specs/archive/29_series/29.583/'
+  url: http://www.3gpp.org/ftp/Specs/archive/29_series/29.583/
 
-security:
-  - {}
-  - oAuth2ClientCredentials: []
 servers:
   - url: '{apiRoot}/pin-as-serviceswitch/v1'
     variables:
       apiRoot:
         default: https://example.com
-        description: apiRoot as defined in clause 6.2.1 of 3GPP TS 29.583.
+        description: apiRoot as defined in clause 6.2 of 3GPP TS 29.583.
+
+security:
+  - {}
+  - oAuth2ClientCredentials: []
 
 paths:
   /subscriptions:
@@ -41,14 +42,17 @@ paths:
       responses:
         '201':
           description: >
-            Created (The individual Service Switch information subscription resource is created successfully)
+            Created. The Individual Service Switch Information Subscription resource is created
+            successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ServiceSwitchInfo'
           headers:
             Location:
-              description: 'Contains the URI of the newly created resource'
+              description: >
+                Contains the URI of the created Individual Service Switch Information
+                Subscription resource.
               required: true
               schema:
                 type: string
@@ -76,9 +80,9 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/default'
       callbacks:
         ServiceSwitchInfoNotification:
-          '{request.body#/notificationAddr}':
+          '{$request.body#/notificationAddr}':
             post:
-              requestBody: # contents of the callback message
+              requestBody:
                 required: true
                 content:
                   application/json:
@@ -115,19 +119,19 @@ paths:
                   $ref: 'TS29122_CommonData.yaml#/components/responses/default'
 
   /subscriptions/{subscriptionId}:
-    get:
-      summary: Read an Individual Service Switch Information Subscriptions resource
-      operationId: ReadIndServiceSwitchInfo
-      tags:
-        - Individual Service Switch Information Subscription (Document)
-      description: Retrieve an Individual Service Switch information subscription information.
-      parameters:
+    parameters:
         - name: subscriptionId
           in: path
           description: Subscription Id.
           required: true
           schema:
             type: string
+
+    get:
+      summary: Read an Individual Service Switch Information Subscriptions resource
+      operationId: ReadIndServiceSwitchInfo
+      tags:
+        - Individual Service Switch Information Subscription (Document)
       responses:
         '200':
           description: OK (Successfully get the Service Switch information subscription).
@@ -159,18 +163,10 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/default'
 
     put:
-      summary: Update an Individual Service Switch Information Subscriptions resource
+      summary: Request the fullyupdate an Individual Service Switch Information Subscriptions resource.
       operationId: UpdateIndServiceSwitchInfo
       tags:
         - Individual Service Switch Information Subscription (Document)
-      description: Fully replace an existing Individual Service Switch information Subscription.
-      parameters:
-        - name: subscriptionId
-          in: path
-          description: Subscription Id.
-          required: true
-          schema:
-            type: string
       requestBody:
         required: true
         content:
@@ -214,14 +210,6 @@ paths:
       operationId: ModifyIndServiceSwitchInfo
       tags:
         - Individual Service Switch Information Subscription (Document)
-      description: Partially update an existing Individual ServiceSwitch information.
-      parameters:
-        - name: subscriptionId
-          in: path
-          description: Subscription Id.
-          required: true
-          schema:
-            type: string
       requestBody:
         description: Partial update an existing Individual ServiceSwitch information.
         required: true
@@ -270,18 +258,10 @@ paths:
           $ref: 'TS29122_CommonData.yaml#/components/responses/default'
 
     delete:
-      summary: Delete an Individual Service Switch Information Subscriptions resource
+      summary: Delete an Individual Service Switch Information Subscriptions resource.
       operationId: DeleteIndServiceSwitchInfo
       tags:
         - Individual Service Switch Information Subscription (Document)
-      description: Delete an existing Individual ServiceSwitchinformation Subscription.
-      parameters:
-        - name: subscriptionId
-          in: path
-          description: Subscription Id.
-          required: true
-          schema:
-            type: string
       responses:
         '204':
           description: The individual subscription is deleted.
@@ -318,6 +298,11 @@ components:
           scopes: {}
 
   schemas:
+
+#
+# STRUCTURED DATA TYPES
+#
+
     ServiceSwitchInfo:
       type: object
       description: Represents an Individual Service Switch Information Subscription.
@@ -391,6 +376,10 @@ components:
         - sessionId
         - targetPineId
 
+#
+# ENUMERATIONS
+#
+
     EventType:
       anyOf:
       - type: string
@@ -398,10 +387,9 @@ components:
           - SERVICE_SWITCH_INFO
       - type: string
         description: >
-          This string provides forward-compatibility with future
-          extensions to the enumeration and is not used to encode
-          content defined in the present version of this API.
+          This string provides forward-compatibility with future extensions to the enumeration
+          and is not used to encode content defined in the present version of this API.
       description: |
-        Indicates service switch happens in a PIN.  
+        Indicates service switch type.  
         Possible values are:
-        - SERVICE_SWITCH_INFO: Indicates service switch happens in a PIN.
+        - SERVICE_SWITCH_INFO: Indicates service switch type(s).

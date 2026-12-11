@@ -12,76 +12,97 @@ ALPHA  = %x41-5A / %x61-7A ; A-Z / a-z
 
 HEXDIG = DIGIT / "A" / "B" / "C" / "D" / "E" / "F"
 
+
+
 ; ----------------------------------------
 ;   RFC 9110
 ; ----------------------------------------
 
-OWS            = *( SP / HTAB )
+OWS   = *( SP / HTAB )
 
-RWS            = 1*( SP / HTAB )
+tchar = "!" / "#" / "$" / "%" / "&" / "'" / "*" / "+" / "-"
+      / "." / "^" / "_" / "`" / "|" / "~" / DIGIT / ALPHA
 
-tchar          = "!" / "#" / "$" / "%" / "&" / "'" / "*" / "+" / "-"
-               / "." / "^" / "_" / "`" / "|" / "~" / DIGIT / ALPHA
+token = 1*tchar
 
-token          = 1*tchar
+
 
 ; ----------------------------------------
 ;   3GPP TS 29.573
 ;
-;   Version: 18.6.0 (March 2024)
+;   Version: 19.7.0 (June 2026)
 ;
-;   (c) 2023, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
+;   (c) 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).
 ; ----------------------------------------
+
 
 ;
 ; Header: 3gpp-Connect-Req-Info
 ;
-Connect-Req-Info-Header = "3gpp-Connect-Req-Info:" OWS "connect-purpose=" OWS connect-purpose-value ";" OWS orig-network-id ";" OWS sender-fqdn [";" OWS intended-n32-purposes] *( ";" OWS req-param )
 
-connect-purpose-value =  "n32c" / token
+Sbi-Connect-Req-Info-Header = "3gpp-Connect-Req-Info:" OWS connect-purpose ";" OWS
+                              orig-network-id ";" OWS sender-fqdn [ ";" OWS intended-n32-purposes ]
+                              *( ";" OWS req-param ) OWS
 
-orig-network-id = "originating-network-id=" OWS 3DIGIT "-" 2*3DIGIT [ "-" 11HEXDIG ]
+connect-purpose             = "connect-purpose=" OWS connect-purpose-value
 
-sender-fqdn = "sender-fqdn=" OWS 4*( ALPHA / DIGIT / "-" / "." )
+connect-purpose-value       =  "n32c" / token
 
-intended-n32-purposes = intended-n32-purpose *(";" OWS intended-n32-purpose)
+orig-network-id             = "originating-network-id=" OWS 3DIGIT "-" 2*3DIGIT [ "-" 11HEXDIG ]
 
-intended-n32-purpose="intended-n32-purpose=" OWS n32-purpose-value
+sender-fqdn                 = "sender-fqdn=" OWS 4*( ALPHA / DIGIT / "-" / "." )
 
-n32-purpose-value = "ROAMING"
-           / "INTER_PLMN_MOBILITY"
-           / "SMS_INTERCONNECT"
-           / "ROAMING_TEST"
-           / "INTER_PLMN_MOBILITY_TEST"
-           / "SMS_INTERCONNECT_TEST"
-           / "SNPN_INTERCONNECT"
-           / "SNPN_INTERCONNECT_TEST"
-           / "DISASTER_ROAMING"
-           / "DISASTER_ROAMING_TEST"
-           / token
+intended-n32-purposes       = intended-n32-purpose *( ";" OWS intended-n32-purpose )
 
-req-param = req-param-name "=" OWS req-param-value
+intended-n32-purpose        = "intended-n32-purpose=" OWS n32-purpose-value
 
-req-param-name = token
+n32-purpose-value           = "ROAMING"
+                            / "INTER_PLMN_MOBILITY"
+                            / "SMS_INTERCONNECT"
+                            / "ROAMING_TEST"
+                            / "INTER_PLMN_MOBILITY_TEST"
+                            / "SMS_INTERCONNECT_TEST"
+                            / "SNPN_INTERCONNECT"
+                            / "SNPN_INTERCONNECT_TEST"
+                            / "DISASTER_ROAMING"
+                            / "DISASTER_ROAMING_TEST"
+                            / "DATA_ANALYTICS_EXCHANGE"
+                            / "DATA_ANALYTICS_EXCHANGE_TEST"
+                            / "SUBSCRIPTION_BASED_ROUTING"
+                            / token
 
-req-param-value = token
+req-param                   = req-param-name "=" OWS req-param-value
+
+req-param-name              = token
+
+req-param-value             = token
+
+
 
 ;
 ; Header: 3gpp-Connect-Resp-Info
 ;
 
-Connect-Resp-Info-Header = "3gpp-Connect-Resp-Info:" OWS resp-param *( ";" OWS resp-param ) OWS
+Sbi-Connect-Resp-Info-Header = "3gpp-Connect-Resp-Info:" OWS resp-param *( ";" OWS resp-param ) OWS
 
-resp-param = allowed-n32-purposes / p-sepp-fqdn / other-resp-param
+resp-param                   = allowed-n32-purposes / p-sepp-fqdn / other-resp-param
 
-allowed-n32-purposes = allowed-n32-purpose *(OWS ";" OWS allowed-n32-purpose)
+allowed-n32-purposes         = allowed-n32-purpose *( ";" OWS allowed-n32-purpose)
 
-allowed-n32-purpose = "allowed-n32-purpose=" n32-purpose-value
+allowed-n32-purpose          = "allowed-n32-purpose=" OWS n32-purpose-value
 
-p-sepp-fqdn = "p-sepp-fqdn=" OWS 4*( ALPHA / DIGIT / "-" / "." )
+p-sepp-fqdn                  = "p-sepp-fqdn=" OWS 4*( ALPHA / DIGIT / "-" / "." )
 
-other-resp-param = other-resp-param-name "=" OWS other-resp-param-value
+other-resp-param             = other-resp-param-name "=" OWS other-resp-param-value
 
-other-resp-param-name = token
+other-resp-param-name        = token
 
-other-resp-param-value = token
+other-resp-param-value       = token
+
+;
+; Header: 3gpp-Sbi-N32-Handshake-Id
+;
+
+Sbi-N32-Handshake-Id-Header = "3gpp-Sbi-N32-Handshake-Id:" OWS n32HandshakeId OWS
+
+n32HandshakeId              = 16HEXDIG

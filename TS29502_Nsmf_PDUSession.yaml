@@ -1,15 +1,15 @@
 openapi: 3.0.0
 
 info:
-  version: '1.3.0-alpha.7'
+  version: '1.4.2'
   title: 'Nsmf_PDUSession'
   description: |
     SMF PDU Session Service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
-  description: 3GPP TS 29.502 V18.6.0; 5G System; Session Management Services; Stage 3
+  description: 3GPP TS 29.502 V19.8.0; 5G System; Session Management Services; Stage 3
   url: https://www.3gpp.org/ftp/Specs/archive/29_series/29.502/
 
 servers:
@@ -305,7 +305,38 @@ paths:
                       schema:
                         type: string
         '502':
-          $ref: '#/components/responses/502'
+          description: unsuccessful creation of an SM context – Bad Gateway
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtProblemDetails'
+            multipart/related:  # message with binary body part(s)
+              schema:
+                type: object
+                properties: # Request parts
+                  jsonData:
+                    $ref: '#/components/schemas/SmContextCreateError'
+                  binaryDataN1SmMessage:
+                    type: string
+                    format: binary
+                  binaryDataN2SmMessage:
+                    type: string
+                    format: binary
+              encoding:
+                jsonData:
+                  contentType:  application/json
+                binaryDataN1SmMessage:
+                  contentType:  application/vnd.3gpp.5gnas
+                  headers:
+                    Content-Id:
+                      schema:
+                        type: string
+                binaryDataN2SmMessage:
+                  contentType:  application/vnd.3gpp.ngap
+                  headers:
+                    Content-Id:
+                      schema:
+                        type: string
         '503':
           description: unsuccessful creation of an SM context - service unavailable
           content:
@@ -688,7 +719,38 @@ paths:
                       schema:
                         type: string
         '502':
-          $ref: '#/components/responses/502'
+          description: unsuccessful update of an SM context – Bad Gateway
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtProblemDetails'
+            multipart/related:  # message with binary body part(s)
+              schema:
+                type: object
+                properties: # Request parts
+                  jsonData:
+                    $ref: '#/components/schemas/SmContextUpdateError'
+                  binaryDataN1SmMessage:
+                    type: string
+                    format: binary
+                  binaryDataN2SmInformation:
+                    type: string
+                    format: binary
+              encoding:
+                jsonData:
+                  contentType:  application/json
+                binaryDataN1SmMessage:
+                  contentType:  application/vnd.3gpp.5gnas
+                  headers:
+                    Content-Id:
+                      schema:
+                        type: string
+                binaryDataN2SmInformation:
+                  contentType:  application/vnd.3gpp.ngap
+                  headers:
+                    Content-Id:
+                      schema:
+                        type: string
         '503':
           description: unsuccessful update of an SM context - Service Unavailable
           content:
@@ -1806,10 +1868,14 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
         hSmfId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+        hSmfSetId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NfSetId'
         smfUri:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
         smfId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+        smfSetId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NfSetId'
         additionalHsmfUri:
           type: array
           items:
@@ -1820,6 +1886,14 @@ components:
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
           minItems: 1
+        additionalHsmfSetIdList:
+          type: object
+          description: >
+            'Map carrying the SMF Set ID per additional H-SMF which supports SMF Set. 
+            The key of the map is the NF instance ID of the corresponding additional H-SMF'
+          additionalProperties:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NfSetId'
+          minProperties: 1
         additionalSmfUri:
           type: array
           items:
@@ -1830,6 +1904,14 @@ components:
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
           minItems: 1
+        additionalSmfSetIdList:
+          type: object
+          description: >
+            'Map carrying the SMF Set ID per additional SMF which supports SMF Set. 
+            The key of the map is the NF instance ID of the corresponding additional SMF'
+          additionalProperties:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/NfSetId'
+          minProperties: 1
         oldPduSessionId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSessionId'
         pduSessionsActivateList:
@@ -1851,6 +1933,13 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
         supportedFeatures:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
+        anchorSmfFeatures:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
+        additionalAnchorSmfFeatures:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
+          minItems: 1
         selMode:
           $ref: '#/components/schemas/DnnSelectionMode'
         backupAmfInfo:
@@ -1993,6 +2082,8 @@ components:
           type: boolean
         geoSatelliteId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/GeoSatelliteId'
+        servingSatelliteId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/SatelliteId'
         hrsboAllowedInd:
           type: boolean
           default: false
@@ -2002,6 +2093,35 @@ components:
             - true
         estabRejectionCause:
           $ref: '#/components/schemas/EstablishmentRejectionCause'
+        sliceAreaRestrictInd:
+          type: boolean
+          enum:
+           - true
+        qosMonitoringPdSupported:
+          $ref: '#/components/schemas/QosMonitoringPdSupported'
+        qosMonitoringPdMethods:
+          type: array
+          items:
+            $ref: '#/components/schemas/QosMonitoringPdMethod'
+          minItems: 1
+        qosMonitoringCongestionSupported:
+          $ref: '#/components/schemas/QosMonitoringCongestionSupported'
+        availBitRateMonSupported:
+          $ref: '#/components/schemas/AvailBitRateMonSupported'
+        ueLevelMeasConfig:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/UeLevelMeasurementsConfiguration'
+        pgwChangeInd:
+          type: boolean
+          enum:
+            - true
+        localOffloadingMgtAllowedInd:
+          type: boolean
+          enum:
+           - true
+        priorityUserInd:
+          type: boolean
+          enum:
+           - true
       required:
         - servingNfId
         - servingNetwork
@@ -2014,8 +2134,12 @@ components:
       properties:
         hSmfUri:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
+        hSmfInstanceId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
         smfUri:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
+        smfInstanceId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
         pduSessionId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSessionId'
         sNssai:
@@ -2053,6 +2177,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/NfGroupId'
         pcfGroupId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/NfGroupId'
+        pduSessionPrio:
+          $ref: '#/components/schemas/PduSessionPriority'
 
     SmContextUpdateData:
       description: Data within Update SM Context Request
@@ -2213,6 +2339,8 @@ components:
            - true
         geoSatelliteId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/GeoSatelliteId'
+        servingSatelliteId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/SatelliteId'
         altSnssai:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
         altHplmnSnssai:
@@ -2221,6 +2349,29 @@ components:
           type: boolean
           enum:
            - true
+        sliceAreaRestrictInd:
+          type: boolean
+        qosMonitoringPdSupported:
+          $ref: '#/components/schemas/QosMonitoringPdSupported'
+        qosMonitoringPdMethods:
+          type: array
+          items:
+            $ref: '#/components/schemas/QosMonitoringPdMethod'
+          minItems: 1
+        qosMonitoringCongestionSupported:
+          $ref: '#/components/schemas/QosMonitoringCongestionSupported'
+        availBitRateMonSupported:
+          $ref: '#/components/schemas/AvailBitRateMonSupported'
+        ueLevelMeasConfig:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/UeLevelMeasurementsConfiguration'
+        udmGroupId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NfGroupId'
+        amfResynchedInd:
+          type: boolean
+          enum:
+            - true
+        localOffloadingMgtAllowedInd:
+          type: boolean
 
     SmContextUpdatedData:
       description: Data within Update SM Context Response
@@ -2292,6 +2443,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
         anchorSmfFeatures:
           $ref: '#/components/schemas/AnchorSmfFeatures'
+        pduSessionPrio:
+          $ref: '#/components/schemas/PduSessionPriority'
 
     SmContextReleaseData:
       description: Data within Release SM Context Request
@@ -2369,6 +2522,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
         targetDnai:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnai'
+        oldGuami:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Guami'
       required:
         - statusInfo
 
@@ -2398,6 +2553,8 @@ components:
         vsmfId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
         ismfId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+        iupfId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
         servingNetwork:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PlmnIdNid'
@@ -2556,6 +2713,8 @@ components:
           items:
             $ref: 'TS29503_Nudm_PP.yaml#/components/schemas/EcsAddrConfigInfo'
           minItems: 1
+        localOffloadMgtInfo:
+          $ref: '#/components/schemas/LocalOffloadingMgtInfoFromIsmf'
         pduSetSupportInd:
           type: boolean
           default: false
@@ -2564,6 +2723,21 @@ components:
           items:
             $ref: '#/components/schemas/EcnMarkingCongestionInfoStatus'
           minItems: 1
+        qosMonitoringPdSupported:
+          $ref: '#/components/schemas/QosMonitoringPdSupported'
+        qosMonitoringPdMethods:
+          type: array
+          items:
+            $ref: '#/components/schemas/QosMonitoringPdMethod'
+          minItems: 1
+        qosMonitoringCongestionSupported:
+          $ref: '#/components/schemas/QosMonitoringCongestionSupported'
+        availBitRateMonSupported:
+          $ref: '#/components/schemas/AvailBitRateMonSupported'
+        pgwChangeInd:
+          type: boolean
+          enum:
+            - true
       required:
         - dnn
         - servingNetwork
@@ -2684,11 +2858,15 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/NfGroupId'
         hrsboInfo:
           $ref: '#/components/schemas/HrsboInfoFromHplmn'
+        localOffloadMgtInfo:
+          $ref: '#/components/schemas/LocalOffloadingMgtInfoToIsmf'
         pendingUpdateInfoList:
           type: array
           items:
             $ref: '#/components/schemas/PendingUpdateInfo'
           minItems: 1
+        uliChangeGranularity:
+          $ref: '#/components/schemas/UliChangeGranularity'
       required:
         - pduSessionType
         - sscMode
@@ -2824,6 +3002,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
         ismfId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+        iupfId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
         iSmfServiceInstanceId:
           type: string
         dlServingPlmnRateCtl:
@@ -2877,6 +3057,8 @@ components:
           minItems: 1
         hrsboInfo:
           $ref: '#/components/schemas/HrsboInfoFromVplmn'
+        localOffloadMgtInfo:
+          $ref: '#/components/schemas/LocalOffloadingMgtInfoFromIsmf'
         altSnssai:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
         nsReplTerminInd:
@@ -2894,6 +3076,23 @@ components:
           items:
             $ref: '#/components/schemas/EcnMarkingCongestionInfoStatus'
           minItems: 1
+        qosMonitoringPdSupported:
+          $ref: '#/components/schemas/QosMonitoringPdSupported'
+        qosMonitoringPdMethods:
+          type: array
+          items:
+            $ref: '#/components/schemas/QosMonitoringPdMethod'
+          minItems: 1
+        qosMonitoringCongestionSupported:
+          $ref: '#/components/schemas/QosMonitoringCongestionSupported'
+        availBitRateMonSupported:
+          $ref: '#/components/schemas/AvailBitRateMonSupported'
+        udmGroupId:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/NfGroupId'
+        amfResynchedInd:
+          type: boolean
+          enum:
+            - true
       required:
         - requestIndication
 
@@ -2954,6 +3153,10 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
         hrsboInfo:
           $ref: '#/components/schemas/HrsboInfoFromHplmn'
+        localOffloadMgtInfo:
+          $ref: '#/components/schemas/LocalOffloadingMgtInfoToIsmf'
+        uliChangeGranularity:
+          $ref: '#/components/schemas/UliChangeGranularity'
 
     ReleaseData:
       description: Data within Release Request
@@ -3094,6 +3297,8 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
         hrsboInfo:
           $ref: '#/components/schemas/HrsboInfoFromHplmn'
+        localOffloadMgtInfo:
+          $ref: '#/components/schemas/LocalOffloadingMgtInfoToIsmf'
         altHplmnSnssai:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Snssai'
         pduSessionRetainInd:
@@ -3104,6 +3309,14 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PendingUpdateInfo'
+        netLocInfoReqInd:
+          type: boolean
+          enum:
+            - true
+        uliChangeGranularity:
+          $ref: '#/components/schemas/UliChangeGranularity'
+        serviceLevelAaContainer:
+          $ref: '#/components/schemas/ServiceLevelAaContainer'
       required:
         - requestIndication
 
@@ -3188,6 +3401,19 @@ components:
           minItems: 1
         pduSetSupportInd:
           type: boolean
+        qosMonitoringPdSupported:
+          $ref: '#/components/schemas/QosMonitoringPdSupported'
+        qosMonitoringPdMethods:
+          type: array
+          items:
+            $ref: '#/components/schemas/QosMonitoringPdMethod'
+          minItems: 1
+        qosMonitoringCongestionSupported:
+          $ref: '#/components/schemas/QosMonitoringCongestionSupported'
+        availBitRateMonSupported:
+          $ref: '#/components/schemas/AvailBitRateMonSupported'
+        serviceLevelAaContainer:
+          $ref: '#/components/schemas/ServiceLevelAaContainer'
 
     StatusNotification:
       description: Data within Notify Status Request
@@ -3241,7 +3467,7 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Qfi'
         qosRules:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Bytes'
-        protocolDescription:
+        protocDesc:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Bytes'
         ebi:
           $ref: '#/components/schemas/EpsBearerId'
@@ -3255,6 +3481,10 @@ components:
           type: boolean
         ecnMarkingCongestInfoReq:
           $ref: '#/components/schemas/EcnMarkingCongestionInfoReq'
+        transpLevelMarkInd:
+          type: boolean
+          enum:
+            - true
       required:
         - qfi
         - qosRules
@@ -3269,7 +3499,7 @@ components:
           $ref: '#/components/schemas/EpsBearerId'
         qosRules:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Bytes'
-        protocolDescription:
+        protocDesc:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Bytes'
         qosFlowDescription:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Bytes'
@@ -3283,6 +3513,10 @@ components:
           $ref: '#/components/schemas/TscAssistanceInformation'
         tscaiDl:
           $ref: '#/components/schemas/TscAssistanceInformation'
+        transpLevelMarkInd:
+          type: boolean
+          enum:
+            - true
       required:
         - qfi
 
@@ -3325,6 +3559,18 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSetQosPara'
         pduSetQosUl:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSetQosPara'
+        dlPduSetMarkSupInd:
+          type: boolean
+          enum:
+            - true
+        multiModalId:
+          $ref: 'TS29514_Npcf_PolicyAuthorization.yaml#/components/schemas/MultiModalId'
+        ulBitrateAdaptInd:
+          type: boolean
+        noQosMonPdWoN3DlTeid:
+          type: boolean
+          enum:
+            - true
       required:
         - 5qi
 
@@ -3350,6 +3596,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AlternativeQosProfile'
+        availBitrateMonReq:
+          $ref: '#/components/schemas/AvailableBitrateMonitoringRequest'
       required:
         - maxFbrDl
         - maxFbrUl
@@ -3394,6 +3642,9 @@ components:
           type: boolean
           default: false
         hrsboSupportInd:
+          type: boolean
+          default: false
+        ismfLomSupportInd:
           type: boolean
           default: false
         storedOffloadIds:
@@ -3630,6 +3881,8 @@ components:
           $ref: '#/components/schemas/N4Information'
         retryAfter:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uinteger'
+        maxWaitingTime:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/DurationSec'
       required:
         - error
 
@@ -3782,7 +4035,7 @@ components:
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/Dnai'
           minItems: 1
-        hrsboAuthReqInd:
+        hrsboAuthResult:
           type: boolean
         hDnsAddr:
           $ref: '#/components/schemas/IpAddress'
@@ -3793,6 +4046,8 @@ components:
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/VplmnOffloadingInfo'
           minItems: 1
+        vplmnDlAmbr:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/VplmnDlAmbr'
         offloadIds:
           type: array
           items:
@@ -3809,6 +4064,23 @@ components:
           minItems: 1
         easInfoToRefresh:
           $ref: '#/components/schemas/EasInfoToRefresh'
+        localOffloadingMgtAllowedInd:
+          type: boolean
+        dnsAddr:
+          $ref: '#/components/schemas/IpAddress'
+        psaUpfAddr:
+          $ref: '#/components/schemas/IpAddress'
+        localOffloadingInfoList:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/LocalOffloadingManagementInfo'
+          minItems: 1
+        priorityUserInd:
+          type: boolean
+          enum:
+           - true
+        qosMonitoringInfo:
+          $ref: '#/components/schemas/QosMonitoringInfo'
       required:
         - pduSessionId
         - dnn
@@ -3846,6 +4118,11 @@ components:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Ipv6Prefix'
         psaUpfId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+        upfEvents:
+          type: array
+          items:
+            $ref: 'TS29564_Nupf_EventExposure.yaml#/components/schemas/EventType'
+          minItems: 1
 
     DnaiInformation:
       description: DNAI Information
@@ -3940,6 +4217,11 @@ components:
       properties:
         ulclBpUpfId:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/NfInstanceId'
+        upfEvents:
+          type: array
+          items:
+            $ref: 'TS29564_Nupf_EventExposure.yaml#/components/schemas/EventType'
+          minItems: 1
 
     TransferMoDataReqData:
       description: Data within Transfer MO Data Request
@@ -3982,6 +4264,11 @@ components:
       properties:
         5qi:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/5Qi'
+        add5QiList:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/5Qi'
+          minItems: 1
         arp:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Arp'
         sessionAmbr:
@@ -4087,6 +4374,10 @@ components:
           type: integer
           minimum: 1
           maximum: 2000000
+        pduSetQosDl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSetQosPara'
+        pduSetQosUl:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/PduSetQosPara'
       required:
         - index
 
@@ -4238,6 +4529,11 @@ components:
           items:
             $ref: '#/components/schemas/DnsServerSecurityInformation'
           minItems: 1
+        localDnsSecurityInfo:
+          type: array
+          items:
+            $ref: '#/components/schemas/DnsServerSecurityInformation'
+          minItems: 1
 
     HrsboInfoFromHplmn:
       description: HR-SBO Information in response message
@@ -4253,6 +4549,8 @@ components:
           type: array
           items:
             $ref: 'TS29571_CommonData.yaml#/components/schemas/VplmnOffloadingInfo'
+        vplmnDlAmbr:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/VplmnDlAmbr'
         offloadIds:
           type: array
           items:
@@ -4336,7 +4634,7 @@ components:
       description: Traffic influence information applicable at the VPLMN for an HR-SBO PDU session
       type: object
       properties:
-        trafficInfluData:
+        traffInfluData:
           type: array
           items:
             $ref: '#/components/schemas/TrafficInfluenceData'
@@ -4375,8 +4673,76 @@ components:
           maxItems: 1
           description: >
             A reference to the TrafficControlData policy decision type. It is the tcId described 
-            in clause 5.6.2.10 of 3GPP TS 29.512 [30].
+            in clause 5.6.2.10 of 3GPP TS 29.512 [30].
 
+    LocalOffloadingMgtInfoFromIsmf:
+      description: >
+        Information signaled by the I-SMF to the SMF for I-SMF based Local Offloading Management
+      type: object
+      properties:
+        localOffloadingMgtAllowedInd:
+          type: boolean
+        easdfAddr:
+          $ref: '#/components/schemas/IpAddress'
+        easdfSecurityInfo:
+          type: array
+          items:
+            $ref: '#/components/schemas/DnsServerSecurityInformation'
+          minItems: 1
+        easRediscoveryInd:
+          type: boolean
+          enum:
+           - true
+        easInfoToRefresh:
+          $ref: '#/components/schemas/EasInfoToRefresh'
+        storedOffloadIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/OffloadIdentifier'
+          minItems: 1
+
+    LocalOffloadingMgtInfoToIsmf:
+      description: >
+        Information signaled by the SMF to the I-SMF for I-SMF based Local Offloading Management
+      type: object
+      properties:
+        localOffloadingMgtAllowedInd:
+          type: boolean
+        dnsAddr:
+          $ref: '#/components/schemas/IpAddress'
+        psaUpfAddr:
+          $ref: '#/components/schemas/IpAddress'
+        localOffloadingInfoList:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/LocalOffloadingManagementInfo'
+        offloadIds:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/OffloadIdentifier'
+        trafficInfluInfo:
+          $ref: '#/components/schemas/TrafficInfluenceInfo'
+
+    AvailableBitrateMonitoringRequest:
+      description: Available Bitrate Monitoring Request
+      type: object
+      properties:
+        availBitrateReq:
+          $ref: '#/components/schemas/AvailableBitrateRequest'
+        availBitrateUlThrs:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+          minItems: 1
+          maxItems: 8
+        availBitrateDlThrs:
+          type: array
+          items:
+            $ref: 'TS29571_CommonData.yaml#/components/schemas/BitRate'
+          minItems: 1
+          maxItems: 8
+      required:
+        - availBitrateReq
 
 #
 # SIMPLE DATA TYPES
@@ -4440,6 +4806,15 @@ components:
       type: string
       format: byte
 
+    PduSessionPriority:
+      description: The priority of the PDU session
+      type: integer
+
+    ServiceLevelAaContainer:
+      description: Service Level AA Container
+      type: string
+      format: byte
+
 #
 # ENUMERATIONS
 #
@@ -4456,12 +4831,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        User Plane Connection State. Possible values are
-        - ACTIVATED
-        - DEACTIVATED
-        - ACTIVATING
-        - SUSPENDED
+      description: User Plane Connection State
 
     HoState:
       anyOf:
@@ -4477,13 +4847,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        Handover state. Possible values are
-        - NONE
-        - PREPARING
-        - PREPARED
-        - COMPLETED
-        - CANCELLED
+      description: Handover state
 
     RequestType:
       anyOf:
@@ -4498,12 +4862,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        Request Type in Create (SM context) service operation. Possible values are
-        - INITIAL_REQUEST
-        - EXISTING_PDU_SESSION
-        - INITIAL_EMERGENCY_REQUEST
-        - EXISTING_EMERGENCY_PDU_SESSION
+      description: Request Type in Create (SM context) service operation
 
     RequestIndication:
       anyOf:
@@ -4522,16 +4881,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        Request Indication in Update (SM context) service operation. Possible values are
-        - UE_REQ_PDU_SES_MOD
-        - UE_REQ_PDU_SES_REL
-        - PDU_SES_MOB
-        - NW_REQ_PDU_SES_AUTH
-        - NW_REQ_PDU_SES_MOD
-        - NW_REQ_PDU_SES_REL
-        - EBI_ASSIGNMENT_REQ
-        - REL_DUE_TO_5G_AN_REQUEST
+      description: Request Indication in Update (SM context) service operation
 
     NotificationCause:
       anyOf:
@@ -4539,6 +4889,8 @@ components:
         enum:
           - QOS_FULFILLED
           - QOS_NOT_FULFILLED
+          - QOS_NOT_FULFILLED_DL
+          - QOS_NOT_FULFILLED_UL
           - UP_SEC_FULFILLED
           - UP_SEC_NOT_FULFILLED
       - type: string
@@ -4546,12 +4898,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        Cause for generating a notification. Possible values are
-        - QOS_FULFILLED
-        - QOS_NOT_FULFILLED
-        - UP_SEC_FULFILLED
-        - UP_SEC_NOT_FULFILLED
+      description: Cause for generating a notification
 
     Cause:
       anyOf:
@@ -4593,6 +4940,7 @@ components:
           - REL_DUE_TO_MOB_ACCESS_RESTRICTIONS
           - REL_DUE_TO_SLICE_INACTIVITY
           - REL_DUE_TO_NSI_NOT_AVAILABLE
+          - REL_DUE_TO_SNSSAI_DENIED
           - REL_DUE_TO_DNN_DENIED
           - REL_DUE_TO_PDUTYPE_DENIED
           - REL_DUE_TO_SSC_DENIED
@@ -4615,71 +4963,14 @@ components:
           - REL_DUE_TO_MBSR_NOT_AUTHORIZED
           - DEACT_DUE_TO_UE_OUT_OF_SLICE_SUPPORT_AREA
           - REJECT_DUE_TO_N1_SM_ERROR
+          - REL_DUE_TO_DUPLICATE_SESSION_EPDG
+          - REL_DUE_TO_AF_REQUESTED_SLICE_REPLACEMENT
       - type: string
         description: >
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        Cause information. Possible values are
-        - REL_DUE_TO_HO
-        - EPS_FALLBACK
-        - REL_DUE_TO_UP_SEC
-        - DNN_CONGESTION
-        - S_NSSAI_CONGESTION
-        - REL_DUE_TO_REACTIVATION
-        - 5G_AN_NOT_RESPONDING
-        - REL_DUE_TO_SLICE_NOT_AVAILABLE
-        - REL_DUE_TO_DUPLICATE_SESSION_ID
-        - PDU_SESSION_STATUS_MISMATCH
-        - HO_FAILURE
-        - INSUFFICIENT_UP_RESOURCES
-        - PDU_SESSION_HANDED_OVER
-        - PDU_SESSION_RESUMED
-        - CN_ASSISTED_RAN_PARAMETER_TUNING
-        - ISMF_CONTEXT_TRANSFER
-        - SMF_CONTEXT_TRANSFER
-        - REL_DUE_TO_PS_TO_CS_HO
-        - REL_DUE_TO_SUBSCRIPTION_CHANGE
-        - HO_CANCEL
-        - REL_DUE_TO_SLICE_NOT_AUTHORIZED
-        - PDU_SESSION_HAND_OVER_FAILURE
-        - DDN_FAILURE_STATUS
-        - REL_DUE_TO_CP_ONLY_NOT_APPLICABLE
-        - NOT_SUPPORTED_WITH_ISMF
-        - CHANGED_ANCHOR_SMF
-        - CHANGED_INTERMEDIATE_SMF
-        - TARGET_DNAI_NOTIFICATION
-        - REL_DUE_TO_VPLMN_QOS_FAILURE
-        - REL_DUE_TO_SMF_NOT_SUPPORT_PSETR
-        - REL_DUE_TO_SNPN_SNPN_MOBILITY
-        - REL_DUE_TO_NO_HR_AGREEMENT
-        - REL_DUE_TO_UNSPECIFIED_REASON
-        - REL_DUE_TO_MOB_ACCESS_RESTRICTIONS
-        - REL_DUE_TO_SLICE_INACTIVITY
-        - REL_DUE_TO_NSI_NOT_AVAILABLE
-        - REL_DUE_TO_DNN_DENIED
-        - REL_DUE_TO_PDUTYPE_DENIED
-        - REL_DUE_TO_SSC_DENIED
-        - REL_DUE_TO_SUBSCRIPTION_DENIED
-        - REL_DUE_TO_DNN_NOT_SUPPORTED
-        - REL_DUE_TO_PDUTYPE_NOT_SUPPORTED
-        - REL_DUE_TO_SSC_NOT_SUPPORTED
-        - REL_DUE_TO_INSUFFICIENT_RESOURCES_SLICE
-        - REL_DUE_TO_INSUFFICIENT_RESOURCES_SLICE_DNN
-        - REL_DUE_TO_DNN_CONGESTION
-        - REL_DUE_TO_S_NSSAI_CONGESTION
-        - REL_DUE_TO_PEER_NOT_RESPONDING
-        - REL_DUE_TO_NETWORK_FAILURE
-        - REL_DUE_TO_UPF_NOT_RESPONDING
-        - REL_DUE_TO_NO_EPS_5GS_CONTINUITY
-        - REL_DUE_TO_NOT_SUPPORTED_WITH_ISMF
-        - REL_DUE_TO_EXCEEDED_UE_SLICE_DATA_RATE
-        - REL_DUE_TO_EXCEEDED_SLICE_DATA_RATE
-        - REL_DUE_TO_CONTEXT_NOT_FOUND
-        - REL_DUE_TO_MBSR_NOT_AUTHORIZED
-        - DEACT_DUE_TO_UE_OUT_OF_SLICE_SUPPORT_AREA
-        - REJECT_DUE_TO_N1_SM_ERROR
+      description: Cause information
 
     ResourceStatus:
       anyOf:
@@ -4695,13 +4986,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        Status of SM context or PDU session resource. Possible values are
-        - RELEASED
-        - UNCHANGED
-        - TRANSFERRED
-        - UPDATED
-        - ALT_ANCHOR_SMF
+      description: Status of SM context or PDU session resource
 
     DnnSelectionMode:
       anyOf:
@@ -4715,11 +5000,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        DNN Selection Mode. Possible values are
-        - VERIFIED
-        - UE_DNN_NOT_VERIFIED
-        - NW_DNN_NOT_VERIFIED
+      description: DNN Selection Mode
 
     EpsInterworkingIndication:
       anyOf:
@@ -4734,12 +5015,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        EPS Interworking Indication. Possible values are
-        - NONE
-        - WITH_N26
-        - WITHOUT_N26
-        - IWK_NON_3GPP
+      description: EPS Interworking Indication
 
     N2SmInfoType:
       anyOf:
@@ -4776,34 +5052,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        N2 SM Information Type. Possible values are
-        - PDU_RES_SETUP_REQ
-        - PDU_RES_SETUP_RSP
-        - PDU_RES_SETUP_FAIL
-        - PDU_RES_REL_CMD
-        - PDU_RES_REL_RSP
-        - PDU_RES_MOD_REQ
-        - PDU_RES_MOD_RSP
-        - PDU_RES_MOD_FAIL
-        - PDU_RES_NTY
-        - PDU_RES_NTY_REL
-        - PDU_RES_MOD_IND
-        - PDU_RES_MOD_CFM
-        - PATH_SWITCH_REQ
-        - PATH_SWITCH_SETUP_FAIL
-        - PATH_SWITCH_REQ_ACK
-        - PATH_SWITCH_REQ_FAIL
-        - HANDOVER_REQUIRED
-        - HANDOVER_CMD
-        - HANDOVER_PREP_FAIL
-        - HANDOVER_REQ_ACK
-        - HANDOVER_RES_ALLOC_FAIL
-        - SECONDARY_RAT_USAGE
-        - PDU_RES_MOD_IND_FAIL
-        - UE_CONTEXT_RESUME_REQ
-        - UE_CONTEXT_RESUME_RSP
-        - UE_CONTEXT_SUSPEND_REQ
+      description: N2 SM Information Type
 
     MaxIntegrityProtectedDataRate:
       anyOf:
@@ -4816,10 +5065,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        Maximum Integrity Protected Data Rate. Possible values are
-          - 64_KBPS
-          - MAX_UE_RATE
+      description: Maximum Integrity Protected Data Rate
 
     MaReleaseIndication:
       anyOf:
@@ -4832,10 +5078,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        Multi-Access PDU session release Indication. Possible values are
-          - REL_MAPDU_OVER_3GPP
-          - REL_MAPDU_OVER_N3GPP
+      description: Multi-Access PDU session release Indication
 
     SmContextType:
       anyOf:
@@ -4849,11 +5092,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        Type of SM Context information. Possible values are
-          - EPS_PDN_CONNECTION
-          - SM_CONTEXT
-          - AF_COORDINATION_INFO
+      description: Type of SM Context information
 
     PsaIndication:
       anyOf:
@@ -4868,12 +5107,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        Indication of whether a PSA is inserted or removed. Possible values are
-          - PSA_INSERTED
-          - PSA_REMOVED
-          - PSA_INSERTED_ONLY
-          - PSA_REMOVED_ONLY
+      description: Indication of whether a PSA is inserted or removed
 
     N4MessageType:
       anyOf:
@@ -4892,16 +5126,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        N4 Message Type. Possible values are
-          - PFCP_SES_EST_REQ
-          - PFCP_SES_EST_RSP
-          - PFCP_SES_MOD_REQ
-          - PFCP_SES_MOD_RSP
-          - PFCP_SES_DEL_REQ
-          - PFCP_SES_DEL_RSP
-          - PFCP_SES_REP_REQ
-          - PFCP_SES_REP_RSP
+      description: N4 Message Type
 
     QosFlowAccessType:
       anyOf:
@@ -4915,11 +5140,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        Access type associated with a QoS Flow. Possible values are
-          - 3GPP
-          - NON_3GPP
-          - 3GPP_AND_NON_3GPP
+      description: Access type associated with a QoS Flow
 
     UnavailableAccessIndication:
       anyOf:
@@ -4932,10 +5153,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        Indicates the access type of a MA PDU session that is unavailable. Possible values are
-          - 3GA_UNAVAILABLE
-          - N3GA_UNAVAILABLE
+      description: Indicates the access type of a MA PDU session that is unavailable
 
     ProtectionResult:
       anyOf:
@@ -4948,10 +5166,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        Protection Result of the security policy indicated as "preferred". Possible values are
-          - PERFORMED
-          - NOT_PERFORMED
+      description: Protection Result of the security policy indicated as "preferred"
 
     QosMonitoringReq:
       anyOf:
@@ -4966,12 +5181,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        QoS monitoring request. Possible values are
-          - UL
-          - DL
-          - BOTH
-          - NONE
+      description: QoS monitoring request
 
     Rsn:
       anyOf:
@@ -4985,11 +5195,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        Redundancy Sequence Number. Possible values are
-          - V1
-          - V2
-          - NONE
+      description: Redundancy Sequence Number
 
     SmfSelectionType:
       anyOf:
@@ -5002,10 +5208,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        Smf Selection Type. Possible values are
-          - CURRENT_PDU_SESSION
-          - NEXT_PDU_SESSION
+      description: Smf Selection Type
 
     PduSessionContextType:
       anyOf:
@@ -5017,9 +5220,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        Type of PDU Session information. Possible values are
-          - AF_COORDINATION_INFO
+      description: Type of PDU Session information
 
     PendingUpdateInfo:
       anyOf:
@@ -5035,13 +5236,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        Pending Update Information. Possible values are
-          - UE_LOCATION
-          - TIMEZONE
-          - ACCESS_TYPE
-          - RAT_TYPE
-          - AMF_ID
+      description: Pending Update Information
 
     EstablishmentRejectionCause:
       anyOf:
@@ -5053,9 +5248,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        PDU Session Establishment Rejection Cause. Possible values are
-          - OPERATOR_DETERMINED_BARRING
+      description: PDU Session Establishment Rejection Cause
 
     EcnMarkingReq:
       anyOf:
@@ -5070,12 +5263,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        ECN Marking Request Type. Possible values are
-        - UL
-        - DL
-        - BOTH
-        - STOP
+      description: ECN Marking Request Type
 
     CongestionInfoReq:
       anyOf:
@@ -5090,12 +5278,7 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        Congestion Information Request Type. Possible values are
-        - UL
-        - DL
-        - BOTH
-        - STOP
+      description: Congestion Information Request Type
 
     ActivationStatus:
       anyOf:
@@ -5108,10 +5291,91 @@ components:
           This string provides forward-compatibility with future
           extensions to the enumeration but is not used to encode
           content defined in the present version of this API.
-      description: |
-        Activation Status. Possible values are
-        - ACTIVE
-        - NOT_ACTIVE
+      description: Activation Status
+
+    QosMonitoringPdSupported:
+      anyOf:
+      - type: string
+        enum:
+          - SUPPORTED
+          - NOT_SUPPORTED
+          - UNKNOWN
+      - type: string
+        description: >
+          This string provides forward-compatibility with future
+          extensions to the enumeration but is not used to encode
+          content defined in the present version of this API.
+      description: QoS Monitoring for packet delay supported information
+
+    QosMonitoringCongestionSupported:
+      anyOf:
+      - type: string
+        enum:
+          - SUPPORTED
+          - NOT_SUPPORTED
+          - UNKNOWN
+      - type: string
+        description: >
+          This string provides forward-compatibility with future
+          extensions to the enumeration but is not used to encode
+          content defined in the present version of this API.
+      description: QoS Monitoring for congestion supported information
+
+    AvailableBitrateRequest:
+      anyOf:
+      - type: string
+        enum:
+          - UL
+          - DL
+          - BOTH
+          - STOP
+      - type: string
+        description: >
+          This string provides forward-compatibility with future
+          extensions to the enumeration but is not used to encode
+          content defined in the present version of this API.
+      description: Available Bitrate Monitoring Request Type
+
+    AvailBitRateMonSupported:
+      anyOf:
+      - type: string
+        enum:
+          - SUPPORTED
+          - NOT_SUPPORTED
+          - UNKNOWN
+      - type: string
+        description: >
+          This string provides forward-compatibility with future
+          extensions to the enumeration but is not used to encode
+          content defined in the present version of this API.
+      description: >
+        Available bitrate monitoring supported information.
+    UliChangeGranularity:
+      anyOf:
+      - type: string
+        enum:
+          - GNB
+          - TAI
+      - type: string
+        description: >
+          This string provides forward-compatibility with future
+          extensions to the enumeration but is not used to encode
+          content defined in the present version of this API.
+      description: ULI Change Granularity
+
+    QosMonitoringPdMethod:
+      anyOf:
+      - type: string
+        enum:
+          - USING_TIMESTAMP
+          - USING_GTP_U_PATH
+      - type: string
+        description: >
+          This string provides forward-compatibility with future
+          extensions to the enumeration but is not used to encode
+          content defined in the present version of this API.
+      description: Supported Method(s) for QoS Monitoring for packet delay in the NG-RAN
+
 
 #
 # HTTP request bodies

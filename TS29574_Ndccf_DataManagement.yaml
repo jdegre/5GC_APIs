@@ -1,15 +1,15 @@
 openapi: 3.0.0
 
 info:
-  version: 1.1.0-alpha.6
+  version: 1.2.2
   title: Ndccf_DataManagement
   description: |
     DCCF Data Management Service.  
-    © 2024, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
+    © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC).  
     All rights reserved.
 
 externalDocs:
-  description: 3GPP TS 29.574 V18.5.0; 5G System; Data Collection Coordination Services; Stage 3.
+  description: 3GPP TS 29.574 V19.7.0; 5G System; Data Collection Coordination Services; Stage 3.
   url: 'https://www.3gpp.org/ftp/Specs/archive/29_series/29.574/'
 #
 servers:
@@ -126,8 +126,9 @@ paths:
                   $ref: 'TS29571_CommonData.yaml#/components/responses/default'
               callbacks:
                 Fetch:
-                  '{request.body#/fetchInstruct/fetchUri}':
+                  '{$request.body#/fetchInstruct/fetchUri}':
                     post:
+                      deprecated: true
                       requestBody:
                         required: true
                         content:
@@ -173,9 +174,56 @@ paths:
                           $ref: 'TS29571_CommonData.yaml#/components/responses/503'
                         default:
                           $ref: 'TS29571_CommonData.yaml#/components/responses/default'
+                FetchNotif:
+                  '{$request.body#/fetchInstruct/fetchUri}':
+                    post:
+                      requestBody:
+                        required: true
+                        content:
+                          application/json:
+                            schema: 
+                              type: array
+                              items:
+                                type: string
+                              minItems: 1
+                              description: Fetch correlation identifiers.
+                      responses:
+                        '200':
+                          description: Expected response to a valid request
+                          content:
+                            application/json:
+                              schema:
+                                $ref: '#/components/schemas/NdccfDataSubscriptionNotification'
+                        '307':
+                          $ref: 'TS29571_CommonData.yaml#/components/responses/307'
+                        '308':
+                          $ref: 'TS29571_CommonData.yaml#/components/responses/308'
+                        '400':
+                          $ref: 'TS29571_CommonData.yaml#/components/responses/400'
+                        '401':
+                          $ref: 'TS29571_CommonData.yaml#/components/responses/401'
+                        '403':
+                          $ref: 'TS29571_CommonData.yaml#/components/responses/403'
+                        '404':
+                          $ref: 'TS29571_CommonData.yaml#/components/responses/404'
+                        '411':
+                          $ref: 'TS29571_CommonData.yaml#/components/responses/411'
+                        '413':
+                          $ref: 'TS29571_CommonData.yaml#/components/responses/413'
+                        '415':
+                          $ref: 'TS29571_CommonData.yaml#/components/responses/415'
+                        '429':
+                          $ref: 'TS29571_CommonData.yaml#/components/responses/429'
+                        '500':
+                          $ref: 'TS29571_CommonData.yaml#/components/responses/500'
+                        '503':
+                          $ref: 'TS29571_CommonData.yaml#/components/responses/503'
+                        default:
+                          $ref: 'TS29571_CommonData.yaml#/components/responses/default'
+
   /analytics-subscriptions/{subscriptionId}:
     delete:
-      summary: Deletes an existing Individual DCCF Data Subscription.
+      summary: Deletes an existing Individual DCCF Analytics Subscription resource.
       operationId: DeleteDCCFAnalyticsSubscription
       tags:
         - Individual DCCF Analytics Subscription (Document)
@@ -374,7 +422,7 @@ paths:
                   $ref: 'TS29571_CommonData.yaml#/components/responses/default'
               callbacks:
                 Fetch:
-                  '{request.body#/fetchInstruct/fetchUri}':
+                  '{$request.body#/fetchInstruct/fetchUri}':
                     post:
                       requestBody:
                         required: true
@@ -531,33 +579,25 @@ paths:
           $ref: 'TS29571_CommonData.yaml#/components/responses/default'
 
 
-  /transfers:
+  /transfer-data-sub:
     post:
-      summary: Creates a new Individual DCCF Data Management Transfer resource.
-      operationId: CreateDCCFDataManagementTransfer
+      summary: Transfers a Data Management subscription.
+      operationId: DataManagementTransfer
       tags:
-        - DCCF Data Management Transfers (Collection)
+        - DCCF Data Management Transfer (Custom Operation)
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NdccfDataManagementTransfer'
+              $ref: '#/components/schemas/NdccfDataSubscription'
         required: true
       responses:
-        '201':
-          description: Creates a new Individual DCCF Data Management Transfer resource.
-          headers:
-            Location:
-              description: >
-                Contains the URI of the newly created resource, according to the structure
-                {apiRoot}/ndccf-datamanagement/<apiVersion>/tranfers/{tranferId}
-              required: true
-              schema:
-                type: string
+        '200':
+          description: Indicates a successful DCCF Data Management transfer .
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NdccfDataManagementTransfer'
+                $ref: '#/components/schemas/DataTransferResp'
         '400':
           $ref: 'TS29571_CommonData.yaml#/components/responses/400'
         '401':
@@ -583,103 +623,6 @@ paths:
         default:
           $ref: 'TS29571_CommonData.yaml#/components/responses/default'
 
-  /transfers/{transferId}:
-    put:
-      summary: Updates an existing Individual DCCF Data Management Transfer resource.
-      operationId: UpdateDCCFDataManagementTransfer
-      tags:
-        - Individual DCCF Data Management Transfer (Document)
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/NdccfDataManagementTransfer'
-      parameters:
-        - name: transferId
-          in: path
-          description: >
-            String identifying a data management transfer to the Ndccf_DataManagement Service.
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: >
-            The Individual DCCF Data Management Transfer resource was modified successfully and a
-            representation of that resource is returned.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/NdccfDataManagementTransfer'
-        '307':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/307'
-        '308':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/308'
-        '400':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/400'
-        '401':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/401'
-        '403':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/403'
-        '404':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/404'
-        '411':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/411'
-        '413':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/413'
-        '415':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/415'
-        '429':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/429'
-        '500':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/500'
-        '502':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/502'
-        '503':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/503'
-        default:
-          $ref: 'TS29571_CommonData.yaml#/components/responses/default'
-    delete:
-      summary: Deletes an existing Individual DCCF Data Management Transfer resource.
-      operationId: DeleteDCCFDataManagementTransfer
-      tags:
-        - Individual DCCF Data DataManagementTransfer (Document)
-      parameters:
-        - name: transferId
-          in: path
-          description: >
-            String identifying a data management transfer to the Ndccf_DataManagement Service.
-          required: true
-          schema:
-            type: string
-      responses:
-        '204':
-          description: >
-            No Content. The Individual DCCF Data Subscription resource matching the transferId was 
-            deleted.
-        '307':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/307'
-        '308':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/308'
-        '400':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/400'
-        '401':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/401'
-        '403':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/403'
-        '404':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/404'
-        '429':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/429'
-        '500':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/500'
-        '502':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/502'
-        '503':
-          $ref: 'TS29571_CommonData.yaml#/components/responses/503'
-        default:
-          $ref: 'TS29571_CommonData.yaml#/components/responses/default'
 #
 components:
   securitySchemes:
@@ -733,9 +676,9 @@ components:
         storeInd:
           type: boolean
           description: >
-            The indication for analytics storage. This attribute shall be provided and set to "true"
-            if the consumer requests to store the analytics in an ADRF but both the "adrfId" and
-            "adrfSetId" attributes are not provided. The default value is "false".
+            The indication for data storage. This attribute shall be provided and set to "true"
+            if the consumer requests to store the data in an ADRF but both the "adrfId" and
+            "ardfSetId" attributes are not provided. The default value is "false".
         storeHandl:
           $ref: '#/components/schemas/StorageHandlingInformation'
         suppFeat:
@@ -800,7 +743,7 @@ components:
           description: >
             The indication for analytics storage. This attribute shall be provided and set to "true"
             if the consumer requests to store the analytics in an ADRF but both the "adrfId" and
-            "adrfSetId" attributes are not provided. The default value is "false".
+            "ardfSetId" attributes are not provided. The default value is "false".
         storeHandl:
           $ref: '#/components/schemas/StorageHandlingInformation'
         timePeriod:
@@ -833,6 +776,7 @@ components:
         - required: [anaNotifications]
         - required: [anaReports]
         - required: [fetchInstruct]
+        - required: [delAlert]
       properties:
         anaNotifCorrId:
           type: string
@@ -862,16 +806,6 @@ components:
             The default value is false.
         delAlert:
           $ref: '#/components/schemas/DeletionAlert'
-        termCause:
-          $ref: '#/components/schemas/TermCause'
-        pendDataNotifCause:
-          $ref: 'TS29520_Nnwdaf_DataManagement.yaml#/components/schemas/PendingNotificationCause'
-        reUserConsentPurs:
-          type: array
-          items:
-            $ref: '#/components/schemas/DataCollectionPurpose'
-          minItems: 1
-          description: The purposes of data collection for which the user consent is revoked.
         timeStamp:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
 #
@@ -885,12 +819,16 @@ components:
         - required: [dataNotif]
         - required: [dataReports]
         - required: [fetchInstruct]
+        - required: [delAlert]
+        - required: [newSubscriptionUri]
       properties:
         dataNotifCorrId:
           type: string
           description: Notification correlation identifier.
         newSubscriptionUri:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
+        suppFeat:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
         dataNotif:
           $ref: 'TS29575_Nadrf_DataManagement.yaml#/components/schemas/DataNotification'
         dataReports:
@@ -912,6 +850,16 @@ components:
             subscription that requested by the DCCF, i.e. no further notifications related to this
             subscription will be provided, apart from sending final report (if available).
             The default value is false.
+        termCause:
+          $ref: '#/components/schemas/TermCause'
+        pendDataNotifCause:
+          $ref: 'TS29520_Nnwdaf_DataManagement.yaml#/components/schemas/PendingNotificationCause'
+        reUserConsentPurs:
+          type: array
+          items:
+            $ref: '#/components/schemas/DataCollectionPurpose'
+          minItems: 1
+          description: The purposes of data collection for which the user consent is revoked.
         timeStamp:
           $ref: 'TS29571_CommonData.yaml#/components/schemas/DateTime'
 #
@@ -1000,6 +948,7 @@ components:
         - required: [udmEvent]
         - required: [gmlcEvent]
         - required: [upfEvent]
+        - required: [pcfEvent]
       properties:
         nwdafEvent:
           $ref: 'TS29520_Nnwdaf_EventsSubscription.yaml#/components/schemas/NwdafEvent'
@@ -1021,6 +970,9 @@ components:
           $ref: 'TS29515_Ngmlc_Location.yaml#/components/schemas/EventNotifyDataType'
         upfEvent:
           $ref: 'TS29564_Nupf_EventExposure.yaml#/components/schemas/EventType'
+        pcfEvent:
+          $ref: 'TS29523_Npcf_EventExposure.yaml#/components/schemas/PcEvent'
+
 #
     ParameterProcessingInstruction:
       description: >
@@ -1155,18 +1107,18 @@ components:
       required:
        - retrievalInd
 #
-    NdccfDataManagementTransfer:
-      description: Represents an Individual DCCF Data Management Transfer.
+    DataTransferResp:
+      description: >
+        Represents an Individual DCCF Data Subscription resource created at the
+        target DCCF.
       type: object
       properties:
-        subscriptionId:
-          type: string
-          description: The identifier of a subscription that needs to be transferred.
-        subInfo:
-          $ref: '#/components/schemas/NdccfDataSubscription'
+        newSubscriptionUri:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/Uri'
+        suppFeat:
+          $ref: 'TS29571_CommonData.yaml#/components/schemas/SupportedFeatures'
       required:
-        - subscriptionId
-        - subInfo
+       - newSubscriptionUri
 #
     SummarizationAttribute:
       anyOf:
